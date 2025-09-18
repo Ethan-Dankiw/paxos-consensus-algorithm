@@ -264,7 +264,7 @@ class WriteOutputStreamTest {
 
 	// Test the behavior when trying to obtain an OutputStream for a closed socket (no write)
 	@Test
-	void testWriteToOutputStreamForClosedSocket() throws Exception {
+	void testWriteToOutputStreamForClosedSocket() {
 		// Get the client socket
 		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
