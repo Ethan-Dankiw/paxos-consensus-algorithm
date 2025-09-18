@@ -1,7 +1,6 @@
 package socket.server;
 
 import java.net.ServerSocket;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

@@ -23,6 +23,7 @@ class FromStringTest {
 		Assertions.assertEquals(123, result, "The parsed integer should match the expected value");
 	}
 
+
 	// Test a string that contains non-numeric characters
 	@Test
 	void testInvalidString() {
@@ -36,6 +37,7 @@ class FromStringTest {
 		Assertions.assertNull(result, "Parsing an invalid string should return null");
 	}
 
+
 	// Test a null input string
 	@Test
 	void testNullString() {
@@ -45,6 +47,7 @@ class FromStringTest {
 		// Assert that the result is null
 		Assertions.assertNull(result, "Parsing a null string should return null");
 	}
+
 
 	// Test an empty input string
 	@Test
@@ -58,6 +61,7 @@ class FromStringTest {
 		// Assert that the result is null
 		Assertions.assertNull(result, "Parsing an empty string should return null");
 	}
+
 
 	// Test a blank input string (contains only whitespace)
 	@Test

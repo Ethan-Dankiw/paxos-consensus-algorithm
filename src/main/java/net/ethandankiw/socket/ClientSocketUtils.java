@@ -3,7 +3,6 @@ package net.ethandankiw.socket;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
@@ -90,7 +89,8 @@ public class ClientSocketUtils {
 	}
 
 
-	private static boolean setTimeout(@NotNull Socket client, @NotNull Integer timeout) throws IllegalArgumentException {
+	private static boolean setTimeout(@NotNull Socket client, @NotNull Integer timeout)
+			throws IllegalArgumentException {
 		// If the duration is invalid
 		if (timeout <= 0) {
 			logger.error("Duration cannot be 0 or negative");

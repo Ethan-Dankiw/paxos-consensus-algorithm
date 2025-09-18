@@ -2,7 +2,6 @@ package socket.client;
 
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;

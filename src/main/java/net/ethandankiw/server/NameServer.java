@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,7 +97,6 @@ public class NameServer {
 			throw new SocketException(msg);
 		}
 	}
-
 
 
 	public static Map<String, String> parseConfigLines(List<String> lines) {

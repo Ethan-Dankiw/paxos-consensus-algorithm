@@ -1,8 +1,6 @@
 package socket.server;
 
 import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -11,7 +9,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.socket.ClientSocketUtils;
 import net.ethandankiw.socket.ServerSocketUtils;
 
 class TimeoutServerSocketTest {
