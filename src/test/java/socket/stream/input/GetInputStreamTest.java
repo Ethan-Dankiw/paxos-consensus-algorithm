@@ -59,7 +59,7 @@ class GetInputStreamTest {
 
 	// Test a valid fetch of the client socket input stream
 	@Test
-	void testFetchValidInputStream() throws InterruptedException {
+	void testFetchValidInputStream() {
 		// Latch to synchronize the client and server threads
 		CountDownLatch clientConnectedLatch = new CountDownLatch(1);
 		AtomicReference<Socket> clientSocketRef = new AtomicReference<>();
