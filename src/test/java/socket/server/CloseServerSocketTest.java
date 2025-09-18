@@ -25,13 +25,13 @@ class CloseServerSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Validate that the server socket is created
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
 		// Store the socket globally
-		server = optSocket.get();
+		server = socket;
 	}
 
 

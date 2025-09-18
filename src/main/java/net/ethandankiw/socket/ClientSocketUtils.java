@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,11 +29,11 @@ public class ClientSocketUtils {
 	 * @param port The port number of the server.
 	 * @return An Optional containing the client socket if the connection is successful, otherwise an empty Optional.
 	 */
-	public static Optional<@NotNull Socket> createSocket(String host, @NotNull Integer port) {
+	public static @Nullable Socket createSocket(String host, @NotNull Integer port) {
 		// Ensure a valid port
 		if (port < 0 || port > 65535) {
 			logger.error("Cannot create socket as port is out of bounds");
-			return Optional.empty();
+			return null;
 		}
 
 		try {
@@ -41,12 +42,12 @@ public class ClientSocketUtils {
 			logger.info("Successfully connected to server at {}:{}", host, port);
 
 			// Return the socket
-			return Optional.of(client);
+			return client;
 		} catch (IOException e) {
 			logger.error("Failed to connect to server at {}:{}. Error: {}", host, port, e.getMessage());
 
 			// Default to no client socket
-			return Optional.empty();
+			return null;
 		}
 	}
 
@@ -74,17 +75,22 @@ public class ClientSocketUtils {
 	}
 
 
-	public static boolean setTimeout(@NotNull Socket client, @NotNull Integer duration, @NotNull TimeUnit unit)
-			throws IllegalArgumentException {
+	public static boolean setTimeout(@NotNull Socket client, @NotNull Integer duration, @NotNull TimeUnit unit) {
 		// Convert the duration to the correct time unit
 		Integer timeout = TimeUtils.convertToMilliseconds(duration, unit);
+
+		// If the timeout cannot be converted to milliseconds
+		if (timeout == null) {
+			logger.error("Invalid timeout unit specified");
+			return false;
+		}
 
 		// Set the timeout on the socket
 		return setTimeout(client, timeout);
 	}
 
 
-	public static boolean setTimeout(@NotNull Socket client, @NotNull Integer timeout) throws IllegalArgumentException {
+	private static boolean setTimeout(@NotNull Socket client, @NotNull Integer timeout) throws IllegalArgumentException {
 		// If the duration is invalid
 		if (timeout <= 0) {
 			logger.error("Duration cannot be 0 or negative");

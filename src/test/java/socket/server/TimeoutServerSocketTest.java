@@ -1,6 +1,7 @@
 package socket.server;
 
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -10,14 +11,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import net.ethandankiw.socket.ClientSocketUtils;
 import net.ethandankiw.socket.ServerSocketUtils;
 
 class TimeoutServerSocketTest {
 
 	// Define the timeout values for the server socket
-	private static final Integer VALID_TIMEOUT = 1000;
+	private static final Integer VALID_TIMEOUT = 1;
 	private static final Integer ZERO_TIMEOUT = 0;
-	private static final Integer NEGATIVE_TIMEOUT = -1000;
+	private static final Integer NEGATIVE_TIMEOUT = -1;
 
 	// Define the port values for server socket creation
 	private static final Integer VALID_PORT = 8080;
@@ -30,13 +32,13 @@ class TimeoutServerSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Validate that the server socket is created
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
 		// Store the socket globally
-		server = optSocket.get();
+		server = socket;
 	}
 
 
@@ -61,7 +63,7 @@ class TimeoutServerSocketTest {
 		CountDownLatch latch = new CountDownLatch(1);
 
 		// Set the timeout on the server socket
-		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, VALID_TIMEOUT);
+		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, VALID_TIMEOUT, TimeUnit.SECONDS);
 
 		// Check that the timeout was set
 		Assertions.assertTrue(timeoutSuccess, "Server socket should have a timeout but doesn't");
@@ -74,11 +76,22 @@ class TimeoutServerSocketTest {
 	}
 
 
+	// Test settings a timeout for a large time unit
+	@Test
+	void testSetLargeTimeout() {
+		// Set the timeout on the server socket
+		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, VALID_TIMEOUT, TimeUnit.DAYS);
+
+		// Check that the timeout fired
+		Assertions.assertFalse(timeoutSuccess, "Server socket should not have timed out but did");
+	}
+
+
 	// Test setting timeout to zero value
 	@Test
 	void testSetZeroTimeout() {
 		// Set the timeout on the server socket
-		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, ZERO_TIMEOUT);
+		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, ZERO_TIMEOUT, TimeUnit.SECONDS);
 
 		// Check that the timeout fired
 		Assertions.assertFalse(timeoutSuccess, "Server socket should not have timed out but did");
@@ -89,7 +102,7 @@ class TimeoutServerSocketTest {
 	@Test
 	void testSetNegativeTimeout() {
 		// Set the timeout on the server socket
-		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, NEGATIVE_TIMEOUT);
+		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, NEGATIVE_TIMEOUT, TimeUnit.SECONDS);
 
 		// Check that the timeout fired
 		Assertions.assertFalse(timeoutSuccess, "Server socket should not have timed out but did");
@@ -106,7 +119,7 @@ class TimeoutServerSocketTest {
 		Assertions.assertTrue(closeSuccess, "Unable to close server connection");
 
 		// Set the timeout on the server socket
-		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, VALID_TIMEOUT);
+		boolean timeoutSuccess = ServerSocketUtils.setTimeout(server, VALID_TIMEOUT, TimeUnit.SECONDS);
 
 		// Check that the timeout fired
 		Assertions.assertFalse(timeoutSuccess, "Server socket should not have timed out but did");

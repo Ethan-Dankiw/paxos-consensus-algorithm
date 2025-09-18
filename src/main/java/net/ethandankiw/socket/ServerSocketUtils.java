@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,11 +23,11 @@ public class ServerSocketUtils {
 	}
 
 
-	public static Optional<@NotNull ServerSocket> createSocket(@NotNull Integer port) {
+	public static @Nullable ServerSocket createSocket(@NotNull Integer port) {
 		// Ensure a valid port
 		if (port < 0 || port > 65535) {
 			logger.error("Cannot create socket as port is out of bounds");
-			return Optional.empty();
+			return null;
 		}
 
 		try {
@@ -35,29 +36,29 @@ public class ServerSocketUtils {
 			logger.info("Server started: {} on port {}", socket.getInetAddress(), port);
 
 			// Return the socket
-			return Optional.of(socket);
+			return socket;
 		} catch (IOException ioe) {
 			logger.error("Unable to create server socket: {}", ioe.getMessage());
 
 			// Default to no server
-			return Optional.empty();
+			return null;
 		}
 	}
 
 
-	public static Optional<@NotNull Socket> acceptConnection(@NotNull ServerSocket server) {
+	public static @Nullable Socket acceptConnection(@NotNull ServerSocket server) {
 		try {
 			// Attempt to accept a connection from a client
 			Socket client = server.accept();
 			logger.info("Client connected: {}", client.getInetAddress());
 
-			return Optional.of(client);
+			return client;
 		} catch (IOException ioe) {
 			logger.warn("Unable to make a connection to the client: {}", ioe.getMessage());
 		}
 
 		// Default to no client connection
-		return Optional.empty();
+		return null;
 	}
 
 
@@ -88,12 +89,18 @@ public class ServerSocketUtils {
 		// Convert the duration to the correct time unit
 		Integer timeout = TimeUtils.convertToMilliseconds(duration, unit);
 
+		// If the timeout cannot be converted to milliseconds
+		if (timeout == null) {
+			logger.error("Invalid timeout unit specified");
+			return false;
+		}
+
 		// Set the timeout on the socket
 		return setTimeout(server, timeout);
 	}
 
 
-	public static boolean setTimeout(@NotNull ServerSocket server, @NotNull Integer timeout)
+	private static boolean setTimeout(@NotNull ServerSocket server, @NotNull Integer timeout)
 			throws IllegalArgumentException {
 		// If the duration is invalid
 		if (timeout <= 0) {

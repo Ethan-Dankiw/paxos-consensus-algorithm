@@ -3,15 +3,20 @@ package net.ethandankiw.utils;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TimeUtils {
+
+	public static final Logger logger = LoggerFactory.getLogger(TimeUtils.class);
+
 
 	private TimeUtils() {
 	}
 
 
-	public static @NotNull Integer convertToMilliseconds(int value, @NotNull TimeUnit unit)
-			throws IllegalArgumentException {
+	public static @Nullable Integer convertToMilliseconds(int value, @NotNull TimeUnit unit) {
 		// If the value to convert is 0
 		if (value <= 0) {
 			return 0;
@@ -24,7 +29,10 @@ public class TimeUtils {
 		switch (unit) {
 			case MILLISECONDS -> duration = value;
 			case SECONDS -> duration = value * 1000;
-			default -> throw new IllegalArgumentException("Invalid unit conversion for timeout duration");
+			default -> {
+				logger.error("Invalid unit conversion for timeout duration");
+				return null;
+			}
 		}
 
 		// Return the converted value in milliseconds

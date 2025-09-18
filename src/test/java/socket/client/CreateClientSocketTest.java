@@ -33,13 +33,13 @@ class CreateClientSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Validate that the server socket is created
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not " + "exist when it should");
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
 		// Store the socket globally
-		server = optSocket.get();
+		server = socket;
 	}
 
 
@@ -61,13 +61,7 @@ class CreateClientSocketTest {
 	@Test
 	void testValidCreation() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-
-		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
 		Assertions.assertNotNull(socket, "Client socket should not be null but was");
@@ -87,34 +81,19 @@ class CreateClientSocketTest {
 	@Test
 	void testAlreadyInUse() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Check that the socket exists
-		Assertions.assertNotNull(socket, "Client socket should not be null " + "but was");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 		// Verify that the client is connected
 		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-		// Get a duplicate client socket
-		Optional<Socket> optDupeSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-
-		// Check that the socket exists
-		Assertions.assertTrue(optDupeSocket.isPresent(), "Client socket should exist but doesn't");
-
 		// Get the client socket
-		Socket dupeSocket = optDupeSocket.get();
+		Socket dupeSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertNotNull(dupeSocket, "Duplicate client socket should not be null " + "but was");
-
-		// Verify that the client is connected
-		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+		Assertions.assertNotNull(dupeSocket, "Client socket should not be null but was");
 
 		// Close the client socket
 		boolean success = ClientSocketUtils.closeConnection(socket);
@@ -134,10 +113,10 @@ class CreateClientSocketTest {
 	@Test
 	void testValidHostUnknownPort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, UNKNOWN_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, UNKNOWN_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 
 
@@ -145,10 +124,10 @@ class CreateClientSocketTest {
 	@Test
 	void testValidHostZeroPort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, ZERO_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, ZERO_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 
 
@@ -156,10 +135,10 @@ class CreateClientSocketTest {
 	@Test
 	void testValidHostNegativePort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, NEGATIVE_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, NEGATIVE_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 
 
@@ -167,10 +146,10 @@ class CreateClientSocketTest {
 	@Test
 	void testValidHostLargePort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, LARGE_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, LARGE_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 
 
@@ -178,10 +157,10 @@ class CreateClientSocketTest {
 	@Test
 	void testUnknownHostValidPort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(UNKNOWN_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(UNKNOWN_HOST, VALID_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 
 
@@ -189,9 +168,9 @@ class CreateClientSocketTest {
 	@Test
 	void testUnknownHostUnknownPort() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(UNKNOWN_HOST, UNKNOWN_PORT);
+		Socket socket = ClientSocketUtils.createSocket(UNKNOWN_HOST, UNKNOWN_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should not exist but does");
+		Assertions.assertNull(socket, "Client socket should not exist but does");
 	}
 }

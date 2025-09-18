@@ -3,7 +3,6 @@ package net.ethandankiw.utils;
 import java.util.AbstractMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

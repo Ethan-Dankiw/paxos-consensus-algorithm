@@ -20,13 +20,7 @@ class CreateServerSocketTest {
 	@Test
 	void testValidCreation() {
 		// Get the server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
-
-		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket should exist but doesn't");
-
-		// Get the server socket
-		ServerSocket socket = optSocket.get();
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Check that the socket exists
 		Assertions.assertNotNull(socket, "Server socket should not be null " + "but was");
@@ -48,13 +42,7 @@ class CreateServerSocketTest {
 	@Test
 	void testAlreadyInUse() {
 		// Get the server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
-
-		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket should exist but doesn't");
-
-		// Get the server socket
-		ServerSocket socket = optSocket.get();
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Check that the socket exists
 		Assertions.assertNotNull(socket, "Server socket should not be null " + "but was");
@@ -65,10 +53,10 @@ class CreateServerSocketTest {
 				"Server socket should be " + "listening on port " + VALID_PORT + " but wasn't");
 
 		// Get a duplicate server socket
-		Optional<ServerSocket> optDupeSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket dupeSocket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Check that the duplicate socket doesn't exist
-		Assertions.assertTrue(optDupeSocket.isEmpty(), "Server socket should not exist but does");
+		Assertions.assertNull(dupeSocket, "Server socket should not exist but does");
 
 		// Close the server socket
 		boolean success = ServerSocketUtils.closeConnection(socket);
@@ -82,10 +70,10 @@ class CreateServerSocketTest {
 	@Test
 	void testNegativePort() {
 		// Get the server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(NEGATIVE_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(NEGATIVE_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Server socket should not exist but does");
+		Assertions.assertNull(socket, "Server socket should not exist but does");
 	}
 
 
@@ -93,9 +81,9 @@ class CreateServerSocketTest {
 	@Test
 	void testLargePort() {
 		// Get the server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(LARGE_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(LARGE_PORT);
 
 		// Check that the socket doesn't exist
-		Assertions.assertTrue(optSocket.isEmpty(), "Server socket should not exist but does");
+		Assertions.assertNull(socket, "Server socket should not exist but does");
 	}
 }

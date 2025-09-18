@@ -35,14 +35,14 @@ class GetOutputStreamTest {
 	// Create the server before each test so the port is bound and ready
 	@BeforeEach
 	void setup() {
-		// Attempt to create a server socket using the project's ServerSocketUtils wrapper
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		// Create a server socket
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
-		// Fail the test immediately if server creation failed
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		// Validate that the server socket is created
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
-		// Store the server socket for use in the test
-		server = optSocket.get();
+		// Store the socket globally
+		server = socket;
 	}
 
 
@@ -68,23 +68,20 @@ class GetOutputStreamTest {
 
 		// Server-side thread: accept the connection and retrieve its OutputStream
 		Thread serverThread = new Thread(() -> {
-			// Accept a pending connection on the server
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Ensure the accept() returned a socket
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Server-side client socket should not be null but was");
 
-			// Grab the accepted socket
-			Socket socket = optSocket.get();
-
-			// Ensure the socket reports it's connected
-			Assertions.assertTrue(socket.isConnected(), "Client should be connected but wasn't");
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Server-side client should be connected");
 
 			// Attempt to get the output stream via the utility being tested
-			Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
+			OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
 			// Verify the returned Optional contains a stream (happy path)
-			Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+			Assertions.assertNotNull(stream, "Output stream should exist but doesn't");
 
 			// Signal the main test thread that the server-side check is complete
 			latch.countDown();
@@ -98,17 +95,14 @@ class GetOutputStreamTest {
 
 		// Client-side thread: connect to the server so the server can accept
 		Thread clientThread = new Thread(() -> {
-			// Create a client socket and connect to our server
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-			// Validate the client socket was created
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-			// Grab the client socket
-			Socket socket = optSocket.get();
-
-			// Ensure it is connected
-			Assertions.assertTrue(socket.isConnected(), "Client should be connected but wasn't");
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
 			// Close the client socket (server thread will still have its accepted socket)
 			boolean clientClosed = ClientSocketUtils.closeConnection(socket);
@@ -134,23 +128,20 @@ class GetOutputStreamTest {
 	// Test retrieving an OutputStream from the client-side socket (no server-side action required)
 	@Test
 	void testClientGetOutputStream() {
-		// Create a client socket and connect to the already-listening server
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-		// Ensure the client socket was created
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Extract the socket
-		Socket socket = optSocket.get();
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-		// Confirm the socket reports it is connected
-		Assertions.assertTrue(socket.isConnected(), "Client should be connected but wasn't");
+		// Attempt to get the output stream via the utility being tested
+		OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
-		// Use the utility to obtain the OutputStream for the client socket
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
-
-		// The stream should be present in the normal case
-		Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+		// Verify the returned Optional contains a stream (happy path)
+		Assertions.assertNotNull(stream, "Output stream should exist but doesn't");
 
 		// Close the client socket as cleanup
 		boolean closed = ClientSocketUtils.closeConnection(socket);
@@ -162,24 +153,27 @@ class GetOutputStreamTest {
 
 	// Test that asking for an OutputStream on a closed socket returns an empty Optional
 	@Test
-	void testClosedSocketGetOutputStream() throws Exception {
-		// Create and connect a client socket to the server
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+	void testClosedSocketGetOutputStream() {
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-		// Ensure creation succeeded
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Grab the client socket
-		Socket socket = optSocket.get();
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-		// Close the client socket to simulate a "closed socket" scenario
-		socket.close();
+		// Close the client socket
+		boolean clientClosed = ClientSocketUtils.closeConnection(socket);
+
+		// Verify the client closed cleanly
+		Assertions.assertTrue(clientClosed, "Client socket should have closed but didn't");
 
 		// Try to obtain an OutputStream using the utility; closed socket should not produce one
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
+		OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
 		// Validate the returned Optional is empty when the socket is closed
-		Assertions.assertTrue(optStream.isEmpty(), "Output stream should be empty for closed socket");
+		Assertions.assertNull(stream, "Output stream should be empty for closed socket");
 	}
 
 
@@ -192,38 +186,42 @@ class GetOutputStreamTest {
 		// Configure the mock to throw IOException when getOutputStream() is called
 		when(mockSocket.getOutputStream()).thenThrow(new IOException("simulated IO failure"));
 
-		// Call the utility which should catch the exception and return Optional.empty()
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(mockSocket);
+		// Try to obtain an OutputStream using the utility; closed socket should not produce one
+		OutputStream stream = OutputStreamUtils.getOutputStream(mockSocket);
 
-		// Assert that the utility returned an empty Optional in this error case
-		Assertions.assertTrue(optStream.isEmpty(), "Output stream should be empty when getOutputStream throws IOException");
+		// Validate the returned Optional is empty when the socket is closed
+		Assertions.assertNull(stream, "Output stream should be empty for closed socket");
 	}
 
 
 	// Test retrieving an OutputStream, closing that stream, and ensuring close succeeds (closed output stream case)
 	@Test
 	void testGetThenCloseOutputStream() {
-		// Create a client socket connected to the server
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-		// Ensure the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Grab the socket
-		Socket socket = optSocket.get();
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-		// Obtain its OutputStream using the utility
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
+		// Attempt to get the output stream via the utility being tested
+		OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
-		// Ensure we got a stream
-		Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+		// Verify the returned Optional contains a stream (happy path)
+		Assertions.assertNotNull(stream, "Output stream should exist but doesn't");
 
-		// Close the output stream via the utility and check it returns true
-		boolean closed = OutputStreamUtils.closeOutputStream(optStream.get());
+		// Attempt to close the output stream
+		boolean closed = OutputStreamUtils.closeOutputStream(stream);
+
+		// Verify that the stream was closed
 		Assertions.assertTrue(closed, "Closing the obtained output stream should succeed");
 
-		// Cleanup: close the connected socket
-		boolean socketClosed = ClientSocketUtils.closeConnection(socket);
-		Assertions.assertTrue(socketClosed, "Client socket should have closed but didn't");
+		// Close the client socket
+		boolean clientClosed = ClientSocketUtils.closeConnection(socket);
+
+		// Verify the client closed cleanly
+		Assertions.assertTrue(clientClosed, "Client socket should have closed but didn't");
 	}
 }

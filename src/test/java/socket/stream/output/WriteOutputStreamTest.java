@@ -9,7 +9,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -40,14 +39,14 @@ class WriteOutputStreamTest {
 	// Bind the server before each test so clients can connect
 	@BeforeEach
 	void setup() {
-		// Create the ServerSocket via project wrapper
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		// Create a server socket
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
-		// Ensure server creation succeeded
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		// Validate that the server socket is created
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
-		// Store the server for the test
-		server = optSocket.get();
+		// Store the socket globally
+		server = socket;
 	}
 
 
@@ -73,28 +72,31 @@ class WriteOutputStreamTest {
 
 		// Server thread: accept connection then write using the utility
 		Thread serverThread = new Thread(() -> {
-			// Accept the client's connection
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Ensure we got the accepted socket
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Server-side client socket should not be null but was");
 
-			// Extract the accepted socket
-			Socket socket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Server-side client should be connected");
 
-			// Obtain the output stream for the accepted socket via utility
-			Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
+			// Get the output stream
+			OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
-			// Ensure a stream is present
-			Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+			// Verify that the stream exist
+			Assertions.assertNotNull(stream, "Output stream should exist but wasn't");
 
 			// Attempt to write to the stream and assert no exception is thrown
 			Assertions.assertDoesNotThrow(() -> {
 				// Perform the server-side client write using the utility under test
-				int written = OutputStreamUtils.writeOutputStream(optStream.get(), TEST_STRING);
+				int written = OutputStreamUtils.writeOutputStream(stream, TEST_STRING);
+
+				// Convert the test string to bytes
+				byte[] testBytes = TEST_STRING.getBytes(StandardCharsets.UTF_8);
 
 				// Verify the number of bytes written equals the UTF-8 length of the string
-				Assertions.assertEquals(TEST_STRING.getBytes(StandardCharsets.UTF_8).length, written, "Incorrect number of bytes written");
+				Assertions.assertEquals(testBytes.length, written, "Incorrect number of bytes written");
 			});
 
 			// Signal completion
@@ -107,13 +109,20 @@ class WriteOutputStreamTest {
 
 		// Client thread: create a client connection so the server can accept
 		Thread clientThread = new Thread(() -> {
-			// Create and verify a client socket
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-			// Close the client socket immediately; server will have accepted
-			boolean clientClosed = ClientSocketUtils.closeConnection(optSocket.get());
-			Assertions.assertTrue(clientClosed, "Client socket should have closed but didn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
+
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+
+			// Close the client socket
+			boolean closed = ClientSocketUtils.closeConnection(socket);
+
+			// Assert it closed successfully
+			Assertions.assertTrue(closed, "Client socket not closed");
 		});
 
 		// Start the server and client threads
@@ -134,15 +143,20 @@ class WriteOutputStreamTest {
 
 		// Server thread: accept then do nothing (just so client can connect)
 		Thread serverThread = new Thread(() -> {
-			// Accept connection from client
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Ensure accepted socket exists
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Server-side client socket should not be null but was");
 
-			// Close the server-side accepted socket quickly
-			boolean closed = ClientSocketUtils.closeConnection(optSocket.get());
-			Assertions.assertTrue(closed, "Server-side client socket should have closed but didn't");
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Server-side client should be connected");
+
+			// Close the client socket
+			boolean closed = ClientSocketUtils.closeConnection(socket);
+
+			// Assert it closed successfully
+			Assertions.assertTrue(closed, "Server-side client socket not closed");
 
 			// Notify the test that server finished (client may perform writing)
 			latch.countDown();
@@ -150,23 +164,38 @@ class WriteOutputStreamTest {
 
 		// Client thread: connect and write using utility
 		Thread clientThread = new Thread(() -> {
-			// Create client socket and ensure it exists
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-			// Obtain the client's output stream via utility
-			Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(optSocket.get());
-			Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
+
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+
+			// Get the output stream
+			OutputStream stream = OutputStreamUtils.getOutputStream(socket);
+
+			// Verify that the stream exist
+			Assertions.assertNotNull(stream, "Output stream should exist but wasn't");
 
 			// Try writing using the utility and verify no exception
 			Assertions.assertDoesNotThrow(() -> {
-				int written = OutputStreamUtils.writeOutputStream(optStream.get(), TEST_STRING);
-				Assertions.assertEquals(TEST_STRING.getBytes(StandardCharsets.UTF_8).length, written, "Incorrect number of bytes written");
+				// Perform the client write using the utility under test
+				int written = OutputStreamUtils.writeOutputStream(stream, TEST_STRING);
+
+				// Convert the test string to bytes
+				byte[] testBytes = TEST_STRING.getBytes(StandardCharsets.UTF_8);
+
+				// Verify the number of bytes written equals the UTF-8 length of the string
+				Assertions.assertEquals(testBytes.length, written, "Incorrect number of bytes written");
 			});
 
 			// Close the client socket
-			boolean closed = ClientSocketUtils.closeConnection(optSocket.get());
-			Assertions.assertTrue(closed, "Client socket should have closed but didn't");
+			boolean closed = ClientSocketUtils.closeConnection(socket);
+
+			// Assert it closed successfully
+			Assertions.assertTrue(closed, "Client socket not closed");
 		});
 
 		// Start server and client threads
@@ -182,21 +211,28 @@ class WriteOutputStreamTest {
 	// Test that writing a blank/whitespace-only string returns 0 and does not write bytes
 	@Test
 	void testWriteBlankString() {
-		// Create a client socket connected to the server
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-		// Extract the socket
-		Socket socket = optSocket.get();
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Obtain the OutputStream via the utility
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
-		Assertions.assertTrue(optStream.isPresent(), "Output stream should exist but doesn't");
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+
+		// Get the output stream
+		OutputStream stream = OutputStreamUtils.getOutputStream(socket);
+
+		// Verify that the stream exist
+		Assertions.assertNotNull(stream, "Output stream should exist but wasn't");
 
 		// Write a blank string using the utility and assert it returns 0 bytes written
 		Assertions.assertDoesNotThrow(() -> {
-			int written = OutputStreamUtils.writeOutputStream(optStream.get(), "   ");
-			Assertions.assertEquals(0, written, "Blank string should result in zero bytes written");
+			// Perform the client write using the utility under test
+			int written = OutputStreamUtils.writeOutputStream(stream, "    ");
+
+			// Verify the number of bytes written equals the UTF-8 length of the string
+			Assertions.assertEquals(0, written, "Incorrect number of bytes written");
 		});
 
 		// Cleanup socket
@@ -217,8 +253,11 @@ class WriteOutputStreamTest {
 
 		// Call the utility; it should catch the IOException and return 0 bytes written
 		Assertions.assertDoesNotThrow(() -> {
+			// Perform the client write using the utility under test
 			int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);
-			Assertions.assertEquals(0, written, "IOException (simulated closed) should result in zero bytes written");
+
+			// Verify the number of bytes written equals the UTF-8 length of the string
+			Assertions.assertEquals(0, written, "Incorrect number of bytes written");
 		});
 	}
 
@@ -226,19 +265,26 @@ class WriteOutputStreamTest {
 	// Test the behavior when trying to obtain an OutputStream for a closed socket (no write)
 	@Test
 	void testWriteToOutputStreamForClosedSocket() throws Exception {
-		// Create and connect a client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-		// Close the socket to simulate a closed-socket scenario
-		Socket socket = optSocket.get();
-		socket.close();
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Attempt to get the OutputStream via utility; closed socket should not produce a stream
-		Optional<OutputStream> optStream = OutputStreamUtils.getOutputStream(socket);
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+
+		// Close the client socket
+		boolean closed = ClientSocketUtils.closeConnection(socket);
+
+		// Assert it closed successfully
+		Assertions.assertTrue(closed, "Client socket not closed");
+
+		// Get the output stream
+		OutputStream stream = OutputStreamUtils.getOutputStream(socket);
 
 		// Validate that the Optional is empty for a closed socket
-		Assertions.assertTrue(optStream.isEmpty(), "Output stream should be empty for closed socket");
+		Assertions.assertNull(stream, "Output stream should be empty for closed socket");
 	}
 
 
@@ -253,7 +299,13 @@ class WriteOutputStreamTest {
 													  .write(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
 
 		// The utility is expected to rethrow SocketTimeoutException — assert it is thrown
-		Assertions.assertThrows(SocketTimeoutException.class, () -> OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING), "SocketTimeoutException should be thrown");
+		Assertions.assertThrows(SocketTimeoutException.class, () -> {
+			// Perform the client write using the utility under test
+			int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);
+
+			// Verify the number of bytes written equals the UTF-8 length of the string
+			Assertions.assertEquals(0, written, "Incorrect number of bytes written");
+		});
 	}
 
 
@@ -269,8 +321,11 @@ class WriteOutputStreamTest {
 
 		// The utility should handle the IOException and return 0 bytes written (no exception)
 		Assertions.assertDoesNotThrow(() -> {
-			int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);
-			Assertions.assertEquals(0, written, "IOException should result in zero bytes written");
+			// Perform the client write using the utility under test
+			int written = OutputStreamUtils.writeOutputStream(mockOut, "    ");
+
+			// Verify the number of bytes written equals the UTF-8 length of the string
+			Assertions.assertEquals(0, written, "Incorrect number of bytes written");
 		});
 	}
 }

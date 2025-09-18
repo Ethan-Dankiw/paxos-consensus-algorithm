@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,19 +21,16 @@ public class OutputStreamUtils {
 	}
 
 
-	public static Optional<OutputStream> getOutputStream(@NotNull Socket client) {
+	public static @Nullable OutputStream getOutputStream(@NotNull Socket client) {
 		try {
 			// Get the output stream
-			OutputStream stream = client.getOutputStream();
-
-			// Return the stream
-			return Optional.of(stream);
+			return client.getOutputStream();
 		} catch (IOException ioe) {
 			logger.error("Unable to get client socket output stream: {}", ioe.getMessage());
 		}
 
 		// Default to no stream
-		return Optional.empty();
+		return null;
 	}
 
 

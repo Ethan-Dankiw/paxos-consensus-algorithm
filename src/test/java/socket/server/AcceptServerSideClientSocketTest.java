@@ -35,13 +35,13 @@ class AcceptServerSideClientSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Validate that the server socket is created
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
 		// Store the socket globally
-		server = optSocket.get();
+		server = socket;
 	}
 
 
@@ -65,13 +65,10 @@ class AcceptServerSideClientSocketTest {
 		// Start a new thread for accepting client connections
 		new Thread(() -> {
 			// Accept a connection from a client
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
 			// Check that the socket exists
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-			// Get the client socket
-			Socket socket = optSocket.get();
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 			// Verify that the client is connected
 			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
@@ -83,17 +80,14 @@ class AcceptServerSideClientSocketTest {
 			Assertions.assertTrue(success, "Socket should have closed but didn't");
 		}).start();
 
-		// Create a client socket to the server
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Verify that the client is connected to the server
-		Assertions.assertTrue(socket.isConnected(), "Client should be able to connect");
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 	}
 
 
@@ -103,11 +97,11 @@ class AcceptServerSideClientSocketTest {
 		// Close the server socket before calling acceptConnection to force an IOException
 		server.close();
 
-		// Now call the method, which should handle the closed socket
-		Optional<Socket> optClient = ServerSocketUtils.acceptConnection(server);
+		// Accept a connection from a client
+		Socket socket = ServerSocketUtils.acceptConnection(server);
 
-		// Assert that the method returns an empty Optional, indicating failure
-		Assertions.assertTrue(optClient.isEmpty(), "Connection should fail when server is closed");
+		// Check that the socket does not exist
+		Assertions.assertNull(socket, "Client socket should be null but wasn't");
 	}
 
 
@@ -126,18 +120,15 @@ class AcceptServerSideClientSocketTest {
 		// Use a latch to wait for the server thread to finish
 		CountDownLatch latch = new CountDownLatch(1);
 
-		// Use an AtomicReference to capture the result from the thread
-		AtomicReference<Optional<Socket>> clientSocketRef = new AtomicReference<>();
-
 		// Start a new thread for accepting client connections
 		new Thread(() -> {
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Socket should exist
-			Assertions.assertTrue(optSocket.isEmpty(), "Client socket should NOT exist");
+			// Check that the socket does not exist
+			Assertions.assertNull(socket, "Client socket should be null but wasn't");
 
-			// Store the response and signal that the thread is finished
-			clientSocketRef.set(optSocket);
+			// Indicate that the server has accepted a client
 			latch.countDown();
 		}).start();
 
@@ -146,12 +137,6 @@ class AcceptServerSideClientSocketTest {
 
 		// Assert that the thread finished (due to the timeout)
 		Assertions.assertTrue(finished, "Server thread should have finished due to timeout");
-
-		// Get the possible client
-		Optional<Socket> optSocket = clientSocketRef.get();
-
-		// The result should be empty
-		Assertions.assertTrue(optSocket.isEmpty(), "Client socket should NOT exist after timeout");
 	}
 
 
@@ -168,13 +153,13 @@ class AcceptServerSideClientSocketTest {
 		// Start a new thread for accepting client connections
 		Thread serverThread = new Thread(() -> {
 			// Accept a connection from a client
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
 			// Check that the socket exists
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-			// Get the client socket
-			Socket socket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
 			// Set the timeout for the client socket
 			boolean success = ClientSocketUtils.setTimeout(socket, timeout, TimeUnit.SECONDS);
@@ -182,29 +167,21 @@ class AcceptServerSideClientSocketTest {
 			// Check that the timeout was set
 			Assertions.assertTrue(success, "Client socket should have a timeout but doesn't");
 
-			// Verify that the client is connected
-			boolean connected = socket.isConnected();
-			Assertions.assertTrue(connected, "Client should be connected");
-
 			// Store the client socket for external reference
-			clientSocketRef.set(optSocket.get());
+			clientSocketRef.set(socket);
 			clientConnectedLatch.countDown();
 		});
 
 		// Start a new thread for to connect to the server
 		Thread clientThread = new Thread(() -> {
-			// Accept a connection from a client
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 			// Check that the socket exists
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-			// Get the client socket
-			Socket socket = optSocket.get();
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 			// Verify that the client is connected
-			boolean connected = socket.isConnected();
-			Assertions.assertTrue(connected, "Client should be connected");
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
 			// Set the timeout for the client socket
 			boolean success = ClientSocketUtils.setTimeout(socket, timeout, TimeUnit.SECONDS);
@@ -213,13 +190,10 @@ class AcceptServerSideClientSocketTest {
 			Assertions.assertTrue(success, "Client socket should have a timeout but doesn't");
 
 			// Attempt to get the InputStream from the client socket.
-			Optional<InputStream> optStream = InputStreamUtils.getInputStream(socket);
+			InputStream stream = InputStreamUtils.getInputStream(socket);
 
 			// Verify that the stream exists
-			Assertions.assertTrue(optStream.isPresent(), "Client input stream should exist but doesn't");
-
-			// Get the input stream for the client socket
-			InputStream stream = optStream.get();
+			Assertions.assertNotNull(stream, "Client input stream should exist but doesn't");
 
 			// Verify that a socket timeout exception is thrown
 			Assertions.assertThrows(SocketTimeoutException.class, () -> {

@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,26 +21,26 @@ public class InputStreamUtils {
 	}
 
 
-	public static Optional<InputStream> getInputStream(@NotNull Socket client) {
+	public static @Nullable InputStream getInputStream(@NotNull Socket client) {
 		try {
 			// Get the input stream
-			InputStream stream = client.getInputStream();
-
-			// Return the stream
-			return Optional.of(stream);
+			return client.getInputStream();
 		} catch (IOException ioe) {
 			logger.error("Unable to get client socket input stream: {}", ioe.getMessage());
 		}
 
 		// Default to no stream
-		return Optional.empty();
+		return null;
 	}
 
 
-	public static byte[] readInputStream(@NotNull InputStream stream) throws SocketTimeoutException {
+	public static @Nullable String readInputStream(@NotNull InputStream stream) throws SocketTimeoutException {
 		try {
 			// Read all the data from the stream
-			return stream.readAllBytes();
+			byte[] bytes = stream.readAllBytes();
+
+			// Convert the byte array to a string using UTF-8 encoding
+			return new String(bytes, StandardCharsets.UTF_8);
 		} catch (SocketTimeoutException ste) {
 			// Re-throw the timeout exception so it can be handled by the caller
 			throw ste;
@@ -46,8 +48,8 @@ public class InputStreamUtils {
 			logger.error("Unable to read from client socket input stream: {}", ioe.getMessage());
 		}
 
-		// Default to an empty byte array
-		return new byte[] {};
+		// Default to an empty string
+		return null;
 	}
 
 

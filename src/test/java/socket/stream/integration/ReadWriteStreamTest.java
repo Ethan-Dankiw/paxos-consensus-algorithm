@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import net.ethandankiw.socket.ClientSocketUtils;
 import net.ethandankiw.socket.InputStreamUtils;
+import net.ethandankiw.socket.OutputStreamUtils;
 import net.ethandankiw.socket.ServerSocketUtils;
 
 /**
@@ -24,11 +26,11 @@ import net.ethandankiw.socket.ServerSocketUtils;
  */
 class ReadWriteStreamTest {
 
-	// The byte value used for writing from client to server
-	private static final int CLIENT_TO_SERVER_BYTE = 77;
+	// The string value used for writing from client to server
+	private static final String CLIENT_TO_SERVER_STRING = "Hi from client";
 
-	// The byte value used for writing from server to client
-	private static final int SERVER_TO_CLIENT_BYTE = 88;
+	// The string value used for writing from server to client
+	private static final String SERVER_TO_CLIENT_STRING = "Hi from Server";
 
 	// Host used for client socket creation
 	private static final String VALID_HOST = "localhost";
@@ -45,14 +47,14 @@ class ReadWriteStreamTest {
 	 */
 	@BeforeEach
 	void setup() {
-		// Attempt to create a server socket
-		Optional<ServerSocket> optServer = ServerSocketUtils.createSocket(VALID_PORT);
+		// Create a server socket
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
-		// Assert that the server socket was created
-		Assertions.assertTrue(optServer.isPresent(), "Server socket was not created");
+		// Validate that the server socket is created
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
-		// Store the server socket
-		server = optServer.get();
+		// Store the socket globally
+		server = socket;
 	}
 
 
@@ -82,41 +84,35 @@ class ReadWriteStreamTest {
 
 		// Start the server thread to accept a connection and read data
 		Thread serverThread = new Thread(() -> {
-			// Accept the incoming client connection
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Assert that the socket is present
-			Assertions.assertTrue(optSocket.isPresent(), "Server did not accept a client connection");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Server-side client socket should not be null but was");
 
-			// Retrieve the server-side client socket
-			Socket serverClientSocket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Server-side client should be connected");
 
-			// Assert that the server-side client socket is connected
-			Assertions.assertTrue(serverClientSocket.isConnected(), "Server-side client socket not connected");
+			// Get the input stream and attempt to read
+			InputStream stream = InputStreamUtils.getInputStream(socket);
 
-			// Attempt to get the input stream from the server-side client socket
-			Optional<InputStream> optInStream = InputStreamUtils.getInputStream(serverClientSocket);
-
-			// Assert that the input stream exists
-			Assertions.assertTrue(optInStream.isPresent(), "Server-side input stream does not exist");
-
-			// Retrieve the input stream
-			InputStream inStream = optInStream.get();
+			// Verify that the input was able to be fetched
+			Assertions.assertNotNull(stream, "Input stream should exist");
 
 			// Assert no exception when reading
 			Assertions.assertDoesNotThrow(() -> {
-				// Read the bytes sent by the client
-				byte[] bytes = InputStreamUtils.readInputStream(inStream);
+				// Read the bytes sent by the server
+				String data = InputStreamUtils.readInputStream(stream);
 
-				// Verify only one byte was read
-				Assertions.assertEquals(1, bytes.length, "Server read an unexpected number of bytes");
+				// Verify that the data is not null
+				Assertions.assertNotNull(data, "Read in data should not be null");
 
 				// Verify the correct byte was received
-				Assertions.assertEquals(CLIENT_TO_SERVER_BYTE, bytes[0], "Incorrect byte received from client");
+				Assertions.assertEquals(CLIENT_TO_SERVER_STRING, data, "Server read an unexpected string");
 			});
 
 			// Close the server-side client socket
-			boolean closed = ClientSocketUtils.closeConnection(serverClientSocket);
+			boolean closed = ClientSocketUtils.closeConnection(socket);
 
 			// Assert it closed successfully
 			Assertions.assertTrue(closed, "Server-side client socket not closed");
@@ -127,32 +123,41 @@ class ReadWriteStreamTest {
 
 		// Start the client thread to write data to the server
 		Thread clientThread = new Thread(() -> {
-			// Create a client socket
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-			// Assert that the client socket was created
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket not created");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-			// Retrieve the client socket
-			Socket clientSocket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-			// Assert that the client socket is connected
-			Assertions.assertTrue(clientSocket.isConnected(), "Client socket not connected");
+			// Get the output stream
+			OutputStream stream = OutputStreamUtils.getOutputStream(socket);
+
+			// Verify that the stream exist
+			Assertions.assertNotNull(stream, "Output stream should exist but wasn't");
 
 			// Assert no exception when writing
 			Assertions.assertDoesNotThrow(() -> {
-				// Retrieve the output stream from the client socket
-				OutputStream outStream = clientSocket.getOutputStream();
+				// Write to the client
+				int bytes = OutputStreamUtils.writeOutputStream(stream, CLIENT_TO_SERVER_STRING);
 
-				// Write a single byte to the server
-				outStream.write(CLIENT_TO_SERVER_BYTE);
+				// Calculate the bytes send to the server
+				byte[] data = CLIENT_TO_SERVER_STRING.getBytes(StandardCharsets.UTF_8);
 
-				// Close the output stream to signal end of transmission
-				outStream.close();
+				// Verify the bytes sent to the client
+				Assertions.assertEquals(data.length, bytes, "Client write an unexpected number of bytes");
 			});
 
+			// Attempt to close the output stream
+			boolean closeStream = OutputStreamUtils.closeOutputStream(stream);
+
+			// Verify that the output stream was closed
+			Assertions.assertTrue(closeStream, "Server-side client socket not closed");
+
 			// Close the client socket
-			boolean closed = ClientSocketUtils.closeConnection(clientSocket);
+			boolean closed = ClientSocketUtils.closeConnection(socket);
 
 			// Assert it closed successfully
 			Assertions.assertTrue(closed, "Client socket not closed");
@@ -180,32 +185,41 @@ class ReadWriteStreamTest {
 
 		// Start the server thread to accept connection and write data
 		Thread serverThread = new Thread(() -> {
-			// Accept the incoming client connection
-			Optional<Socket> optSocket = ServerSocketUtils.acceptConnection(server);
+			// Accept a connection from a client
+			Socket socket = ServerSocketUtils.acceptConnection(server);
 
-			// Assert that the socket is present
-			Assertions.assertTrue(optSocket.isPresent(), "Server did not accept a client connection");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Server-side client socket should not be null but was");
 
-			// Retrieve the server-side client socket
-			Socket serverClientSocket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Server-side client should be connected");
 
-			// Assert that the server-side client socket is connected
-			Assertions.assertTrue(serverClientSocket.isConnected(), "Server-side client socket not connected");
+			// Get the output stream
+			OutputStream stream = OutputStreamUtils.getOutputStream(socket);
+
+			// Verify that the stream exist
+			Assertions.assertNotNull(stream, "Output stream should exist but wasn't");
 
 			// Assert no exception when writing
 			Assertions.assertDoesNotThrow(() -> {
-				// Retrieve the output stream from the server-side client socket
-				OutputStream outStream = serverClientSocket.getOutputStream();
+				// Write to the client
+				int bytes = OutputStreamUtils.writeOutputStream(stream, SERVER_TO_CLIENT_STRING);
 
-				// Write a single byte to the client
-				outStream.write(SERVER_TO_CLIENT_BYTE);
+				// Calculate the bytes sent to the client
+				byte[] data = SERVER_TO_CLIENT_STRING.getBytes(StandardCharsets.UTF_8);
 
-				// Close the output stream
-				outStream.close();
+				// Verify the bytes sent to the client
+				Assertions.assertEquals(data.length, bytes, "Server write an unexpected number of bytes");
 			});
 
+			// Attempt to close the output stream
+			boolean closeStream = OutputStreamUtils.closeOutputStream(stream);
+
+			// Verify that the output stream was closed
+			Assertions.assertTrue(closeStream, "Server-side client socket not closed");
+
 			// Close the server-side client socket
-			boolean closed = ClientSocketUtils.closeConnection(serverClientSocket);
+			boolean closed = ClientSocketUtils.closeConnection(socket);
 
 			// Assert it closed successfully
 			Assertions.assertTrue(closed, "Server-side client socket not closed");
@@ -213,41 +227,35 @@ class ReadWriteStreamTest {
 
 		// Start the client thread to read data from the server
 		Thread clientThread = new Thread(() -> {
-			// Create a client socket
-			Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+			// Get the client socket
+			Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
-			// Assert that the client socket was created
-			Assertions.assertTrue(optSocket.isPresent(), "Client socket not created");
+			// Check that the socket exists
+			Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
-			// Retrieve the client socket
-			Socket clientSocket = optSocket.get();
+			// Verify that the client is connected
+			Assertions.assertTrue(socket.isConnected(), "Client should be connected");
 
-			// Assert that the client socket is connected
-			Assertions.assertTrue(clientSocket.isConnected(), "Client socket not connected");
+			// Get the input stream and attempt to read
+			InputStream stream = InputStreamUtils.getInputStream(socket);
 
-			// Attempt to get the input stream from the client socket
-			Optional<InputStream> optInStream = InputStreamUtils.getInputStream(clientSocket);
-
-			// Assert that the input stream exists
-			Assertions.assertTrue(optInStream.isPresent(), "Client input stream does not exist");
-
-			// Retrieve the input stream
-			InputStream inStream = optInStream.get();
+			// Verify that the input was able to be fetched
+			Assertions.assertNotNull(stream, "Input stream should exist");
 
 			// Assert no exception when reading
 			Assertions.assertDoesNotThrow(() -> {
 				// Read the bytes sent by the server
-				byte[] bytes = InputStreamUtils.readInputStream(inStream);
+				String data = InputStreamUtils.readInputStream(stream);
 
-				// Verify only one byte was read
-				Assertions.assertEquals(1, bytes.length, "Client read an unexpected number of bytes");
+				// Verify that the data is not null
+				Assertions.assertNotNull(data, "Read in data should not be null");
 
 				// Verify the correct byte was received
-				Assertions.assertEquals(SERVER_TO_CLIENT_BYTE, bytes[0], "Incorrect byte received from server");
+				Assertions.assertEquals(SERVER_TO_CLIENT_STRING, data, "Client read an unexpected string");
 			});
 
 			// Close the client socket
-			boolean closed = ClientSocketUtils.closeConnection(clientSocket);
+			boolean closed = ClientSocketUtils.closeConnection(socket);
 
 			// Assert it closed successfully
 			Assertions.assertTrue(closed, "Client socket not closed");

@@ -71,17 +71,14 @@ public class NameServer {
 		logger.info("Found Port: '{}'", port);
 
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(port);
+		ServerSocket socket = ServerSocketUtils.createSocket(port);
 
 		// If the server socket doesn't exist
-		if (optSocket.isEmpty()) {
+		if (socket == null) {
 			String msg = "Unable to create server socket";
 			logger.error(msg);
 			throw new SocketException(msg);
 		}
-
-		// Get the server socket
-		ServerSocket socket = optSocket.get();
 
 		// Check that the socket is listening on the correct port
 		int listeningOn = socket.getLocalPort();

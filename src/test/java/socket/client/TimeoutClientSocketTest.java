@@ -35,13 +35,13 @@ class TimeoutClientSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		Optional<ServerSocket> optSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
 
 		// Validate that the server socket is created
-		Assertions.assertTrue(optSocket.isPresent(), "Server socket does not exist when it should");
+		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
 
 		// Store the socket globally
-		server = optSocket.get();
+		server = socket;
 	}
 
 
@@ -66,16 +66,10 @@ class TimeoutClientSocketTest {
 		CountDownLatch latch = new CountDownLatch(1);
 
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Check that the socket exists
-		Assertions.assertNotNull(socket, "Client socket should not be null " + "but was");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 		// Verify that the client is connected
 		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
@@ -100,20 +94,40 @@ class TimeoutClientSocketTest {
 	}
 
 
+	// Test settings a timeout for a large time unit
+	@Test
+	void testSetLargeTimeout() {
+		// Get the client socket
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+
+		// Check that the socket exists
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
+
+		// Verify that the client is connected
+		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
+
+		// Set the timeout on the server socket
+		boolean timeoutSuccess = ClientSocketUtils.setTimeout(socket, VALID_TIMEOUT, TimeUnit.DAYS);
+
+		// Check that the timeout was set
+		Assertions.assertFalse(timeoutSuccess, "Client socket not have set timeout but did");
+
+		// Attempt to close the connection
+		boolean closeSuccess = ClientSocketUtils.closeConnection(socket);
+
+		// Check if the connection was closed
+		Assertions.assertTrue(closeSuccess, "Socket should have closed but didn't");
+	}
+
+
 	// Test setting timeout to zero value
 	@Test
 	void testSetZeroTimeout() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Check that the socket exists
-		Assertions.assertNotNull(socket, "Client socket should not be null " + "but was");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 		// Verify that the client is connected
 		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
@@ -136,16 +150,10 @@ class TimeoutClientSocketTest {
 	@Test
 	void testSetNegativeTimeout() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Check that the socket exists
-		Assertions.assertNotNull(socket, "Client socket should not be null " + "but was");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 		// Verify that the client is connected
 		Assertions.assertTrue(socket.isConnected(), "Client should be connected");
@@ -168,16 +176,10 @@ class TimeoutClientSocketTest {
 	@Test
 	void testSetTimeoutClosedSocket() {
 		// Get the client socket
-		Optional<Socket> optSocket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
+		Socket socket = ClientSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
-		Assertions.assertTrue(optSocket.isPresent(), "Client socket should exist but doesn't");
-
-		// Get the client socket
-		Socket socket = optSocket.get();
-
-		// Check that the socket exists
-		Assertions.assertNotNull(socket, "Client socket should not be null " + "but was");
+		Assertions.assertNotNull(socket, "Client socket should not be null but was");
 
 		// Verify that the client is connected
 		Assertions.assertTrue(socket.isConnected(), "Client should be connected");

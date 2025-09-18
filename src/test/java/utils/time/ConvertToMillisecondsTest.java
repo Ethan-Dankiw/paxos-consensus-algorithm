@@ -93,11 +93,11 @@ class ConvertToMillisecondsTest {
 	// Test invalid conversion unit
 	@Test
 	void testInvalidUnitConversion() {
-		// Assert that an IllegalArgumentException is thrown when converting DAYS
-		Assertions.assertThrows(IllegalArgumentException.class, () -> {
-			// The code that is expected to throw the exception
-			TimeUtils.convertToMilliseconds(VALID_SECONDS, TimeUnit.DAYS);
-		});
+		// Convert valid duration with an invalid time unit
+		Integer milliseconds = TimeUtils.convertToMilliseconds(VALID_SECONDS, TimeUnit.DAYS);
+
+		// Check that the conversion was successful
+		Assertions.assertNull(milliseconds, "Invalid time unit should result in an invalid conversion");
 	}
 
 }
