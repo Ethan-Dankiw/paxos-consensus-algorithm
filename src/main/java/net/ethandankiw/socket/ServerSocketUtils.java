@@ -32,7 +32,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to create a server socket
 			ServerSocket socket = new ServerSocket(port);
-			logger.info("Server started: {}", socket.getInetAddress());
+			logger.info("Server started: {} on port {}", socket.getInetAddress(), port);
 
 			// Return the socket
 			return Optional.of(socket);
