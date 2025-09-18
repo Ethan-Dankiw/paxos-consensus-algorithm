@@ -7,4 +7,6 @@ public class HttpRequestParser {
 
 	private static final Logger logger = LoggerFactory.getLogger(HttpRequestParser.class);
 
+	private HttpRequestParser() {}
+
 }
