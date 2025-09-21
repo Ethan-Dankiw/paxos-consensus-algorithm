@@ -11,12 +11,15 @@ public class UuidUtils {
 
 	public static final Logger logger = LoggerFactory.getLogger(UuidUtils.class);
 
+
 	private UuidUtils() {
 	}
+
 
 	public static UUID generate() {
 		return UUID.randomUUID();
 	}
+
 
 	public static @Nullable UUID generateFrom(@NotNull String uuid) {
 		// If the string is empty
@@ -34,6 +37,7 @@ public class UuidUtils {
 			return null;
 		}
 	}
+
 
 	public static boolean verify(@NotNull String uuid) {
 		// If the string is empty

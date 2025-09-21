@@ -5,8 +5,10 @@ import org.slf4j.LoggerFactory;
 
 public class HttpResponseParser {
 
-	private static final Logger logger = LoggerFactory.getLogger(HttpResponseParser.class);
+	public static final Logger logger = LoggerFactory.getLogger(HttpResponseParser.class);
 
-	private HttpResponseParser() {}
+
+	private HttpResponseParser() {
+	}
 
 }

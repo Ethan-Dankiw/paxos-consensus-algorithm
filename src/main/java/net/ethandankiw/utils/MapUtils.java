@@ -1,6 +1,5 @@
 package net.ethandankiw.utils;
 
-import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +17,6 @@ public class MapUtils {
 
 	private MapUtils() {
 	}
-
 
 
 	public static @NotNull Map<String, String> splitLines(@NotNull List<String> lines, @NotNull String separator) {

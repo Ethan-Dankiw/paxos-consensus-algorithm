@@ -37,7 +37,7 @@ public class PublicKeyMessage {
 	private String publicKey;
 
 	// Define the encrypted public key
-	private String encryptedPublicKey;
+	private String publicKeyHash;
 
 	// Define the UNIX timestamp of payload signature
 	private Long timestamp;
@@ -66,7 +66,7 @@ public class PublicKeyMessage {
 
 		// Store the public keys on the payload
 		this.publicKey = publicKey;
-		this.encryptedPublicKey = encryptedPublicKey;
+		this.publicKeyHash = encryptedPublicKey;
 	}
 
 
@@ -133,11 +133,11 @@ public class PublicKeyMessage {
 	 * @return boolean for if the sign was successful
 	 */
 	private boolean signPayload(@NotNull String payload) {
-				// Sign the payload using the private key
-		String signature = CryptoUtils.sign(payload);
+		// Sign the payload using the private key
+		String signatureHash = CryptoUtils.sign(payload);
 
 		// If the payload signature does not exist
-		if (signature == null) {
+		if (signatureHash == null) {
 			logger.error("Unable to generate payload signature");
 			return false;
 		}
@@ -147,7 +147,7 @@ public class PublicKeyMessage {
 						   .getEpochSecond();
 
 		// Store the payload signature
-		this.signature = signature;
+		this.signature = signatureHash;
 
 		// Return that the payload signing was a success
 		return true;
@@ -162,17 +162,18 @@ public class PublicKeyMessage {
 	private @Nullable String stringifyPayload() {
 		try {
 			// Create valid JSON key value pairs for the payload fields
-			String name = String.format("\"name\": \"%s\"", this.name);
-			String publicKey = String.format("\"public_key\": \"%s\"", this.publicKey);
-			String encryptedPublicKey = String.format("\"encrypted_public_key\": \"%s\"", this.encryptedPublicKey);
+			String nameJson = String.format("\"name\": \"%s\"", this.name);
+			String publicKeyJson = String.format("\"public_key\": \"%s\"", this.publicKey);
+			String publicKeyHashJson = String.format("\"encrypted_public_key\": \"%s\"", this.publicKeyHash);
 
 			// Format the payload into a valid JSON format
-			return String.format("{%s, %s, %s}", name, publicKey, encryptedPublicKey);
+			return String.format("{%s, %s, %s}", nameJson, publicKeyJson, publicKeyHashJson);
 		} catch (IllegalFormatException ife) {
 			logger.error("Unable to format payload: {}", ife.getMessage());
 			return null;
 		}
 	}
+
 
 	/**
 	 * Stringify the JSON message
@@ -183,13 +184,13 @@ public class PublicKeyMessage {
 	private @Nullable String stringifyMessage(@NotNull String payloadValue) {
 		try {
 			// Create valid JSON key value pairs for the message fields
-			String sender = String.format("\"sender\": \"%s\"", this.sender);
-			String payload = String.format("\"payload\": %s", payloadValue);
-			String timestamp = String.format("\"timestamp\": \"%s\"", this.timestamp);
-			String signature = String.format("\"signature\": \"%s\"", this.signature);
+			String senderJson = String.format("\"sender\": \"%s\"", this.sender);
+			String payloadJson = String.format("\"payload\": %s", payloadValue);
+			String timestampJson = String.format("\"timestamp\": \"%s\"", this.timestamp);
+			String signatureJson = String.format("\"signature\": \"%s\"", this.signature);
 
 			// Format the message into a valid JSON format
-			return String.format("{%s, %s, %s, %s}", sender, payload, timestamp, signature);
+			return String.format("{%s, %s, %s, %s}", senderJson, payloadJson, timestampJson, signatureJson);
 		} catch (IllegalFormatException ife) {
 			logger.error("Unable to message payload: {}", ife.getMessage());
 			return null;
@@ -222,7 +223,7 @@ public class PublicKeyMessage {
 		}
 
 		// Check if the encrypted public key field has been set
-		if (encryptedPublicKey == null || encryptedPublicKey.isBlank()) {
+		if (publicKeyHash == null || publicKeyHash.isBlank()) {
 			logger.error("EncryptedPublicKey field has not been populated");
 			return false;
 		}
@@ -230,6 +231,7 @@ public class PublicKeyMessage {
 		// If all fields have been set
 		return true;
 	}
+
 
 	/**
 	 * Verify that the signature and timestamp fields have been populated after signing the message payload

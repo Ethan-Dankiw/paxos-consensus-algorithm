@@ -18,14 +18,12 @@ class TimeoutServerSocketTest {
 
 	// Define the port values for server socket creation
 	private static final Integer VALID_PORT = 8080;
-
-	// Define the server socket to make the connection to
-	private ServerSocket server = null;
-
 	// Define the timeout values for the server socket
 	private static final Integer VALID_TIMEOUT = 1;
 	private static final Integer ZERO_TIMEOUT = 0;
 	private static final Integer NEGATIVE_TIMEOUT = -1;
+	// Define the server socket to make the connection to
+	private ServerSocket server = null;
 
 
 	// Before each test, create a server socket connection

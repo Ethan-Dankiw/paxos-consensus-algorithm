@@ -2,7 +2,6 @@ package net.ethandankiw.server;
 
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketException;
 import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +18,7 @@ public class NameServer {
 	private static final Logger logger = LoggerFactory.getLogger(NameServer.class);
 
 
-	public static void main(String[] args) throws SocketException {
+	public static void main(String[] args) {
 
 		// Initialise config utils
 		boolean initialised = ConfigUtils.init();

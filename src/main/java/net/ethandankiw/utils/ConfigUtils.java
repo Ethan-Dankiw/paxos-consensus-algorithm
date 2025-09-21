@@ -33,6 +33,7 @@ public class ConfigUtils {
 	private ConfigUtils() {
 	}
 
+
 	/**
 	 * Initialise the config utils by creating a file reader for the config directory
 	 */
@@ -59,6 +60,7 @@ public class ConfigUtils {
 
 	/**
 	 * Parse the network configuration file from disk.
+	 *
 	 * @return map of parsed network configuration options in the format of (name, [host, port])
 	 */
 	public static @Nullable Map<String, Map.Entry<String, Integer>> parseNetworkConfig() {
@@ -141,6 +143,7 @@ public class ConfigUtils {
 
 	/**
 	 * Parse the server configuration file from disk.
+	 *
 	 * @return map of parsed server configuration options in the format of (name, [host, port])
 	 */
 	public static @Nullable Map<String, Map.Entry<String, Integer>> parseServerConfig() {
@@ -202,6 +205,7 @@ public class ConfigUtils {
 
 	/**
 	 * Read in all the lines from the specified configuration file
+	 *
 	 * @return List of all the lines from the config file
 	 */
 	private static List<String> readConfigLines(FileReader reader, String relativePath) {
