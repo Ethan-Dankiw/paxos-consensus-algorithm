@@ -13,10 +13,8 @@ import net.ethandankiw.socket.ServerSocketUtils;
 
 class TimeoutServerSocketTest {
 
-	// Define the timeout values for the server socket
-	private static final Integer VALID_TIMEOUT = 1;
-	private static final Integer ZERO_TIMEOUT = 0;
-	private static final Integer NEGATIVE_TIMEOUT = -1;
+	// Define the host values for client socket creation
+	private static final String VALID_HOST = "localhost";
 
 	// Define the port values for server socket creation
 	private static final Integer VALID_PORT = 8080;
@@ -24,12 +22,17 @@ class TimeoutServerSocketTest {
 	// Define the server socket to make the connection to
 	private ServerSocket server = null;
 
+	// Define the timeout values for the server socket
+	private static final Integer VALID_TIMEOUT = 1;
+	private static final Integer ZERO_TIMEOUT = 0;
+	private static final Integer NEGATIVE_TIMEOUT = -1;
+
 
 	// Before each test, create a server socket connection
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Validate that the server socket is created
 		Assertions.assertNotNull(socket, "Server socket does not exist when it should");

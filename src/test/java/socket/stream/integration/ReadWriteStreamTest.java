@@ -47,7 +47,7 @@ class ReadWriteStreamTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Validate that the server socket is created
 		Assertions.assertNotNull(socket, "Server socket does not exist when it should");

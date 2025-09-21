@@ -9,6 +9,9 @@ import net.ethandankiw.socket.ServerSocketUtils;
 
 class CreateServerSocketTest {
 
+	// Define the host values for client socket creation
+	private static final String VALID_HOST = "localhost";
+
 	// Define the port values for server socket creation
 	private static final Integer VALID_PORT = 8080;
 	private static final Integer NEGATIVE_PORT = -1;
@@ -19,7 +22,7 @@ class CreateServerSocketTest {
 	@Test
 	void testValidCreation() {
 		// Get the server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
 		Assertions.assertNotNull(socket, "Server socket should not be null " + "but was");
@@ -41,7 +44,7 @@ class CreateServerSocketTest {
 	@Test
 	void testAlreadyInUse() {
 		// Get the server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the socket exists
 		Assertions.assertNotNull(socket, "Server socket should not be null " + "but was");
@@ -52,7 +55,7 @@ class CreateServerSocketTest {
 				"Server socket should be " + "listening on port " + VALID_PORT + " but wasn't");
 
 		// Get a duplicate server socket
-		ServerSocket dupeSocket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket dupeSocket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Check that the duplicate socket doesn't exist
 		Assertions.assertNull(dupeSocket, "Server socket should not exist but does");
@@ -69,7 +72,7 @@ class CreateServerSocketTest {
 	@Test
 	void testNegativePort() {
 		// Get the server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(NEGATIVE_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, NEGATIVE_PORT);
 
 		// Check that the socket doesn't exist
 		Assertions.assertNull(socket, "Server socket should not exist but does");
@@ -80,7 +83,7 @@ class CreateServerSocketTest {
 	@Test
 	void testLargePort() {
 		// Get the server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(LARGE_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, LARGE_PORT);
 
 		// Check that the socket doesn't exist
 		Assertions.assertNull(socket, "Server socket should not exist but does");

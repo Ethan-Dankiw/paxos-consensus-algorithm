@@ -22,7 +22,7 @@ public class ServerSocketUtils {
 	}
 
 
-	public static @Nullable ServerSocket createSocket(@NotNull Integer port) {
+	public static @Nullable ServerSocket createSocket(@NotNull String host, @NotNull Integer port) {
 		// Ensure a valid port
 		if (port < 0 || port > 65535) {
 			logger.error("Cannot create socket as port is out of bounds");
@@ -32,16 +32,16 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to create a server socket
 			ServerSocket socket = new ServerSocket(port);
-			logger.info("Server started: {} on port {}", socket.getInetAddress(), port);
+			logger.info("Server started: {} on port {}", host, port);
 
 			// Return the socket
 			return socket;
 		} catch (IOException ioe) {
 			logger.error("Unable to create server socket: {}", ioe.getMessage());
-
-			// Default to no server
-			return null;
 		}
+
+		// Default to no server
+		return null;
 	}
 
 

@@ -17,7 +17,7 @@ class SplitKeyValueTest {
 		String delimiter = ":";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(line, delimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(line, delimiter);
 
 		// Assert that the returned entry is not null
 		Assertions.assertNotNull(entry, "A valid key-value line should not return null");
@@ -38,7 +38,7 @@ class SplitKeyValueTest {
 		String delimiter = ":";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(line, delimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(line, delimiter);
 
 		// Assert that the returned entry is not null
 		Assertions.assertNotNull(entry, "A valid key-value line should not return null");
@@ -59,7 +59,7 @@ class SplitKeyValueTest {
 		String delimiter = ":";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(blankLine, delimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(blankLine, delimiter);
 
 		// Assert that the returned entry is null
 		Assertions.assertNull(entry, "A blank line should return null");
@@ -74,7 +74,7 @@ class SplitKeyValueTest {
 		String delimiter = ":";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(line, delimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(line, delimiter);
 
 		// Assert that the returned entry is null
 		Assertions.assertNull(entry, "A line without a delimiter should return null");
@@ -89,7 +89,7 @@ class SplitKeyValueTest {
 		String blankDelimiter = "   ";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(line, blankDelimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(line, blankDelimiter);
 
 		// Assert that the returned entry is null
 		Assertions.assertNull(entry, "A blank delimiter should return null");
@@ -104,7 +104,7 @@ class SplitKeyValueTest {
 		String delimiter = ":";
 
 		// Call the splitKeyValue method
-		Map.Entry<String, String> entry = MapUtils.splitKeyValue(line, delimiter);
+		Map.Entry<String, String> entry = MapUtils.splitLine(line, delimiter);
 
 		// Assert that the returned entry is not null
 		Assertions.assertNotNull(entry, "The entry should not be null");

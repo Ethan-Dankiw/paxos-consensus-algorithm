@@ -13,6 +13,9 @@ import net.ethandankiw.socket.ServerSocketUtils;
 
 class CloseServerSocketTest {
 
+	// Define the host values for client socket creation
+	private static final String VALID_HOST = "localhost";
+
 	// Define the port values for server socket creation
 	private static final Integer VALID_PORT = 8080;
 
@@ -24,7 +27,7 @@ class CloseServerSocketTest {
 	@BeforeEach
 	void setup() {
 		// Create a server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(VALID_PORT);
+		ServerSocket socket = ServerSocketUtils.createSocket(VALID_HOST, VALID_PORT);
 
 		// Validate that the server socket is created
 		Assertions.assertNotNull(socket, "Server socket does not exist when it should");
