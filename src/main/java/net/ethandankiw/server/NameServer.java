@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,42 +40,34 @@ public class NameServer {
 		// Initialise the read with the resources directory
 		reader.setDirectory(CONFIG_DIRECTORY);
 
-		// Parse the network config
-		Map<String, Map.Entry<String, String>> networkConfig = parseNetworkConfig(reader);
+		// Parse the network connection information
+		Map<String, Map.Entry<String, Integer>> networkConfig = parseNetworkConfig(reader);
 
 		// Print the number of nodes in the network
 		logger.info("Expecting {} nodes to connect", networkConfig.size());
 
-		// Parse the server config
-		Map<String, String> serverConfig = parseServerConfig(reader);
+		// Parse the server connection config
+		Map<String, Map.Entry<String, Integer>> serverConfig = parseServerConfig(reader);
 
-		// DEBUG: Find and print the hostname
-		String host = serverConfig.get("host");
-		logger.info("Found Host: '{}'", host);
+		// Get the connection info from the server config
+		Map.Entry<String, Integer> connectionInfo = serverConfig.get("connection");
 
-		// DEBUG: Find and print the port
-		Integer port = IntegerUtils.fromString(serverConfig.get("port"));
-		// If the port is invalid
-		if (port == null) {
-			String msg = "Parsing port from config resulted in null value";
-			logger.error(msg);
-			throw new NullPointerException(msg);
-		}
+		// Get the host and port from the server's connection info
+		String host = connectionInfo.getKey();
+		Integer port = connectionInfo.getValue();
 
-		logger.info("Found Port: '{}'", port);
-
-		// Create a server socket
-		ServerSocket socket = ServerSocketUtils.createSocket(host, port);
+		// Create the server using the host and port
+		ServerSocket server = createServer(host, port);
 
 		// If the server socket doesn't exist
-		if (socket == null) {
+		if (server == null) {
 			String msg = "Unable to create server socket";
 			logger.error(msg);
 			throw new SocketException(msg);
 		}
 
 		// Check that the socket is listening on the correct port
-		int listeningOn = socket.getLocalPort();
+		int listeningOn = server.getLocalPort();
 		if (listeningOn != port) {
 			String msg = String.format("Server socket listening on port %d " + "instead of %d", listeningOn, port);
 			logger.error(msg);
@@ -82,7 +75,7 @@ public class NameServer {
 		}
 
 		// Attempt to close the server socket
-		boolean success = ServerSocketUtils.closeConnection(socket);
+		boolean success = ServerSocketUtils.closeConnection(server);
 
 		// If the close attempt was not successful
 		if (!success) {
@@ -92,8 +85,27 @@ public class NameServer {
 		}
 	}
 
+	private static ServerSocket createServer(@Nullable String host, @Nullable Integer port) {
+		// If the host is invalid
+		if (host == null) {
+			String msg = "Cannot create server as there is no associated host";
+			logger.error(msg);
+			throw new NullPointerException(msg);
+		}
 
-	private static Map<String, Map.Entry<String, String>> parseNetworkConfig(FileReader reader) {
+		// If the port is invalid
+		if (port == null) {
+			String msg = "Cannot create server as there is no associated port";
+			logger.error(msg);
+			throw new NullPointerException(msg);
+		}
+
+		// Create and return a server socket
+		return ServerSocketUtils.createSocket(host, port);
+	}
+
+
+	private static Map<String, Map.Entry<String, Integer>> parseNetworkConfig(FileReader reader) {
 		// Parse the lines from the network config file
 		List<String> lines = readConfigLines(reader, NETWORK_CONFIG_FILE);
 
@@ -122,7 +134,7 @@ public class NameServer {
 		}
 
 		// Create the per-node network config
-		Map<String, Map.Entry<String, String>> networkConfig = new HashMap<>();
+		Map<String, Map.Entry<String, Integer>> networkConfig = new HashMap<>();
 
 		// Calculate the expected number of nodes in the server
 		int nodes = config.size() / 2;
@@ -138,7 +150,7 @@ public class NameServer {
 
 			// Get the host and port from the map
 			String host = config.get(hostKey);
-			String port = config.get(portKey);
+			Integer port = IntegerUtils.fromString(config.get(portKey));
 
 			// If the host does not exist
 			if (host == null) {
@@ -155,7 +167,7 @@ public class NameServer {
 			}
 
 			// Store the host and port on the map
-			networkConfig.put(nodeKey, Map.entry(hostKey, host));
+			networkConfig.put(nodeKey, Map.entry(host, port));
 		}
 
 		// Return the parsed network config
@@ -164,7 +176,7 @@ public class NameServer {
 	}
 
 
-	private static Map<String, String> parseServerConfig(FileReader reader) {
+	private static Map<String, Map.Entry<String, Integer>> parseServerConfig(FileReader reader) {
 		// Parse the lines from the server config file
 		List<String> lines = readConfigLines(reader, SERVER_CONFIG_FILE);
 
@@ -176,27 +188,51 @@ public class NameServer {
 		}
 
 		// Parse the lines into a config
-		Map<String, String> serverConfig = MapUtils.splitLines(lines, "=");
+		Map<String, String> config = MapUtils.splitLines(lines, "=");
 
 		// If there are an invalid number of parsed config values
-		if (serverConfig.size() != 2) {
-			String msg = "Parsed config does not have enough values to create the server: " + serverConfig.size();
+		if (config.size() != 2) {
+			String msg = "Parsed config does not have enough values to create the server: " + config.size();
 			logger.error(msg);
 			throw new IllegalArgumentException(msg);
 		}
+
+		// Get the host and port from the config
+		String host = config.get("host");
+		Integer port = IntegerUtils.fromString(config.get("port"));
+
+		// If the host does not exist
+		if (host == null) {
+			String msg = "Server HOST does not exist on the config";
+			logger.error(msg);
+			throw new NullPointerException(msg);
+		}
+
+		// If the port does not exist
+		if (port == null) {
+			String msg = "Server PORT does not exist on the config";
+			logger.error(msg);
+			throw new NullPointerException(msg);
+		}
+
+		// Create the server config
+		Map<String, Map.Entry<String, Integer>> serverConfig = new HashMap<>();
+
+		// Store the host and port on the server config
+		serverConfig.put("connection", Map.entry(host, port));
 
 		// Return the server config
 		return serverConfig;
 	}
 
 
-	private static List<String> readConfigLines(FileReader reader, String relative_path) {
+	private static List<String> readConfigLines(FileReader reader, String relativePath) {
 		// Get the absolute path to the config pile
-		Path configPath = reader.getFile(relative_path);
+		Path configPath = reader.getFile(relativePath);
 
 		// If the path is invalid or doesn't exist
 		if (configPath == null) {
-			String path = CONFIG_DIRECTORY + File.separator + relative_path;
+			String path = CONFIG_DIRECTORY + File.separator + relativePath;
 			String msg = "Path to config file could not be found: " + path;
 			logger.error(msg);
 			throw new IllegalArgumentException(msg);
