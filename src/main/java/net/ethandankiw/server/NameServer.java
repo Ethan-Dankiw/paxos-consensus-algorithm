@@ -43,8 +43,11 @@ public class NameServer {
 		// Parse the network connection information
 		Map<String, Map.Entry<String, Integer>> networkConfig = parseNetworkConfig(reader);
 
-		// Print the number of nodes in the network
-		logger.info("Expecting {} nodes to connect", networkConfig.size());
+		// Calculate the number of expected nodes that should make a connection to the server
+		int expectedConnections = networkConfig.size();
+
+		// Print the number of nodes that should make a connection to the server before starting PAXOS algorithm
+		logger.info("Expecting {} nodes to connect", expectedConnections);
 
 		// Parse the server connection config
 		Map<String, Map.Entry<String, Integer>> serverConfig = parseServerConfig(reader);
@@ -72,6 +75,8 @@ public class NameServer {
 			String msg = String.format("Server socket listening on port %d " + "instead of %d", listeningOn, port);
 			logger.error(msg);
 			throw new SocketException(msg);
+		} else {
+			logger.info("Server is now listening for connections from client nodes...");
 		}
 
 		// Attempt to close the server socket

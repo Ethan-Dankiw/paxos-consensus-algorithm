@@ -32,7 +32,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to create a server socket
 			ServerSocket socket = new ServerSocket(port);
-			logger.info("Server started: {} on port {}", host, port);
+			logger.debug("Server started on {}:{}", host, port);
 
 			// Return the socket
 			return socket;
@@ -49,7 +49,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to accept a connection from a client
 			Socket client = server.accept();
-			logger.info("Client connected: {}", client.getInetAddress());
+			logger.debug("Client connected: {}", client.getInetAddress());
 
 			return client;
 		} catch (IOException ioe) {
@@ -70,7 +70,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to close the server socket
 			server.close();
-			logger.info("Server socket has been closed");
+			logger.debug("Server socket has been closed");
 
 			// Return if the close was successful
 			return server.isClosed();
@@ -110,6 +110,7 @@ public class ServerSocketUtils {
 		try {
 			// Set the socket timeout to the duration
 			server.setSoTimeout(timeout);
+			logger.debug("Server socket timeout has been changed to {}ms", timeout);
 
 			// Return a successful timeout change
 			return true;
