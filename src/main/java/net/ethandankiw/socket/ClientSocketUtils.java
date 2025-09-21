@@ -42,8 +42,8 @@ public class ClientSocketUtils {
 
 			// Return the socket
 			return client;
-		} catch (IOException e) {
-			logger.error("Failed to connect to server at {}:{}. Error: {}", host, port, e.getMessage());
+		} catch (IOException ignored) {
+			logger.error("Failed to connect to server at {}:{}", host, port);
 
 			// Default to no client socket
 			return null;
