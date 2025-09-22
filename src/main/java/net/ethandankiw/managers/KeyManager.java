@@ -15,15 +15,17 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.socket.ClientSocketUtils;
+
 public class KeyManager {
 
 	public static final Logger logger = LoggerFactory.getLogger(KeyManager.class);
 
 	// Define the algorithm used for encryption
-	private static final String ENCRYPTION_ALGORITHM = "RSA";
+	private static final String KEY_ALGORITHM = "RSA";
 
 	// Define the algorithm used for signing
-	private static final String SIGNING_ALGORITHM = "SHA256with" + ENCRYPTION_ALGORITHM;
+	private static final String SIGNING_ALGORITHM = "SHA256with" + KEY_ALGORITHM;
 
 	// Store the public and private key
 	private static PublicKey publicKey;
@@ -35,6 +37,46 @@ public class KeyManager {
 	public KeyManager() {
 	}
 
+	/**
+	 * Retrieve the generated public key that has been base64 encoded
+	 * @return public key that has been base64 encoded (null if key does not exist, or cannot be encoded)
+	 */
+	public static @Nullable String getEncodedPublicKey() {
+		// Get the public key
+		PublicKey key = getPublicKey();
+
+		// If the public key does not exist
+		if (key == null) {
+			logger.error("Unable to generate public key message to the server, as the public key has not be generated");
+			logger.debug("Call `KeyManager.generateKeys()` to generated the public and private key");
+			return null;
+		}
+
+		// Create a base64 encoder
+		Base64.Encoder encoder = Base64.getEncoder();
+
+		// Get the byte encoded public key
+		byte[] bytes = key.getEncoded();
+
+		// If the key does not support encoding
+		if (bytes == null) {
+			logger.error("Unable to encode the public key, as encoding is not supported");
+			return null;
+		}
+
+		// Encode the string into base64
+		String encoded = encoder.encodeToString(bytes);
+
+		// If the base64 encoded key does not exist
+		if (encoded == null) {
+			logger.error("Base64 encoded public key cound not be generated");
+			return null;
+		}
+
+		// Return the encoded string
+		return encoded;
+	}
+
 
 	/**
 	 * Generate the public and private keys
@@ -44,7 +86,7 @@ public class KeyManager {
 	public static boolean generateKeys() {
 		try {
 			// Create a key generator for RSA keys
-			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(ENCRYPTION_ALGORITHM);
+			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(KEY_ALGORITHM);
 
 			// Initialise the generate to use 4096 bits for the keys
 			keyPairGenerator.initialize(4096);
@@ -55,6 +97,9 @@ public class KeyManager {
 			// Store the public and private key
 			publicKey = keyPair.getPublic();
 			privateKey = keyPair.getPrivate();
+
+			// Log the success
+			logger.debug("{} keys have been generated successfully", KEY_ALGORITHM);
 
 			// Return that the keys were generated successfully
 			return true;
@@ -71,8 +116,11 @@ public class KeyManager {
 	 * @return signed signature as a string
 	 */
 	public static @Nullable String sign(@NotNull String data) {
+		// Get the private key
+		PrivateKey key = getPrivateKey();
+
 		// If the private key has not been created
-		if (privateKey == null) {
+		if (key == null) {
 			logger.error("Unable to sign data as the private key has not been generated");
 			logger.debug("Call 'CryptoUtils.generateKeys()' to generate the keys");
 			return null;
@@ -83,7 +131,7 @@ public class KeyManager {
 			Signature signer = Signature.getInstance(SIGNING_ALGORITHM);
 
 			// Initialise the signer with the private key
-			signer.initSign(privateKey);
+			signer.initSign(key);
 
 			// Convert the input data to an array of bytes
 			byte[] bytes = data.getBytes();
@@ -94,11 +142,17 @@ public class KeyManager {
 			// Sign the input data
 			byte[] signature = signer.sign();
 
-			// Get the base64 encoded
+			// Get the base64 encoder
 			Base64.Encoder encoder = Base64.getEncoder();
 
-			// Convert the signature into a base64 encoded string
-			return encoder.encodeToString(signature);
+			// Encode the string into base64
+			String encoded = encoder.encodeToString(signature);
+
+			// Log the success
+			logger.debug("Data has been signed successfully using {} private key", KEY_ALGORITHM);
+
+			// Return the encoded string
+			return encoded;
 		} catch (NoSuchAlgorithmException nsae) {
 			logger.error("Unable to sign data as algorithm is invalid: {}", nsae.getMessage());
 			return null;
@@ -111,4 +165,20 @@ public class KeyManager {
 		}
 	}
 
+
+	/**
+	 * Retrieve the generated public key
+	 * @return public key (null if not generated)
+	 */
+	private static @Nullable PublicKey getPublicKey() {
+		return publicKey;
+	}
+
+	/**
+	 * Retrieve the generated private key
+	 * @return private key (null if not generated)
+	 */
+	private static @Nullable PrivateKey getPrivateKey() {
+		return privateKey;
+	}
 }

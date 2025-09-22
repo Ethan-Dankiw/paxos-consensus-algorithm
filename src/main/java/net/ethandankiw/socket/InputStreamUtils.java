@@ -33,7 +33,7 @@ public class InputStreamUtils {
 	}
 
 
-	public static @Nullable String readInputStream(@NotNull InputStream stream) throws SocketTimeoutException {
+	public static @Nullable String readInputStream(@NotNull InputStream stream) {
 		try {
 			// Read all the data from the stream
 			byte[] bytes = stream.readAllBytes();
@@ -41,8 +41,7 @@ public class InputStreamUtils {
 			// Convert the byte array to a string using UTF-8 encoding
 			return new String(bytes, StandardCharsets.UTF_8);
 		} catch (SocketTimeoutException ste) {
-			// Re-throw the timeout exception so it can be handled by the caller
-			throw ste;
+			logger.error("Unable to reader from sender socket as the socket has timed out");
 		} catch (IOException ioe) {
 			logger.error("Unable to read from client socket input stream: {}", ioe.getMessage());
 		}

@@ -80,9 +80,16 @@ public class ClientSocketUtils {
 
 		// If the timeout cannot be converted to milliseconds
 		if (timeout == null) {
-			logger.error("Invalid timeout unit specified");
+			logger.error("Unable to set client socket timeout as specified unit is invalid");
 			return false;
 		}
+
+		// Format the unit to be contextual to the duration
+		String stringUnit = unit.toString();
+		String formattedUnit = (duration != 1 ? stringUnit : stringUnit.substring(0, stringUnit.length() - 1));
+
+		// Debug the timeout value
+		logger.debug("Setting client socket timeout to {} {}", duration, formattedUnit);
 
 		// Set the timeout on the socket
 		return setTimeout(client, timeout);

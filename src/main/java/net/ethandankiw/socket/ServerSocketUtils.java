@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
@@ -52,6 +53,8 @@ public class ServerSocketUtils {
 			logger.debug("Client connected: {}", client.getInetAddress());
 
 			return client;
+		} catch (SocketTimeoutException ste) {
+			logger.warn("Server socket has timed out");
 		} catch (IOException ioe) {
 			logger.warn("Unable to make a connection to the client: {}", ioe.getMessage());
 		}
@@ -90,9 +93,16 @@ public class ServerSocketUtils {
 
 		// If the timeout cannot be converted to milliseconds
 		if (timeout == null) {
-			logger.error("Invalid timeout unit specified");
+			logger.error("Unable to set server socket timeout as specified unit is invalid");
 			return false;
 		}
+
+		// Format the unit to be contextual to the duration
+		String stringUnit = unit.toString();
+		String formattedUnit = (duration != 1 ? stringUnit : stringUnit.substring(0, stringUnit.length() - 1));
+
+		// Debug the timeout value
+		logger.debug("Setting server socket timeout to {} {}", duration, formattedUnit);
 
 		// Set the timeout on the socket
 		return setTimeout(server, timeout);
@@ -110,7 +120,6 @@ public class ServerSocketUtils {
 		try {
 			// Set the socket timeout to the duration
 			server.setSoTimeout(timeout);
-			logger.debug("Server socket timeout has been changed to {}ms", timeout);
 
 			// Return a successful timeout change
 			return true;

@@ -1,5 +1,16 @@
 package net.ethandankiw.data;
 
+import java.time.Instant;
+import java.util.IllegalFormatException;
+import java.util.UUID;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.ethandankiw.managers.KeyManager;
+
 // Stringified Payload Format
 // {
 // 		sender: sender uuid,
@@ -12,16 +23,13 @@ package net.ethandankiw.data;
 //		signature: base64 encoded payload signature
 // }
 
-import java.time.Instant;
-import java.util.IllegalFormatException;
-import java.util.UUID;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import net.ethandankiw.managers.KeyManager;
+// Steps for create a message
+//
+// PublicKeyMessage message = new PublicKeyMessage(senderUUID);
+// message.storePayload(displayName, senderPublicKey);
+// String messageString = message.stringifyMessage();
+// if (messageString == null) { /* Log that the message could not be generated */ }
+// /* Write the message string to the socket connection */
 
 public class PublicKeyMessage {
 
@@ -35,9 +43,6 @@ public class PublicKeyMessage {
 
 	// Define the public key
 	private String publicKey;
-
-	// Define the encrypted public key
-	private String publicKeyHash;
 
 	// Define the UNIX timestamp of payload signature
 	private Long timestamp;
@@ -58,15 +63,13 @@ public class PublicKeyMessage {
 	 *
 	 * @param name - Display name of the sender
 	 * @param publicKey - base64 encoded SPKI public key
-	 * @param encryptedPublicKey - base64 encoded SPKI public key that has been encrypted using a private key
 	 */
-	public void storePayload(String name, String publicKey, String encryptedPublicKey) {
+	public void storePayload(String name, String publicKey) {
 		// Store the display name on the payload
 		this.name = name;
 
 		// Store the public keys on the payload
 		this.publicKey = publicKey;
-		this.publicKeyHash = encryptedPublicKey;
 	}
 
 
@@ -75,7 +78,7 @@ public class PublicKeyMessage {
 	 *
 	 * @return stringified PublicKeyMessage in JSON format
 	 */
-	public @Nullable String generateMessage() {
+	public @Nullable String stringifyMessage() {
 		// Verify that the required fields have been populated before signing payload
 		boolean populated = this.fieldsPopulatedPreSign();
 
@@ -164,10 +167,9 @@ public class PublicKeyMessage {
 			// Create valid JSON key value pairs for the payload fields
 			String nameJson = String.format("\"name\": \"%s\"", this.name);
 			String publicKeyJson = String.format("\"public_key\": \"%s\"", this.publicKey);
-			String publicKeyHashJson = String.format("\"encrypted_public_key\": \"%s\"", this.publicKeyHash);
 
 			// Format the payload into a valid JSON format
-			return String.format("{%s, %s, %s}", nameJson, publicKeyJson, publicKeyHashJson);
+			return String.format("{%s, %s}", nameJson, publicKeyJson);
 		} catch (IllegalFormatException ife) {
 			logger.error("Unable to format payload: {}", ife.getMessage());
 			return null;
@@ -219,12 +221,6 @@ public class PublicKeyMessage {
 		// Check if the public key has been set
 		if (publicKey == null || publicKey.isBlank()) {
 			logger.error("PublicKey field has not been populated");
-			return false;
-		}
-
-		// Check if the encrypted public key field has been set
-		if (publicKeyHash == null || publicKeyHash.isBlank()) {
-			logger.error("EncryptedPublicKey field has not been populated");
 			return false;
 		}
 

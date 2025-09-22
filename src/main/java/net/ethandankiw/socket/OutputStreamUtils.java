@@ -33,8 +33,7 @@ public class OutputStreamUtils {
 	}
 
 
-	public static int writeOutputStream(@NotNull OutputStream stream, @NotNull String str)
-			throws SocketTimeoutException {
+	public static int writeOutputStream(@NotNull OutputStream stream, @NotNull String str) {
 		// If there is no data to write
 		if (str.isBlank()) {
 			return 0;
@@ -64,7 +63,7 @@ public class OutputStreamUtils {
 	}
 
 
-	private static int writeOutputStreamBytes(@NotNull OutputStream stream, byte[] data) throws SocketTimeoutException {
+	private static int writeOutputStreamBytes(@NotNull OutputStream stream, byte[] data) {
 		try {
 			// Write all the data bytes to the socket
 			stream.write(data, 0, data.length);
@@ -72,10 +71,9 @@ public class OutputStreamUtils {
 			// Return a successful write
 			return data.length;
 		} catch (SocketTimeoutException ste) {
-			// Re-throw the timeout exception so it can be handled by the caller
-			throw ste;
+			logger.error("Unable to write to the destination socket as the socket has timed out");
 		} catch (IOException ioe) {
-			logger.error("Unable to read from client socket input stream: {}", ioe.getMessage());
+			logger.error("Unable to write to the destination socket: {}", ioe.getMessage());
 		}
 
 		// Default to an empty byte array

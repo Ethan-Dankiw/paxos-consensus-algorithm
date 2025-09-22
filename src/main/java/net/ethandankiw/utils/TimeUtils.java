@@ -29,6 +29,7 @@ public class TimeUtils {
 		switch (unit) {
 			case MILLISECONDS -> duration = value;
 			case SECONDS -> duration = value * 1000;
+			case MINUTES -> duration = value * 60 * 1000;
 			default -> {
 				logger.error("Invalid unit conversion for timeout duration");
 				return null;
