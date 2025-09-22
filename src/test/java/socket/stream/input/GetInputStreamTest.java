@@ -59,7 +59,7 @@ class GetInputStreamTest {
 
 	// Test a valid fetch of the client socket input stream
 	@Test
-	void testFetchValidInputStream() {
+	void testFetchValidInputStream() throws InterruptedException {
 		// Latch to synchronize the client and server threads
 		CountDownLatch clientConnectedLatch = new CountDownLatch(1);
 		AtomicReference<Socket> clientSocketRef = new AtomicReference<>();
@@ -103,6 +103,9 @@ class GetInputStreamTest {
 
 		// Check that the close was successful
 		Assertions.assertTrue(clientSuccess, "Client socket should have closed but didn't");
+
+		// Await the countdown latch
+		clientConnectedLatch.await();
 
 		// Attempt to close the server side client socket
 		boolean success = ClientSocketUtils.closeConnection(clientSocketRef.get());
