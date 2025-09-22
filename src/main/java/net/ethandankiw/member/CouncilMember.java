@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.socket.ClientSocketUtils;
-import net.ethandankiw.utils.ConfigUtils;
+import net.ethandankiw.parser.config.ConfigParser;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class CouncilMember {
@@ -18,7 +18,7 @@ public class CouncilMember {
 
 	public static void main(String[] args) {
 		// Initialise config utils
-		boolean initialised = ConfigUtils.init();
+		boolean initialised = ConfigParser.init();
 
 		// If config utils could not be initialised
 		if (!initialised) {
@@ -27,7 +27,7 @@ public class CouncilMember {
 		}
 
 		// Parse the server connection config
-		Map<String, Map.Entry<String, Integer>> serverConfig = ConfigUtils.parseServerConfig();
+		Map<String, Map.Entry<String, Integer>> serverConfig = ConfigParser.parseServerConfig();
 
 		// If the server config could not be parsed
 		if (serverConfig == null) {

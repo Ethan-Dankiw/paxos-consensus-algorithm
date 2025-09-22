@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.utils.CryptoUtils;
+import net.ethandankiw.managers.KeyManager;
 
 public class PublicKeyMessage {
 
@@ -134,7 +134,7 @@ public class PublicKeyMessage {
 	 */
 	private boolean signPayload(@NotNull String payload) {
 		// Sign the payload using the private key
-		String signatureHash = CryptoUtils.sign(payload);
+		String signatureHash = KeyManager.sign(payload);
 
 		// If the payload signature does not exist
 		if (signatureHash == null) {

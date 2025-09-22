@@ -1,4 +1,4 @@
-package net.ethandankiw.utils;
+package net.ethandankiw.parser.config;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -12,10 +12,12 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.file.FileReader;
 import net.ethandankiw.parser.file.FileParser;
+import net.ethandankiw.utils.IntegerUtils;
+import net.ethandankiw.utils.MapUtils;
 
-public class ConfigUtils {
+public class ConfigParser {
 
-	public static final Logger logger = LoggerFactory.getLogger(ConfigUtils.class);
+	public static final Logger logger = LoggerFactory.getLogger(ConfigParser.class);
 
 	// Directory where the server config is stored
 	private static final String CONFIG_DIRECTORY = "src/main/resources";
@@ -30,7 +32,7 @@ public class ConfigUtils {
 	private static FileReader reader;
 
 
-	private ConfigUtils() {
+	private ConfigParser() {
 	}
 
 

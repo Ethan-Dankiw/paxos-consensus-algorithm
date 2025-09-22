@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.socket.ClientSocketUtils;
 import net.ethandankiw.socket.ServerSocketUtils;
-import net.ethandankiw.utils.ConfigUtils;
+import net.ethandankiw.parser.config.ConfigParser;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class NameServer {
@@ -21,7 +21,7 @@ public class NameServer {
 	public static void main(String[] args) {
 
 		// Initialise config utils
-		boolean initialised = ConfigUtils.init();
+		boolean initialised = ConfigParser.init();
 
 		// If config utils could not be initialised
 		if (!initialised) {
@@ -30,7 +30,7 @@ public class NameServer {
 		}
 
 		// Parse the network connection information
-		Map<String, Map.Entry<String, Integer>> networkConfig = ConfigUtils.parseNetworkConfig();
+		Map<String, Map.Entry<String, Integer>> networkConfig = ConfigParser.parseNetworkConfig();
 
 		// If the network config could not be parsed
 		if (networkConfig == null) {
@@ -45,7 +45,7 @@ public class NameServer {
 		logger.info("Expecting {} nodes to connect", expectedConnections);
 
 		// Parse the server connection config
-		Map<String, Map.Entry<String, Integer>> serverConfig = ConfigUtils.parseServerConfig();
+		Map<String, Map.Entry<String, Integer>> serverConfig = ConfigParser.parseServerConfig();
 
 		// If the server config could not be parsed
 		if (serverConfig == null) {

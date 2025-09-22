@@ -1,4 +1,4 @@
-package net.ethandankiw.utils;
+package net.ethandankiw.managers;
 
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
@@ -15,9 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CryptoUtils {
+public class KeyManager {
 
-	public static final Logger logger = LoggerFactory.getLogger(CryptoUtils.class);
+	public static final Logger logger = LoggerFactory.getLogger(KeyManager.class);
 
 	// Define the algorithm used for encryption
 	private static final String ENCRYPTION_ALGORITHM = "RSA";
@@ -32,7 +32,7 @@ public class CryptoUtils {
 	// TODO: Store the public key that has been encrypted using the private key
 
 
-	public CryptoUtils() {
+	public KeyManager() {
 	}
 
 
