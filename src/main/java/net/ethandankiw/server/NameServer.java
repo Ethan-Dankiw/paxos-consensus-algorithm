@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.data.message.PublicKeyMessage;
 import net.ethandankiw.managers.KeyManager;
 import net.ethandankiw.parser.config.ConfigParser;
 import net.ethandankiw.socket.ClientSocketUtils;
@@ -160,8 +161,8 @@ public class NameServer {
 			return;
 		}
 
-		// DEBUG: print what message was sent
-		logger.debug(input);
+		// Create a PublicKeyMessage object from the input data
+		PublicKeyMessage clientMessage = PublicKeyMessage.from(input);
 
 		// Close the server-side client socket
 		closeServersideClient(client);

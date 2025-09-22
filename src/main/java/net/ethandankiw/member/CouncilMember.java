@@ -2,7 +2,6 @@ package net.ethandankiw.member;
 
 import java.io.OutputStream;
 import java.net.Socket;
-import java.security.PublicKey;
 import java.util.Map;
 import java.util.UUID;
 
@@ -11,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.data.PublicKeyMessage;
+import net.ethandankiw.data.message.PublicKeyMessage;
 import net.ethandankiw.managers.KeyManager;
 import net.ethandankiw.socket.ClientSocketUtils;
 import net.ethandankiw.parser.config.ConfigParser;

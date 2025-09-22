@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -194,11 +193,11 @@ class AcceptServerSideClientSocketTest {
 			// Verify that the stream exists
 			Assertions.assertNotNull(stream, "Client input stream should exist but doesn't");
 
-			// Verify that a socket timeout exception is thrown
-			Assertions.assertThrows(SocketTimeoutException.class, () -> {
-				// Read from the stream
-				InputStreamUtils.readInputStream(stream);
-			});
+			// Read from the stream
+			String data = InputStreamUtils.readInputStream(stream);
+
+			// Verify that there is no data
+			Assertions.assertNull(data, "Client data should be null but wasn't");
 
 			// Count down the latch after the read attempt
 			readAttemptedLatch.countDown();

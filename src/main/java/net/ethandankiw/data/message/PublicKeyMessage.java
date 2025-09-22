@@ -1,4 +1,4 @@
-package net.ethandankiw.data;
+package net.ethandankiw.data.message;
 
 import java.time.Instant;
 import java.util.IllegalFormatException;
@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.managers.KeyManager;
+import net.ethandankiw.parser.json.JsonParser;
 
 // Stringified Payload Format
 // {
@@ -55,6 +56,17 @@ public class PublicKeyMessage {
 	public PublicKeyMessage(UUID sender) {
 		// Store the sender of the message
 		this.sender = sender;
+	}
+
+	/**
+	 * Create a new message object from a stringified message
+	 */
+	public static @Nullable PublicKeyMessage from(@NotNull String message) {
+		// Parse the message into JSON
+		Object obj = JsonParser.parseString(message);
+
+		// TODO: Replace with parsed message
+		return null;
 	}
 
 
@@ -188,7 +200,7 @@ public class PublicKeyMessage {
 			// Create valid JSON key value pairs for the message fields
 			String senderJson = String.format("\"sender\": \"%s\"", this.sender);
 			String payloadJson = String.format("\"payload\": %s", payloadValue);
-			String timestampJson = String.format("\"timestamp\": \"%s\"", this.timestamp);
+			String timestampJson = String.format("\"timestamp\": %s", this.timestamp);
 			String signatureJson = String.format("\"signature\": \"%s\"", this.signature);
 
 			// Format the message into a valid JSON format

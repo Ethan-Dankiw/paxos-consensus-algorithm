@@ -295,17 +295,14 @@ class WriteOutputStreamTest {
 		OutputStream mockOut = mock(OutputStream.class);
 
 		// Simulate a timeout being thrown by the stream on write
-		doThrow(new SocketTimeoutException("timeout")).when(mockOut)
+		doThrow(new SocketTimeoutException("Simulated Socket Timeout Exception")).when(mockOut)
 													  .write(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
 
-		// The utility is expected to rethrow SocketTimeoutException — assert it is thrown
-		Assertions.assertThrows(SocketTimeoutException.class, () -> {
-			// Perform the client write using the utility under test
-			int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);
+		// Perform the client write using the utility under test
+		int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);
 
-			// Verify the number of bytes written equals the UTF-8 length of the string
-			Assertions.assertEquals(0, written, "Incorrect number of bytes written");
-		});
+		// Verify the number of bytes written equals the UTF-8 length of the string
+		Assertions.assertEquals(0, written, "Incorrect number of bytes written");
 	}
 
 
