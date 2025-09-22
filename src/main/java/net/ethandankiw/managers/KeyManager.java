@@ -26,8 +26,8 @@ public class KeyManager {
 	private static final String SIGNING_ALGORITHM = "SHA256with" + ENCRYPTION_ALGORITHM;
 
 	// Store the public and private key
-	private PublicKey publicKey;
-	private PrivateKey privateKey;
+	private static PublicKey publicKey;
+	private static PrivateKey privateKey;
 
 	// TODO: Store the public key that has been encrypted using the private key
 
@@ -41,7 +41,7 @@ public class KeyManager {
 	 *
 	 * @return boolean for if the keys were generated successfully
 	 */
-	public boolean generateKeys() {
+	public static boolean generateKeys() {
 		try {
 			// Create a key generator for RSA keys
 			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(ENCRYPTION_ALGORITHM);
@@ -53,8 +53,8 @@ public class KeyManager {
 			KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
 			// Store the public and private key
-			this.publicKey = keyPair.getPublic();
-			this.privateKey = keyPair.getPrivate();
+			publicKey = keyPair.getPublic();
+			privateKey = keyPair.getPrivate();
 
 			// Return that the keys were generated successfully
 			return true;
@@ -70,9 +70,9 @@ public class KeyManager {
 	 *
 	 * @return signed signature as a string
 	 */
-	public @Nullable String sign(@NotNull String data) {
+	public static @Nullable String sign(@NotNull String data) {
 		// If the private key has not been created
-		if (this.privateKey == null) {
+		if (privateKey == null) {
 			logger.error("Unable to sign data as the private key has not been generated");
 			logger.debug("Call 'CryptoUtils.generateKeys()' to generate the keys");
 			return null;
@@ -83,7 +83,7 @@ public class KeyManager {
 			Signature signer = Signature.getInstance(SIGNING_ALGORITHM);
 
 			// Initialise the signer with the private key
-			signer.initSign(this.privateKey);
+			signer.initSign(privateKey);
 
 			// Convert the input data to an array of bytes
 			byte[] bytes = data.getBytes();
