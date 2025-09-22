@@ -169,7 +169,7 @@ public class PublicKeyMessage {
 			String publicKeyJson = String.format("\"public_key\": \"%s\"", this.publicKey);
 
 			// Format the payload into a valid JSON format
-			return String.format("{%s, %s}", nameJson, publicKeyJson);
+			return String.format("{%n\t\t%s, %n\t\t%s%n\t}", nameJson, publicKeyJson);
 		} catch (IllegalFormatException ife) {
 			logger.error("Unable to format payload: {}", ife.getMessage());
 			return null;
@@ -192,7 +192,7 @@ public class PublicKeyMessage {
 			String signatureJson = String.format("\"signature\": \"%s\"", this.signature);
 
 			// Format the message into a valid JSON format
-			return String.format("{%s, %s, %s, %s}", senderJson, payloadJson, timestampJson, signatureJson);
+			return String.format("{%n\t%s, %n\t%s, %n\t%s, %n\t%s%n}", senderJson, payloadJson, timestampJson, signatureJson);
 		} catch (IllegalFormatException ife) {
 			logger.error("Unable to message payload: {}", ife.getMessage());
 			return null;
