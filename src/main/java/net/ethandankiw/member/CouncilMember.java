@@ -24,7 +24,7 @@ public class CouncilMember {
 
 	// Store the display name of the council member
 	// TODO: Change the name dependent on the argument specified in the Assignment 03 - PAXOS specification
-	private static final String displayName = "CouncilMember";
+	private static final String DISPLAY_NAME = "CouncilMember";
 
 	// Generate a unique identifier for the council member
 	private static final UUID uuid = UuidUtils.generate();
@@ -94,7 +94,7 @@ public class CouncilMember {
 		}
 
 		// Store required information in the message payload
-		message.storePayload(displayName, publicKey);
+		message.storePayload(DISPLAY_NAME, publicKey);
 
 		// Stringify the message so it can be sent over the socket connection
 		String messageString = message.stringifyMessage();
