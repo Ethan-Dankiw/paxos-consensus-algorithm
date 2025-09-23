@@ -65,6 +65,17 @@ public class PublicKeyMessage {
 		// Parse the message into JSON
 		Object obj = JsonParser.parseString(message);
 
+		// If the string could not be parsed
+		if (obj == null) {
+			return null;
+		}
+
+		// Stringify the object
+		String str = obj.toString();
+
+		// DEBUG: Print the object
+		logger.trace(str);
+
 		// TODO: Replace with parsed message
 		return null;
 	}

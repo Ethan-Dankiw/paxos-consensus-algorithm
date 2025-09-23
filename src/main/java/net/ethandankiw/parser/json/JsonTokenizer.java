@@ -29,7 +29,7 @@ public class JsonTokenizer {
 	/**
 	 * Generate a tokenizer object used for parsing a string
 	 *
-	 * @param string - Input string to be tokenized
+	 * @param string Input string to be tokenized
 	 */
 	public JsonTokenizer(@NotNull String string) {
 		// Strip any whitespace from the string
@@ -57,9 +57,6 @@ public class JsonTokenizer {
 		while (pointer < length) {
 			// Get the type of the token for the current character
 			TokenType type = this.peekType();
-
-			// DEBUG: Peek the current character
-			char debug = this.peekChar();
 
 			// If the type does not exist
 			if (type == null) {
@@ -124,6 +121,46 @@ public class JsonTokenizer {
 
 		// Return the list of tokens
 		return tokens;
+	}
+
+	/**
+	 * Consume the current token
+	 *
+	 * @return {@link JsonToken}
+	 */
+	public @Nullable JsonToken consumeToken() {
+		// Get the type of the token for the current character
+		TokenType type = this.peekType();
+
+		// If the type does not exist
+		if (type == null) {
+			logger.error("Cannot consume token as token type is not valid: {}", data[pointer]);
+			return null;
+		}
+
+		// If the character is a format specifier
+		if (isFormater(type)) {
+			// Get the current character
+			char current = this.consumeChar();
+
+			// Create the JSON token for the current token
+			return new JsonToken(type, String.valueOf(current));
+		}
+
+		// If the character indicates the start of a string
+		if (type == TokenType.STRING) {
+			// Parse the string token
+			return parseStringToken();
+		}
+
+		// If the character indicates the start of a number
+		if (type == TokenType.NUMBER) {
+			// Parse the number token
+			return parseNumberToken();
+		}
+
+		// Default to no known token
+		return null;
 	}
 
 
@@ -198,7 +235,7 @@ public class JsonTokenizer {
 	 *
 	 * @return current character that is being pointed to
 	 */
-	private char peekChar() {
+	public char peekChar() {
 		return data[pointer];
 	}
 
@@ -210,7 +247,7 @@ public class JsonTokenizer {
 	 *
 	 * @return {@link TokenType} for the current character that is being pointed to
 	 */
-	private @Nullable TokenType peekType() {
+	public @Nullable TokenType peekType() {
 		// Get the current character from the input data
 		char current = data[pointer];
 
