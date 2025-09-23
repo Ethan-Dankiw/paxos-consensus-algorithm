@@ -2,6 +2,7 @@ package net.ethandankiw.data.message;
 
 import java.time.Instant;
 import java.util.IllegalFormatException;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +12,8 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.managers.KeyManager;
 import net.ethandankiw.parser.json.JsonParser;
+import net.ethandankiw.utils.JsonUtils;
+import net.ethandankiw.utils.UuidUtils;
 
 // Stringified Payload Format
 // {
@@ -53,31 +56,82 @@ public class PublicKeyMessage {
 
 
 	// Public constructor
-	public PublicKeyMessage(UUID sender) {
+	public PublicKeyMessage(@NotNull UUID sender) {
 		// Store the sender of the message
 		this.sender = sender;
 	}
 
 	/**
-	 * Create a new message object from a stringified message
+	 * Create a new {@link PublicKeyMessage} instance from a JSON string.
+	 * <p>
+	 * This method delegates JSON parsing to {@link JsonParser}
+	 * and then uses {@link JsonUtils} to safely extract the expected fields.
+	 * <p>
+	 * If any required field is missing or of the wrong type, an error is logged and {@code null} is returned.
+	 *
+	 * @param messageStr the stringified JSON representation of a public key message
+	 * @return a populated {@link PublicKeyMessage}, or {@code null} if the input is invalid
 	 */
-	public static @Nullable PublicKeyMessage from(@NotNull String message) {
+	public static @Nullable PublicKeyMessage from(@NotNull String messageStr) {
 		// Parse the message into JSON
-		Object obj = JsonParser.parseString(message);
+		Object parsed = JsonParser.parseString(messageStr);
 
 		// If the string could not be parsed
-		if (obj == null) {
+		if (!(parsed instanceof Map<?,?> json)) {
+			logger.error("Parsed JSON message does not contain a key-value map");
 			return null;
 		}
 
-		// Stringify the object
-		String str = obj.toString();
+		// Get the sender from the JSON object
+		String sender = JsonUtils.getString(json, "sender");
 
-		// DEBUG: Print the object
-		logger.trace(str);
+		// Get the timestamp from the JSON object
+		Long timestamp = JsonUtils.getLong(json, "timestamp");
 
-		// TODO: Replace with parsed message
-		return null;
+		// Get the signature from the JSON object
+		String signature = JsonUtils.getString(json, "signature");
+
+		// Get the payload object from the JSON object
+		Map<String,Object> payload = JsonUtils.getMap(json, "payload");
+
+		// If the top-level fields do not exist
+		if (sender == null || timestamp == null || signature == null || payload == null) {
+			logger.error("Required fields missing in parsed JSON message");
+			return null;
+		}
+
+		// Get the name of the sender
+		String name = JsonUtils.getString(payload, "name");
+
+		// Get the public key
+		String publicKey = JsonUtils.getString(payload, "public_key");
+
+		// If the payload fields do not exist
+		if (name == null || publicKey == null) {
+			logger.error("Required payload fields missing in parsed JSON message");
+			return null;
+		}
+
+		// Convert the sender UUID to a UUID object
+		UUID uuid = UuidUtils.generateFrom(sender);
+
+		// If the sender UUID cannot be parsed into a valid UUID object
+		if (uuid == null) {
+			logger.error("Sender UUID has an invalid format");
+			return null;
+		}
+
+		// Create a new PublicKeyMessage object
+		PublicKeyMessage message = new PublicKeyMessage(uuid);
+
+		// Store parsed values on the message object
+		message.signature = signature;
+		message.timestamp = timestamp;
+		message.name = name;
+		message.publicKey = publicKey;
+
+		// Return the message object
+		return message;
 	}
 
 
@@ -229,12 +283,6 @@ public class PublicKeyMessage {
 	 * @return boolean for if the required fields have been set
 	 */
 	public boolean fieldsPopulatedPreSign() {
-		// Check if the sender has been set
-		if (sender == null) {
-			logger.error("Sender field has not been populated");
-			return false;
-		}
-
 		// Check if the name field has been set
 		if (name == null || name.isBlank()) {
 			logger.error("Name field has not been populated");

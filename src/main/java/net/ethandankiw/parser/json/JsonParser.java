@@ -55,7 +55,7 @@ public class JsonParser {
 			case LEFT_BRACE -> parseObject();
 			case STRING -> Objects.requireNonNull(tokenizer.consumeToken())
 								  .getValue();
-			case NUMBER -> Integer.parseInt(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken())
+			case NUMBER -> Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken())
 																		  .getValue()));
 			case TRUTHY -> Boolean.TRUE;
 			case FALSY -> Boolean.FALSE;
