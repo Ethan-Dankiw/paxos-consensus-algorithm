@@ -3,7 +3,6 @@ package net.ethandankiw.core.messaging;
 import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,33 +26,33 @@ public class MessageSerializer {
 	 */
 	public static @NotNull String serialize(@NotNull GenericMessage message) {
 		// Create a string builder for the serialized
-		StringBuilder builder = new StringBuilder();
 
 		// Add the opening brace
-		builder.append("{");
 
-		// Add the type of the message
-		builder.append(String.format("\"%s\":\"%s\",", MessageGlobals.MESSAGE_TYPE_KEY, message.getType()));
+		String builder = "{"
 
-		// Add the sender UUID
-		builder.append(String.format("\"%s\":\"%s\",", MessageGlobals.MESSAGE_SENDER_KEY, message.getSender()));
+				// Add the type of the message
+				+ String.format("\"%s\":\"%s\",", MessageGlobals.MESSAGE_TYPE_KEY, message.getType())
 
-		// Add the payload
-		builder.append(serializePayload(message.getPayload()));
-		builder.append(",");
+				// Add the sender UUID
+				+ String.format("\"%s\":\"%s\",", MessageGlobals.MESSAGE_SENDER_KEY, message.getSender())
 
-		// Add the payload signature
-		builder.append(String.format("\"%s\":%s", MessageGlobals.MESSAGE_SIGNATURE_KEY, message.getSignature()));
+				// Add the payload
+				+ serializePayload(message.getPayload()) + ","
 
-		// Add the payload signature timestamp
-		builder.append(String.format("\"%s\":%d,", MessageGlobals.MESSAGE_TIMESTAMP_KEY, message.getTimestamp()));
+				// Add the payload signature
+				+ String.format("\"%s\":%s", MessageGlobals.MESSAGE_SIGNATURE_KEY, message.getSignature())
 
-		// Add the closing brace
-		builder.append("}");
+				// Add the payload signature timestamp
+				+ String.format("\"%s\":%d,", MessageGlobals.MESSAGE_TIMESTAMP_KEY, message.getTimestamp())
+
+				// Add the closing brace
+				+ "}";
 
 		// Return the stringified message
-		return builder.toString();
+		return builder;
 	}
+
 
 	/**
 	 * Serialize a message payload into a stringified JSON object

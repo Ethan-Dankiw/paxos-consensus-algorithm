@@ -5,15 +5,12 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ethandankiw.data.enums.JsonTokenType;
 
+/**
+ * @param type Type of the token
+ * @param value Value of the token
+ */
 @SuppressWarnings("ClassWithoutLogger")
-public class JsonToken {
-
-	// Type of the token
-	private final JsonTokenType type;
-
-	// Value of the token
-	private final String value;
-
+public record JsonToken(JsonTokenType type, String value) {
 
 	// Constructor for the JSON Token
 	public JsonToken(@NotNull JsonTokenType type, @Nullable String value) {
@@ -24,26 +21,32 @@ public class JsonToken {
 
 	/**
 	 * Return the type of the JSON token
+	 *
 	 * @return {@link JsonTokenType}
 	 */
-	public @NotNull JsonTokenType getType() {
+	@Override
+	public @NotNull JsonTokenType type() {
 		return type;
 	}
 
 
 	/**
 	 * Return the value of the JSON token
+	 *
 	 * @return {@link String}
 	 */
-	public @Nullable String getValue() {
+	@Override
+	public @Nullable String value() {
 		return value;
 	}
 
+
 	/**
 	 * Stringifies the JSON token
+	 *
 	 * @return stringified JSON token
 	 */
 	public @NotNull String toString() {
-		return String.format("%s: %s", this.getType().name(), this.getValue());
+		return String.format("%s: %s", this.type().name(), this.value());
 	}
 }

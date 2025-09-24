@@ -8,12 +8,12 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.data.messages.GenericMessage;
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.PublicKeyMessage;
 import net.ethandankiw.core.parser.json.JsonParser;
 import net.ethandankiw.core.utils.JsonUtils;
 import net.ethandankiw.core.utils.UuidUtils;
+import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.PublicKeyMessage;
 
 public class MessageFactory {
 
@@ -29,7 +29,7 @@ public class MessageFactory {
 		Object parsedJson = JsonParser.parseString(jsonString);
 
 		// If the string could not be parsed
-		if (!(parsedJson instanceof Map<?,?> json)) {
+		if (!(parsedJson instanceof Map<?, ?> json)) {
 			logger.error("Parsed JSON message does not contain a key-value map");
 			return null;
 		}

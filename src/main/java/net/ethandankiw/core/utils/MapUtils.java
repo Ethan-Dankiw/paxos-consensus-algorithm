@@ -66,8 +66,7 @@ public class MapUtils {
 		}
 
 		// Get the key and value
-		String key = split[0].trim()
-							 .toLowerCase(Locale.ENGLISH);
+		String key = split[0].trim().toLowerCase(Locale.ENGLISH);
 		String value = split[1].trim();
 
 		// Return a key value entry for a map

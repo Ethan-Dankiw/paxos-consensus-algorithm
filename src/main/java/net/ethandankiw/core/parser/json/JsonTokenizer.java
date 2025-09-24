@@ -8,8 +8,8 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.data.tokens.JsonToken;
 import net.ethandankiw.data.enums.JsonTokenType;
+import net.ethandankiw.data.tokens.JsonToken;
 
 public class JsonTokenizer {
 
@@ -46,6 +46,49 @@ public class JsonTokenizer {
 
 		// Create the list of tokens
 		this.tokens = new ArrayList<>();
+	}
+
+
+	/**
+	 * Check if a character is a format specifier.
+	 * <p>{</p>
+	 * <p>}</p>
+	 * <p>[</p>
+	 * <p>]</p>
+	 * <p>:</p>
+	 * <p>,</p>
+	 *
+	 * @return boolean for if the character is a format specifier
+	 */
+	public static boolean isFormater(@NotNull JsonTokenType data) {
+		return switch (data) {
+			case LEFT_BRACE, RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA -> true;
+			default -> false;
+		};
+	}
+
+
+	/**
+	 * Map a character to a token
+	 *
+	 * @param data character to map to a token
+	 * @return {@link JsonTokenType} for the character
+	 */
+	private static @Nullable JsonTokenType mapTokenType(char data) {
+		return switch (data) {
+			case '{' -> JsonTokenType.LEFT_BRACE;
+			case '}' -> JsonTokenType.RIGHT_BRACE;
+			case '[' -> JsonTokenType.LEFT_BRACKET;
+			case ']' -> JsonTokenType.RIGHT_BRACKET;
+			case ':' -> JsonTokenType.COLON;
+			case ',' -> JsonTokenType.COMMA;
+			case '\"', '\'' -> JsonTokenType.STRING;
+			case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-' -> JsonTokenType.NUMBER;
+			case 't', 'T' -> JsonTokenType.TRUTHY;
+			case 'f', 'F' -> JsonTokenType.FALSY;
+			case 'n', 'N' -> JsonTokenType.NULL;
+			default -> null;
+		};
 	}
 
 
@@ -122,6 +165,7 @@ public class JsonTokenizer {
 		// Return the list of tokens
 		return tokens;
 	}
+
 
 	/**
 	 * Consume the current token
@@ -272,49 +316,5 @@ public class JsonTokenizer {
 
 		// Return the character
 		return current;
-	}
-
-
-
-	/**
-	 * Check if a character is a format specifier.
-	 * <p>{</p>
-	 * <p>}</p>
-	 * <p>[</p>
-	 * <p>]</p>
-	 * <p>:</p>
-	 * <p>,</p>
-	 *
-	 * @return boolean for if the character is a format specifier
-	 */
-	public static boolean isFormater(@NotNull JsonTokenType data) {
-		return switch (data) {
-			case LEFT_BRACE, RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA -> true;
-			default -> false;
-		};
-	}
-
-
-	/**
-	 * Map a character to a token
-	 *
-	 * @param data character to map to a token
-	 * @return {@link JsonTokenType} for the character
-	 */
-	private static @Nullable JsonTokenType mapTokenType(char data) {
-		return switch (data) {
-			case '{' -> JsonTokenType.LEFT_BRACE;
-			case '}' -> JsonTokenType.RIGHT_BRACE;
-			case '[' -> JsonTokenType.LEFT_BRACKET;
-			case ']' -> JsonTokenType.RIGHT_BRACKET;
-			case ':' -> JsonTokenType.COLON;
-			case ',' -> JsonTokenType.COMMA;
-			case '\"', '\'' -> JsonTokenType.STRING;
-			case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-' -> JsonTokenType.NUMBER;
-			case 't', 'T' -> JsonTokenType.TRUTHY;
-			case 'f', 'F' -> JsonTokenType.FALSY;
-			case 'n', 'N' -> JsonTokenType.NULL;
-			default -> null;
-		};
 	}
 }

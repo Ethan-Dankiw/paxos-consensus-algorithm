@@ -9,8 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.data.tokens.JsonToken;
 import net.ethandankiw.data.enums.JsonTokenType;
+import net.ethandankiw.data.tokens.JsonToken;
 
 public class JsonParser {
 
@@ -53,10 +53,9 @@ public class JsonParser {
 		// Parse according to the type
 		return switch (current) {
 			case LEFT_BRACE -> parseObject();
-			case STRING -> Objects.requireNonNull(tokenizer.consumeToken())
-								  .getValue();
-			case NUMBER -> Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken())
-																		  .getValue()));
+			case STRING -> Objects.requireNonNull(tokenizer.consumeToken()).value();
+			case NUMBER ->
+					Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken()).value()));
 			case TRUTHY -> Boolean.TRUE;
 			case FALSY -> Boolean.FALSE;
 			case RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> null;
@@ -69,7 +68,7 @@ public class JsonParser {
 		JsonToken brace = tokenizer.consumeToken();
 
 		// If the current token does not exist or is not an opening brace '{'
-		if (brace == null || brace.getType() != JsonTokenType.LEFT_BRACE) {
+		if (brace == null || brace.type() != JsonTokenType.LEFT_BRACE) {
 			logger.error("Unable to parse JSON object as first token is not an opening brace");
 			return null;
 		}
@@ -81,7 +80,7 @@ public class JsonParser {
 		JsonToken next = tokenizer.consumeToken();
 
 		// If the next token is the close to the object
-		if (next != null && next.getType() == JsonTokenType.RIGHT_BRACE) {
+		if (next != null && next.type() == JsonTokenType.RIGHT_BRACE) {
 			return obj;
 		}
 
@@ -91,19 +90,19 @@ public class JsonParser {
 		// While the current token is not an end brace '}'
 		while (true) {
 			// If the current token is not the start of the JSON string key
-			if (current == null || current.getType() != JsonTokenType.STRING) {
+			if (current == null || current.type() != JsonTokenType.STRING) {
 				logger.error("Expected string key in JSON object but found: {}", current);
 				return null;
 			}
 
 			// Get the key from the token
-			String key = current.getValue();
+			String key = current.value();
 
 			// Get the next token
 			JsonToken colon = tokenizer.consumeToken();
 
 			// If the colon does not exist
-			if (colon == null || colon.getType() != JsonTokenType.COLON) {
+			if (colon == null || colon.type() != JsonTokenType.COLON) {
 				logger.error("Expected ':' after key {} but found: {}", key, colon);
 				return null;
 			}
@@ -124,10 +123,10 @@ public class JsonParser {
 			}
 
 			// If the token after passing is a comma
-			if (after.getType() == JsonTokenType.COMMA) {
+			if (after.type() == JsonTokenType.COMMA) {
 				// Another key-value pair exists
 				current = tokenizer.consumeToken();
-			} else if (after.getType() == JsonTokenType.RIGHT_BRACE) {
+			} else if (after.type() == JsonTokenType.RIGHT_BRACE) {
 				// If at the end of the JSON object
 				break;
 			} else {

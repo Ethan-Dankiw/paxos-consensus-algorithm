@@ -13,12 +13,12 @@ import net.ethandankiw.data.messages.PublicKeyMessage;
 
 public class MessageVerifier {
 
-
 	public static final Logger logger = LoggerFactory.getLogger(MessageVerifier.class);
 
 
 	private MessageVerifier() {
 	}
+
 
 	/**
 	 * Verify the message payload using the signature and timestamp

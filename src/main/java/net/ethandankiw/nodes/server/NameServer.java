@@ -11,14 +11,14 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageFactory;
 import net.ethandankiw.core.messaging.MessageVerifier;
-import net.ethandankiw.data.messages.PublicKeyMessage;
-import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.InputStreamUtils;
 import net.ethandankiw.core.socket.ServerSocketUtils;
+import net.ethandankiw.data.messages.PublicKeyMessage;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class NameServer {

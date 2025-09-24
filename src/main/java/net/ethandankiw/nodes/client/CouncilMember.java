@@ -10,14 +10,14 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.core.messaging.MessageSerializer;
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.PublicKeyMessage;
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.socket.ClientSocketUtils;
+import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.parser.config.ConfigParser;
+import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
+import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.messages.PublicKeyMessage;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class CouncilMember {
@@ -137,7 +137,6 @@ public class CouncilMember {
 		// Close the connection to the server
 		closeServerConnection(client);
 	}
-
 
 
 	private static void closeServerConnection(@NotNull Socket client) {

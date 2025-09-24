@@ -12,7 +12,6 @@ import java.security.SignatureException;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
-
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
@@ -46,6 +45,7 @@ public class KeyManager {
 
 	/**
 	 * Retrieve the generated public key that has been base64 encoded
+	 *
 	 * @return public key that has been base64 encoded (null if key does not exist, or cannot be encoded)
 	 */
 	public static @Nullable String getEncodedPublicKey() {
@@ -178,6 +178,7 @@ public class KeyManager {
 
 	/**
 	 * Encrypt some data using a public key to be sent over the network
+	 *
 	 * @param keyString public key of the sender
 	 * @param data data to encrypt
 	 * @return encrypted data
@@ -231,6 +232,7 @@ public class KeyManager {
 		return null;
 	}
 
+
 	/**
 	 * Verify that some data matches its signature
 	 */
@@ -283,6 +285,7 @@ public class KeyManager {
 
 	/**
 	 * Attempt to convert a Base64 encoded public key
+	 *
 	 * @param keyString Base64 encoded public key
 	 * @return converted public key
 	 */
@@ -317,14 +320,17 @@ public class KeyManager {
 
 	/**
 	 * Retrieve the generated public key
+	 *
 	 * @return public key (null if not generated)
 	 */
 	private static @Nullable PublicKey getPublicKey() {
 		return publicKey;
 	}
 
+
 	/**
 	 * Retrieve the generated private key
+	 *
 	 * @return private key (null if not generated)
 	 */
 	private static @Nullable PrivateKey getPrivateKey() {
