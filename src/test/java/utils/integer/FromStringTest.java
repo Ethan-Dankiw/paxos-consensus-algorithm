@@ -3,7 +3,7 @@ package utils.integer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.utils.IntegerUtils;
+import net.ethandankiw.core.utils.IntegerUtils;
 
 class FromStringTest {
 

@@ -5,7 +5,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.utils.TimeUtils;
+import net.ethandankiw.core.utils.TimeUtils;
 
 class ConvertToMillisecondsTest {
 

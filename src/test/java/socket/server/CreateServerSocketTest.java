@@ -5,7 +5,7 @@ import java.net.ServerSocket;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.socket.ServerSocketUtils;
+import net.ethandankiw.core.socket.ServerSocketUtils;
 
 class CreateServerSocketTest {
 

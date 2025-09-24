@@ -5,7 +5,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.utils.MapUtils;
+import net.ethandankiw.core.utils.MapUtils;
 
 class SplitKeyValueTest {
 

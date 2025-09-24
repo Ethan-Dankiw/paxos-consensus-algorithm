@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.socket.ClientSocketUtils;
-import net.ethandankiw.socket.ServerSocketUtils;
+import net.ethandankiw.core.socket.ClientSocketUtils;
+import net.ethandankiw.core.socket.ServerSocketUtils;
 
 class TimeoutClientSocketTest {
 

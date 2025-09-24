@@ -12,8 +12,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import net.ethandankiw.file.FileReader;
-import net.ethandankiw.parser.file.FileParser;
+import net.ethandankiw.core.file.FileReader;
+import net.ethandankiw.core.parser.file.FileParser;
 
 class ParseFileTest {
 

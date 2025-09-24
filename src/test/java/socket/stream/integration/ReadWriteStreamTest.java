@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.socket.ClientSocketUtils;
-import net.ethandankiw.socket.InputStreamUtils;
-import net.ethandankiw.socket.OutputStreamUtils;
-import net.ethandankiw.socket.ServerSocketUtils;
+import net.ethandankiw.core.socket.ClientSocketUtils;
+import net.ethandankiw.core.socket.InputStreamUtils;
+import net.ethandankiw.core.socket.OutputStreamUtils;
+import net.ethandankiw.core.socket.ServerSocketUtils;
 
 /**
  * Integration tests to verify bidirectional communication between a client socket and a server-side client socket.
