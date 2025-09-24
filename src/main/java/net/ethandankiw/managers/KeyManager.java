@@ -1,6 +1,7 @@
 package net.ethandankiw.managers;
 
 import java.security.InvalidKeyException;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
@@ -8,7 +9,15 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Arrays;
 import java.util.Base64;
+
+import javax.crypto.BadPaddingException;
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.socket.ClientSocketUtils;
+import net.ethandankiw.utils.Base64Utils;
 
 public class KeyManager {
 
@@ -31,11 +41,10 @@ public class KeyManager {
 	private static PublicKey publicKey;
 	private static PrivateKey privateKey;
 
-	// TODO: Store the public key that has been encrypted using the private key
 
-
-	public KeyManager() {
+	private KeyManager() {
 	}
+
 
 	/**
 	 * Retrieve the generated public key that has been base64 encoded
@@ -142,11 +151,14 @@ public class KeyManager {
 			// Sign the input data
 			byte[] signature = signer.sign();
 
-			// Get the base64 encoder
-			Base64.Encoder encoder = Base64.getEncoder();
+			// Base64 encode the string
+			String encoded = Base64Utils.encodeToString(signature);
 
-			// Encode the string into base64
-			String encoded = encoder.encodeToString(signature);
+			// If the encoded string does not exist
+			if (encoded == null) {
+				logger.error("Unable to sign the data as the signature could not be Base64 encoded");
+				return null;
+			}
 
 			// Log the success
 			logger.debug("Data has been signed successfully using {} private key", KEY_ALGORITHM);
@@ -161,6 +173,145 @@ public class KeyManager {
 			return null;
 		} catch (SignatureException se) {
 			logger.error("Unable to sign data as input data is invalid or signer has not been initialised: {}", se.getMessage());
+			return null;
+		}
+	}
+
+
+	/**
+	 * Encrypt some data using a public key to be sent over the network
+	 * @param keyString public key of the sender
+	 * @param data data to encrypt
+	 * @return encrypted data
+	 */
+	public static @Nullable String encrypt(@NotNull String keyString, @NotNull String data) {
+		// Convert the base64 key string into a public key
+		PublicKey key = convertToPublicKey(keyString);
+
+		// If the key does not exist
+		if (key == null) {
+			logger.error("Unable to encrypt data as public key does not exist");
+			return null;
+		}
+
+		// Convert the data to a byte array
+		byte[] bytes = data.getBytes();
+
+		try {
+			// Use a cipher to encrypt the data using the public key
+			Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+
+			// Initialise the cipher to encrypt with the public key
+			cipher.init(Cipher.ENCRYPT_MODE, key);
+
+			// Encrypt the data
+			byte[] encrypted = cipher.doFinal(bytes);
+
+			// Base64 encode the encrypted data
+			String encoded = Base64Utils.encodeToString(encrypted);
+
+			// If the encoded data does not exist
+			if (encoded == null) {
+				logger.error("Unable to encrypt the data as the data could not be Base64 encoded");
+				return null;
+			}
+
+			// Return the encrypted data that has been Base64 encoded
+			return encoded;
+		} catch (InvalidKeyException e) {
+			logger.error("Unable to encrypt data as public key is invalid");
+		} catch (NoSuchPaddingException e) {
+			logger.error("Unable to encrypt data as padding transformation does not exist");
+		} catch (NoSuchAlgorithmException e) {
+			logger.error("Unable to encrypt data as algorithm is invalid");
+		} catch (IllegalBlockSizeException e) {
+			logger.error("Unable to encrypt data as block size is invalid");
+		} catch (BadPaddingException e) {
+			logger.error("Unable to encrypt data as padding is invalid");
+		}
+
+		return null;
+	}
+
+	/**
+	 * Verify that some data matches its signature
+	 */
+	public static boolean verify(@NotNull String data, @NotNull String encodedSignature, @NotNull String keyString) {
+		// Convert the Base64 signature into a raw string
+		byte[] signature = Base64Utils.decode(encodedSignature);
+
+		// If the base64 encoded signature could not be decoded
+		if (signature == null) {
+			logger.error("Unable to verify data as Base64 signature could not be decoded");
+			return false;
+		}
+
+		// Convert the public key string into a public key object
+		PublicKey key = convertToPublicKey(keyString);
+
+		// If the public key could not be converted
+		if (key == null) {
+			logger.error("Unable to verify data as public key does not exist");
+			return false;
+		}
+
+		try {
+			// Create a signer instance
+			Signature signer = Signature.getInstance(SIGNING_ALGORITHM);
+
+			// Initialise the signer with the private key
+			signer.initVerify(key);
+
+			// Convert the input data to an array of bytes
+			byte[] bytes = data.getBytes();
+
+			// Store the data in the signer
+			signer.update(bytes);
+
+			// Verify the data using the signature and public key
+			return signer.verify(signature);
+		} catch (NoSuchAlgorithmException e) {
+			logger.error("Unable to verify data signature as the key algorithm does not exist");
+		} catch (InvalidKeyException e) {
+			logger.error("Unable to verify data signature as the public key is invalid");
+		} catch (SignatureException e) {
+			logger.error("Unable to verify data signature as the signature verifier failed");
+		}
+
+		// If any error, return failed verification
+		return false;
+	}
+
+
+	/**
+	 * Attempt to convert a Base64 encoded public key
+	 * @param keyString Base64 encoded public key
+	 * @return converted public key
+	 */
+	public static @Nullable PublicKey convertToPublicKey(@NotNull String keyString) {
+		// Decode the base64 string to raw character bytes
+		byte[] bytes = Base64Utils.decode(keyString);
+
+		// If there are no bytes
+		if (bytes == null) {
+			logger.error("Unable to convert Base64 key into public key as the decoder returned no bytes");
+			return null;
+		}
+
+		// Convert the bytes to an SPKI
+		X509EncodedKeySpec keySpec = new X509EncodedKeySpec(bytes);
+
+		try {
+			// Get the key factory for the RSA key algorithm
+			KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
+
+			// Generate the public key
+			return keyFactory.generatePublic(keySpec);
+		} catch (NoSuchAlgorithmException nsae) {
+			logger.error("Unable to generate public key as algorithm does not exist");
+			return null;
+		} catch (InvalidKeySpecException e) {
+			logger.error("Unable to generate public key as key specification is invalid");
 			return null;
 		}
 	}

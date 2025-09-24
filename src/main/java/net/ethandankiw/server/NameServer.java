@@ -257,11 +257,29 @@ public class NameServer {
 			return;
 		}
 
-		// Stringify the client message
-		String message = clientMessage.toString();
+		// Get the public key
+		String keyString = clientMessage.getPublicKey();
 
-		// Print the received client message
-		logger.trace(message);
+		// Get the payload signature
+		String signature = clientMessage.getSignature();
+
+		// Stringify the payload
+		String payload = clientMessage.stringifyPayload();
+
+		// If the payload cannot be converted to a string
+		if (payload == null) {
+			logger.error("Unable to verify client message as payload does not exist");
+			return;
+		}
+
+		// Verify the payload
+		boolean valid = KeyManager.verify(payload, signature, keyString);
+
+		// If the payload is invalid
+		if (!valid) {
+			logger.error("Unable to verify client message");
+			return;
+		}
 
 		// Close the server-side client socket
 		closeServersideClient(client);

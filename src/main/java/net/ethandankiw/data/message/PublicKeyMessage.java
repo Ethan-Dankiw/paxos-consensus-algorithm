@@ -223,7 +223,7 @@ public class PublicKeyMessage {
 		}
 
 		// Store the current timestamp of payload signing
-		timestamp = Instant.now()
+		this.timestamp = Instant.now()
 						   .getEpochSecond();
 
 		// Store the payload signature
@@ -239,7 +239,7 @@ public class PublicKeyMessage {
 	 *
 	 * @return payload converted to JSON string
 	 */
-	private @Nullable String stringifyPayload() {
+	public @Nullable String stringifyPayload() {
 		try {
 			// Create valid JSON key value pairs for the payload fields
 			String nameJson = String.format("\"name\": \"%s\"", this.name);
@@ -320,5 +320,15 @@ public class PublicKeyMessage {
 
 		// If all the fields have been set
 		return true;
+	}
+
+
+	public String getPublicKey() {
+		return publicKey;
+	}
+
+
+	public String getSignature() {
+		return signature;
 	}
 }
