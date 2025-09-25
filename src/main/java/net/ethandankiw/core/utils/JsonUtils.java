@@ -1,5 +1,6 @@
 package net.ethandankiw.core.utils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
@@ -71,26 +72,36 @@ public class JsonUtils {
 	 * Retrieve a nested JSON object from a parsed JSON map and return it as a {@code Map<String,Object>}.
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
-	 * @param key the property name to look up (cannot be {@code null})
+	 * @param jsonKey the property name to look up (cannot be {@code null})
 	 * @return the nested object as a {@code Map<String,Object>}, or {@code null} if the key is missing or not a map.
 	 * Logs a descriptive error if the type is wrong.
 	 */
-	@SuppressWarnings("unchecked")
-	public static @Nullable Map<String, String> getMap(@NotNull Map<?, ?> json, @NotNull String key) {
+	public static @Nullable Map<String, String> getMap(@NotNull Map<?, ?> json, @NotNull String jsonKey) {
 		// Get the value from the json
-		Object value = json.get(key);
+		Object jsonValue = json.get(jsonKey);
 
 		// If the value, is not a map
-		if (!(value instanceof Map<?, ?> map)) {
-			logger.error("Expected map for key '{}' but found {}", key, value);
+		if (!(jsonValue instanceof Map<?, ?> map)) {
+			logger.error("Expected map for key '{}' but found {}", jsonKey, jsonValue);
 			return null;
 		}
 
-		try {
-			return (Map<String, String>) map;
-		} catch (ClassCastException e) {
-			logger.error("Expected Map<String,Object> for key '{}' but found incompatible map", key);
-			return null;
+		// Create a map with string key and value
+		Map<String, String> result = new HashMap<>();
+
+		// Check that each value of the map, is a string key and value
+		for (Map.Entry<?, ?> entry : map.entrySet()) {
+			// If the entry key and value are not string
+			if (!(entry.getKey() instanceof String key) || !(entry.getValue() instanceof String value)) {
+				logger.error("Map does not have string key and value");
+				return null;
+			}
+
+			// Put the key value on the map
+			result.put(key, value);
 		}
+
+		// Return the result map
+		return result;
 	}
 }

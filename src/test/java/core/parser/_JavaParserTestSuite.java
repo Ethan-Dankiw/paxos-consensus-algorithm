@@ -7,8 +7,12 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
 @SuiteDisplayName("Parser Unit Tests")
-@SelectPackages({ "core.parser.file" })
-@IncludeClassNamePatterns(".*TestType")
+@SelectPackages({
+		"core.parser.file",
+		"core.parser.config",
+		"core.parser.json"
+})
+@IncludeClassNamePatterns(".*TestGroup")
 public class _JavaParserTestSuite {
 
 }

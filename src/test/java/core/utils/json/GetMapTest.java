@@ -10,6 +10,7 @@ import net.ethandankiw.core.utils.JsonUtils;
 class GetMapTest {
 
 	private final Map<String, Object> testMap = Map.of("key", Map.of("nested", "value"), "wrongType", 123);
+	private final Map<Object, Object> invalidMap = Map.of("badMap", Map.of(1, 2));
 
 	@Test
 	void testGetMapSuccess() {
@@ -27,6 +28,12 @@ class GetMapTest {
 	@Test
 	void testGetMapWrongType() {
 		Map<String, String> value = JsonUtils.getMap(testMap, "wrongType");
+		Assertions.assertNull(value);
+	}
+
+	@Test
+	void testGetMapInvalidType() {
+		Map<String, String> value = JsonUtils.getMap(invalidMap, "badMap");
 		Assertions.assertNull(value);
 	}
 }

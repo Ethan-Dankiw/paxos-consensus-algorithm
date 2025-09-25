@@ -9,6 +9,6 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SuiteDisplayName("File Parser")
 @SelectPackages({ "core.parser.file" })
 @IncludeClassNamePatterns(".*Test")
-public class _FileParserTestType {
+public class _FileParserTestGroup {
 
 }

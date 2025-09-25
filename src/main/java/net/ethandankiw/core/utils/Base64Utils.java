@@ -8,113 +8,124 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Utility methods for Base64 encoding and decoding using the standard RFC 4648
+ * variant. All string conversions use UTF-8.
+ */
 public final class Base64Utils {
 
-	public static final Logger logger = LoggerFactory.getLogger(Base64Utils.class);
+	private static final Logger logger = LoggerFactory.getLogger(Base64Utils.class);
 
-	// Stored Base64 encoder and decoder
-	private static final Base64.Encoder encoder = Base64.getEncoder();
-	private static final Base64.Decoder decoder = Base64.getDecoder();
-
+	/** Shared encoder for standard Base64. */
+	private static final Base64.Encoder ENCODER = Base64.getEncoder();
+	/** Shared decoder for standard Base64. */
+	private static final Base64.Decoder DECODER = Base64.getDecoder();
 
 	private Base64Utils() {
+		// utility class; prevent instantiation
 	}
 
-
 	/**
-	 * Encodes a plain text string to Base64-encoded bytes using UTF-8.
+	 * Encode a non-empty UTF-8 string to Base64-encoded bytes.
 	 *
-	 * @param data Non-null string to encode.
-	 * @return Base64-encoded bytes or {@code null} if the input is empty.
+	 * @param data non-null text to encode.
+	 * @return Base64-encoded bytes, or {@code null} if input is empty.
 	 */
 	public static byte @Nullable [] encode(@NotNull String data) {
-		if (data.isEmpty()) {
-			logger.error("Unable to encode string as there is nothing to encode");
-			return null;
-		}
-		// Convert string to bytes (UTF-8) and encode
-		return encoder.encode(data.getBytes(StandardCharsets.UTF_8));
+		// Convert the string to bytes
+		byte[] bytes = data.getBytes();
+
+		// Encode the bytes
+		return encode(bytes);
 	}
 
-
 	/**
-	 * Encodes raw bytes to a Base64 string.
+	 * Encode raw bytes to a Base64 string.
 	 *
-	 * @param data Non-null byte array to encode.
-	 * @return Base64-encoded string or {@code null} if the input is empty.
+	 * @param data non-null byte array to encode.
+	 * @return Base64 string, or {@code null} if input is empty.
 	 */
 	public static @Nullable String encodeToString(byte @NotNull [] data) {
-		if (data.length == 0) {
-			logger.error("Unable to encode data to a string as there is no data to convert");
+		// Encode the bytes
+		byte[] encoded = encode(data);
+
+		// If the encoded bytes do not exist
+		if (encoded == null) {
+			logger.error("Encoded byte array is null");
 			return null;
 		}
-		return encoder.encodeToString(data);
+
+		// Convert the bytes to a string
+		return new String(encoded, StandardCharsets.UTF_8);
 	}
 
-
 	/**
-	 * Encodes raw bytes to Base64-encoded bytes.
+	 * Encode raw bytes to Base64-encoded bytes.
 	 *
-	 * @param data Non-null byte array to encode.
-	 * @return Base64-encoded bytes or {@code null} if the input is empty.
+	 * @param data non-null byte array to encode.
+	 * @return Base64-encoded bytes, or {@code null} if input is empty.
 	 */
 	public static byte @Nullable [] encode(byte @NotNull [] data) {
+		// If there is no data to encode
 		if (data.length == 0) {
-			logger.error("Unable to encode byte array as there is nothing to encode");
+			logger.warn("Nothing to encode");
 			return null;
 		}
-		return encoder.encode(data);
+
+		// Encode the bytes
+		return ENCODER.encode(data);
 	}
 
-
 	/**
-	 * Decodes a Base64-encoded string to raw bytes.
+	 * Decode a Base64 string to raw bytes.
 	 *
-	 * @param data Non-null Base64 string.
-	 * @return Decoded bytes or {@code null} if the input is blank or invalid.
+	 * @param data non-null Base64 string.
+	 * @return decoded bytes, or {@code null} if blank or invalid.
 	 */
 	public static byte @Nullable [] decode(@NotNull String data) {
-		if (data.isBlank()) {
-			logger.error("Unable to decode string as there is nothing to decode");
-			return null;
-		}
-		try {
-			return decoder.decode(data);
-		} catch (IllegalArgumentException e) {
-			logger.error("Invalid Base64 string: {}", data, e);
-			return null;
-		}
+		// Convert the string to bytes
+		byte[] bytes = data.getBytes();
+
+		// Decode the bytes
+		return decode(bytes);
 	}
 
-
 	/**
-	 * Decodes a Base64-encoded string to the original UTF-8 string.
+	 * Decode a Base64 string to a UTF-8 string.
 	 *
-	 * @param data Non-null Base64 string.
-	 * @return Decoded string or {@code null} if decoding fails.
+	 * @param data non-null Base64 string.
+	 * @return decoded UTF-8 string, or {@code null} if decoding fails.
 	 */
 	public static @Nullable String decodeToString(@NotNull String data) {
-		byte[] bytes = decode(data);
-		if (bytes == null) {
+		// Decode the bytes
+		byte[] decoded = decode(data);
+
+		// If the decoded bytes do not exist
+		if (decoded == null) {
+			logger.error("Decoded byte array is null");
 			return null;
 		}
-		return new String(bytes, StandardCharsets.UTF_8);
+
+		// Convert the bytes to a string
+		return new String(decoded, StandardCharsets.UTF_8);
 	}
 
-
 	/**
-	 * Decodes Base64-encoded bytes to raw bytes.
+	 * Decode Base64-encoded bytes to raw bytes.
 	 *
-	 * @param data Non-null byte array containing Base64 text data.
-	 * @return Decoded bytes or {@code null} if the input is empty or invalid.
+	 * @param data non-null byte array containing Base64 text data.
+	 * @return decoded bytes, or {@code null} if input is empty or invalid.
 	 */
 	public static byte @Nullable [] decode(byte @NotNull [] data) {
+		// If there is no data to decode
 		if (data.length == 0) {
-			logger.error("Unable to decode byte array as there is nothing to decode");
+			logger.warn("Nothing to decode");
 			return null;
 		}
+
 		try {
-			return decoder.decode(data);
+			// Attempt to decode the data
+			return DECODER.decode(data);
 		} catch (IllegalArgumentException e) {
 			logger.error("Invalid Base64 byte array: {}", new String(data, StandardCharsets.UTF_8), e);
 			return null;

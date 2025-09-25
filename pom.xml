@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>net.ethandankiw</groupId>
-    <artifactId>restfulapi</artifactId>
+    <artifactId>DS-Assignment03</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
