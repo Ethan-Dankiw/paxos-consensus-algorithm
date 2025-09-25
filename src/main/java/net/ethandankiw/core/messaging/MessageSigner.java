@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
+import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.records.MessageSignature;
 
 public class MessageSigner {
 
@@ -19,7 +21,16 @@ public class MessageSigner {
 	}
 
 
-	public static @Nullable Map.Entry<String, Long> sign(@NotNull String data) {
+	public static @Nullable MessageSignature signPayload(@NotNull GenericMessage message) {
+		// Serialize the message payload
+		String payload = MessageSerializer.serializePayload(message.getPayload());
+
+		// Sign the payload
+		return sign(payload);
+	}
+
+
+	public static @Nullable MessageSignature sign(@NotNull String data) {
 		// Attempt to sign the data using the key manager
 		String signature = KeyManager.sign(data);
 
@@ -33,7 +44,7 @@ public class MessageSigner {
 		Long timestamp = Instant.now().getEpochSecond();
 
 		// Return a map entry for the signature and timestamp
-		return Map.entry(signature, timestamp);
+		return new MessageSignature(signature, timestamp);
 	}
 }
 

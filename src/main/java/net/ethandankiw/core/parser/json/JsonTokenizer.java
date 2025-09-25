@@ -203,6 +203,12 @@ public class JsonTokenizer {
 			return parseNumberToken();
 		}
 
+		// If the character indicates the start of a null character
+		if (type == JsonTokenType.NULL) {
+			// Parse the number token
+			return parseNullToken();
+		}
+
 		// Default to no known token
 		return null;
 	}
@@ -249,6 +255,29 @@ public class JsonTokenizer {
 	 * @return {@link JsonToken} for the parsed string token
 	 */
 	private JsonToken parseNumberToken() {
+		String value = parseNonStringToken();
+
+		// Return the JSON string token
+		return new JsonToken(JsonTokenType.NUMBER, value);
+	}
+
+
+	/**
+	 * Parse an null token
+	 *
+	 * @return {@link JsonToken} for the parsed string token
+	 */
+	private JsonToken parseNullToken() {
+		// Create the string to hold the token value
+		String value = parseNonStringToken();
+
+		// Return the JSON string token
+		return new JsonToken(JsonTokenType.NULL, value);
+	}
+
+
+
+	private @NotNull String parseNonStringToken() {
 		// Create the string to hold the token value
 		StringBuilder value = new StringBuilder();
 
@@ -256,7 +285,7 @@ public class JsonTokenizer {
 		JsonTokenType type = this.peekType();
 
 		// Loop until the next quote character has been found
-		while (type != JsonTokenType.COMMA) {
+		while (type != JsonTokenType.COMMA && type != JsonTokenType.RIGHT_BRACE) {
 			// Get the current character (contents of the string)
 			char current = this.consumeChar();
 
@@ -268,9 +297,8 @@ public class JsonTokenizer {
 		}
 
 		// Return the JSON string token
-		return new JsonToken(JsonTokenType.NUMBER, value.toString());
+		return value.toString();
 	}
-
 
 	/**
 	 * Look at the current character that is being pointer to in the input data

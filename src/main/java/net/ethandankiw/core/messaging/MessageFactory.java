@@ -12,6 +12,7 @@ import net.ethandankiw.core.parser.json.JsonParser;
 import net.ethandankiw.core.utils.JsonUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.globals.MessageGlobals;
 import net.ethandankiw.data.messages.GenericMessage;
 import net.ethandankiw.data.messages.PublicKeyMessage;
 
@@ -35,19 +36,19 @@ public class MessageFactory {
 		}
 
 		// Get the message type from the JSON object
-		String typeString = JsonUtils.getString(json, "type");
+		String typeString = JsonUtils.getString(json, MessageGlobals.MESSAGE_TYPE_KEY);
 
 		// Get the sender from the JSON object
-		String sender = JsonUtils.getString(json, "sender");
+		String sender = JsonUtils.getString(json, MessageGlobals.MESSAGE_SENDER_KEY);
 
 		// Get the timestamp from the JSON object
-		Long timestamp = JsonUtils.getLong(json, "timestamp");
+		Long timestamp = JsonUtils.getLong(json, MessageGlobals.MESSAGE_TIMESTAMP_KEY);
 
 		// Get the signature from the JSON object
-		String signature = JsonUtils.getString(json, "signature");
+		String signature = JsonUtils.getString(json, MessageGlobals.MESSAGE_SIGNATURE_KEY);
 
 		// Get the payload object from the JSON object
-		Map<String, String> payload = JsonUtils.getMap(json, "payload");
+		Map<String, String> payload = JsonUtils.getMap(json, MessageGlobals.MESSAGE_PAYLOAD_KEY);
 
 		// If the top-level fields do not exist
 		if (typeString == null || sender == null || timestamp == null || signature == null || payload == null) {

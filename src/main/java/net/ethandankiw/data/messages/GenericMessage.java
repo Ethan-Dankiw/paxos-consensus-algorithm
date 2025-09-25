@@ -73,12 +73,6 @@ public abstract class GenericMessage {
 		this.signature = signature;
 	}
 
-	//
-	//
-	// ---------------- Getters ---------------- //
-	//
-	//
-
 
 	/**
 	 * @return the type of this message
@@ -112,7 +106,7 @@ public abstract class GenericMessage {
 	 *
 	 * @param timestamp Unix timestamp
 	 */
-	protected void setTimestamp(@NotNull Long timestamp) {
+	public void setTimestamp(@NotNull Long timestamp) {
 		this.timestamp = timestamp;
 	}
 
@@ -131,15 +125,9 @@ public abstract class GenericMessage {
 	 *
 	 * @param signature signature string
 	 */
-	protected void setSignature(@NotNull String signature) {
+	public void setSignature(@NotNull String signature) {
 		this.signature = signature;
 	}
-
-	//
-	//
-	// ---------------- Setters ---------------- //
-	//
-	//
 
 
 	/**

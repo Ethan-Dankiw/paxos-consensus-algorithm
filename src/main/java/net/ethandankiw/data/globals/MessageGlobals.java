@@ -15,7 +15,7 @@ public class MessageGlobals {
 
 	// JSON message keys for the PublicKeyMessage payload
 	public static final String MESSAGE_DISPLAY_NAME_KEY = "display_name";
-	public static final String MESSAGE_PUBLIC_KEY_KEY = "display_name";
+	public static final String MESSAGE_PUBLIC_KEY_KEY = "public_key";
 
 
 	// Private constructor to prevent it being initialized

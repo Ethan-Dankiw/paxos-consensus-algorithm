@@ -12,12 +12,14 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageSerializer;
+import net.ethandankiw.core.messaging.MessageSigner;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.records.MessageSignature;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class CouncilMember {
@@ -99,7 +101,23 @@ public class CouncilMember {
 		message.setDisplayName(DISPLAY_NAME);
 		message.setPublicKey(publicKey);
 
-		// Serialize the message
+		// Serialize the payload
+		String payload = MessageSerializer.serializePayload(message.getPayload());
+
+		// Sign the serialized payload
+		MessageSignature signed = MessageSigner.sign(payload);
+
+		// If the message could not be signed
+		if (signed == null) {
+			logger.error("Message payload could not be signed");
+			return;
+		}
+
+		// Put the payload signature and timestamp on the message
+		message.setSignature(signed.signature());
+		message.setTimestamp(signed.timestamp());
+
+		// Serialize the message and payload
 		String serialized = MessageSerializer.serialize(message);
 
 		// Log that message has been generated

@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.globals.MessageGlobals;
 
 // Stringified Payload Format
 // {
@@ -46,19 +47,13 @@ public class PublicKeyMessage extends GenericMessage {
 		super(type, sender);
 	}
 
-	//
-	//
-	// ---------------- Getters ---------------- //
-	//
-	//
-
 
 	/**
 	 * @return the display name of the sender
 	 */
 	@Nullable
 	public String getDisplayName() {
-		return this.payload.get("name");
+		return this.payload.get(MessageGlobals.MESSAGE_DISPLAY_NAME_KEY);
 	}
 
 
@@ -68,14 +63,8 @@ public class PublicKeyMessage extends GenericMessage {
 	 * @param name the display name
 	 */
 	public void setDisplayName(@NotNull String name) {
-		this.payload.put("name", name);
+		this.payload.put(MessageGlobals.MESSAGE_DISPLAY_NAME_KEY, name);
 	}
-
-	//
-	//
-	// ---------------- Setters ---------------- //
-	//
-	//
 
 
 	/**
@@ -83,7 +72,7 @@ public class PublicKeyMessage extends GenericMessage {
 	 */
 	@Nullable
 	public String getPublicKey() {
-		return this.payload.get("public_key");
+		return this.payload.get(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY);
 	}
 
 
@@ -93,7 +82,7 @@ public class PublicKeyMessage extends GenericMessage {
 	 * @param publicKey the public key
 	 */
 	public void setPublicKey(@NotNull String publicKey) {
-		this.payload.put("public_key", publicKey);
+		this.payload.put(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY, publicKey);
 	}
 
 	//	/**

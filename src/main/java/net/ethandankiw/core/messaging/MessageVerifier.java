@@ -28,7 +28,7 @@ public class MessageVerifier {
 	 */
 	public static boolean verify(@NotNull PublicKeyMessage message) {
 		// Get the public key from the payload
-		String publicKey = message.getPayloadValue(MessageGlobals.MESSAGE_PAYLOAD_KEY);
+		String publicKey = message.getPayloadValue(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY);
 
 		// If the public key does not exist on the payload
 		if (publicKey == null) {
