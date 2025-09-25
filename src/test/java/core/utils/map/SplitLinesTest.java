@@ -1,0 +1,35 @@
+package core.utils.map;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import net.ethandankiw.core.utils.MapUtils;
+
+class SplitLinesTest {
+
+	@Test
+	void testSplitLinesSuccess() {
+		List<String> lines = List.of("key1:value1", "key2 : value2");
+		Map<String, String> result = MapUtils.splitLines(lines, ":");
+		Assertions.assertEquals(2, result.size());
+		Assertions.assertEquals("value1", result.get("key1"));
+		Assertions.assertEquals("value2", result.get("key2"));
+	}
+
+	@Test
+	void testSplitLinesWithInvalidLine() {
+		List<String> lines = List.of("key1:value1", "no-delimiter");
+		Map<String, String> result = MapUtils.splitLines(lines, ":");
+		Assertions.assertEquals(1, result.size());
+	}
+
+	@Test
+	void testSplitLinesEmptyList() {
+		Map<String, String> result = MapUtils.splitLines(Collections.emptyList(), ":");
+		Assertions.assertTrue(result.isEmpty());
+	}
+}
