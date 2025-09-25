@@ -1,11 +1,11 @@
 package core.parser.file;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -18,131 +18,105 @@ import net.ethandankiw.core.parser.file.FileParser;
 
 class ParseFileLinesTest {
 
-	// Store the directory test files are located in
+	// Directory where test files are located
 	private static final String DIRECTORY = "src/test/resources/parser/file";
 
-	// Store the raw file paths for the test files
+	// Path to a readable test file
 	private static final String READABLE_PATH = "readableFile.txt";
 
-	// Store the raw contents of each file to compare
+	// Expected content of the readable test file
 	private static final List<String> READABLE_CONTENTS = List.of("Hello World", "This is a test file.");
 
-	// Initialise a file reader
+	// FileReader instance used for tests
 	private static FileReader reader;
 
 
-	// Before all test are run, initialise the file reader
+	// Setup FileReader before all tests
 	@BeforeAll
 	static void setup() {
-		// Initialise a file reader to read the test files
 		reader = new FileReader();
 
-		// Store the directory to read files from
+		// Set the directory for the FileReader
 		boolean success = reader.setDirectory(DIRECTORY);
 
-		// Verify that the directory can be stored
+		// Assert the directory was successfully set
 		Assertions.assertTrue(success, "Unable to store test file directory");
 	}
 
 
-	// Test parsing lines from a readable file
+	// Tests parsing a valid file
 	@Test
 	void testParseFileLinesSuccess() {
-		// Get the path to a readable test file
+		// Get the path to the readable test file
 		Path readableFile = reader.getFile(READABLE_PATH);
 
-		// Verify that the test file exists
+		// Assert file path is not null
 		Assertions.assertNotNull(readableFile, "Readable file should not be null");
 
-		// Parse the file lines
+		// Parse the file into a list of lines
 		List<String> result = FileParser.parseFileLines(readableFile);
 
-		// Replace characters to verify that strings are the same
-		List<String> expected = READABLE_CONTENTS.stream()
-												 .map(line -> line.replaceAll("\r\n", "\n"))
-												 .toList();
-		List<String> actual = result.stream()
-									.map(line -> line.replaceAll("\r\n", "\n"))
-									.toList();
+		// Normalize line endings for consistent comparison
+		List<String> expected = READABLE_CONTENTS.stream().map(line -> line.replaceAll("\r\n", "\n")).toList();
+		List<String> actual = result.stream().map(line -> line.replaceAll("\r\n", "\n")).toList();
 
-		// Verify the parsed lines
+		// Assert that parsed lines match expected content
 		Assertions.assertEquals(expected, actual, "File lines should match expected content");
 	}
 
 
-	// Test parsing lines from a directory
+	// Tests the branch where the path is a directory
 	@Test
-	void testParseFileLinesIsDirectory() {
-		// Get the path to a directory
-		Path directoryPath = Paths.get(DIRECTORY);
+	void testParseFileLinesDirectory() {
+		Path dirPath = Path.of(DIRECTORY);
 
-		// Mock the Files class to simulate the conditions
+		// Mock Files static methods to simulate a directory
 		try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
-			// When Files.isReadable is called, return false to avoid the other branch
-			mockedFiles.when(() -> Files.isReadable(directoryPath))
-					   .thenReturn(false);
+			mockedFiles.when(() -> Files.isDirectory(any(Path.class))).thenReturn(true);
+			mockedFiles.when(() -> Files.isReadable(any(Path.class))).thenReturn(true);
 
-			// Call the public method that uses the private isFileUnreadable
-			List<String> result = FileParser.parseFileLines(directoryPath);
-
-			// Assert that the method returns an empty list
+			// Parsing a directory should return an empty list
+			List<String> result = FileParser.parseFileLines(dirPath);
 			Assertions.assertTrue(result.isEmpty(), "Directory should return an empty list");
 		}
 	}
 
 
-	// Test parsing lines from an unreadable file
+	// Tests the branch where the file exists but is not readable
 	@Test
-	void testParseFileLinesIsUnreadableFile() {
-		// Get the path to a directory
-		Path directoryPath = Paths.get(DIRECTORY);
+	void testParseFileLinesUnreadable() {
+		Path unreadableFile = Path.of(DIRECTORY, "unreadable.txt");
 
-		// Mock the Files class to simulate the conditions
+		// Mock Files static methods to simulate unreadable file
 		try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
-			// When Files.isDirectory is called with the testPath, return true
-			mockedFiles.when(() -> Files.isDirectory(directoryPath))
-					   .thenReturn(false);
+			mockedFiles.when(() -> Files.isDirectory(any(Path.class))).thenReturn(false);
+			mockedFiles.when(() -> Files.isReadable(any(Path.class))).thenReturn(false);
 
-			// When Files.isReadable is called, return false to avoid the other branch
-			mockedFiles.when(() -> Files.isReadable(directoryPath))
-					   .thenReturn(false);
-
-			// Call the public method that uses the private isFileUnreadable
-			List<String> result = FileParser.parseFileLines(directoryPath);
-
-			// Assert that the method returns an empty list
-			Assertions.assertTrue(result.isEmpty(), "Directory should return an empty list");
+			// Parsing an unreadable file should return an empty list
+			List<String> result = FileParser.parseFileLines(unreadableFile);
+			Assertions.assertTrue(result.isEmpty(), "Unreadable file should return an empty list");
 		}
 	}
 
 
-	// Test parsing lines from a file that triggers IOException
+	// Tests the branch where reading the file throws an IOException
 	@Test
 	void testParseFileLinesIOException() {
-		// Get the path to a directory
-		Path directoryPath = Paths.get(DIRECTORY);
+		Path exceptionFile = Path.of(DIRECTORY, "exceptionFile.txt");
 
-		// Mock the files class so that an invalid file slips through file reader
-		MockedStatic<Files> mockedFiles = mockStatic(Files.class);
+		// Mock Files static methods to simulate an IOException
+		try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+			// Ensure file passes initial checks
+			mockedFiles.when(() -> Files.isDirectory(any(Path.class))).thenReturn(false);
+			mockedFiles.when(() -> Files.isReadable(any(Path.class))).thenReturn(true);
 
-		// When the files class is checked to see if its readable, return true even though it cannot
-		// This ensures an unreadable file has an invalid read attempt
-		mockedFiles.when(() -> Files.isReadable(directoryPath))
-				   .thenReturn(true);
-		mockedFiles.when(() -> Files.isDirectory(directoryPath))
-				   .thenReturn(false);
+			// Throw IOException when attempting to read all lines
+			mockedFiles.when(() -> Files.readAllLines(any(Path.class)))
+					.thenThrow(new IOException("Simulated IO Exception"));
 
-		// When the parser attempts to read all the lines from a file, throw a simulated IO Exception
-		mockedFiles.when(() -> Files.readAllLines(directoryPath))
-				   .thenThrow(new IOException("Simulated IO Exception"));
-
-		// Parse the file into a list of files
-		List<String> result = FileParser.parseFileLines(directoryPath);
-
-		// Verify if the resulting parsed file has no contents
-		Assertions.assertTrue(result.isEmpty(), "IOException should return empty list");
-
-		// Closed the mocked files class
-		mockedFiles.close();
+			// Parsing should return an empty list on exception
+			List<String> result = FileParser.parseFileLines(exceptionFile);
+			Assertions.assertTrue(result.isEmpty(), "IOException should return empty list");
+		}
 	}
 }

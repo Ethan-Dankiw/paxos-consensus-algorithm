@@ -3,7 +3,6 @@ package net.ethandankiw.core.file;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,8 +18,12 @@ public class FileReader {
 
 	public boolean setDirectory(@NotNull String directory) {
 		try {
+			// Get the current working directory
+			String cwdStr = System.getProperty("user.dir");
+			Path cwd = Path.of(cwdStr);
+
 			// Locate the directory in the file system
-			Path dir = Paths.get(directory);
+			Path dir = cwd.resolve(directory).normalize();
 
 			// Check if the path exists
 			if (!Files.exists(dir)) {

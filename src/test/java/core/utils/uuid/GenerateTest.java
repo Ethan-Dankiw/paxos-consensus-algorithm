@@ -15,12 +15,14 @@ class GenerateTest {
 		Assertions.assertNotNull(u, "Generated UUID must not be null");
 	}
 
+
 	@Test
 	void testGenerateDifferentEachTime() {
 		UUID u1 = UuidUtils.generate();
 		UUID u2 = UuidUtils.generate();
 		Assertions.assertNotEquals(u1, u2, "Two generated UUIDs should not be equal");
 	}
+
 
 	@Test
 	void testGenerateValidFormat() {

@@ -12,6 +12,7 @@ class GetMapTest {
 	private final Map<String, Object> testMap = Map.of("key", Map.of("nested", "value"), "wrongType", 123);
 	private final Map<Object, Object> invalidMap = Map.of("badMap", Map.of(1, 2));
 
+
 	@Test
 	void testGetMapSuccess() {
 		Map<String, String> value = JsonUtils.getMap(testMap, "key");
@@ -19,17 +20,20 @@ class GetMapTest {
 		Assertions.assertEquals("value", value.get("nested"));
 	}
 
+
 	@Test
 	void testGetMapKeyMissing() {
 		Map<String, String> value = JsonUtils.getMap(testMap, "missingKey");
 		Assertions.assertNull(value);
 	}
 
+
 	@Test
 	void testGetMapWrongType() {
 		Map<String, String> value = JsonUtils.getMap(testMap, "wrongType");
 		Assertions.assertNull(value);
 	}
+
 
 	@Test
 	void testGetMapInvalidType() {

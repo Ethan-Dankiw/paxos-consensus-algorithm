@@ -2,7 +2,6 @@ package net.ethandankiw.core.parser.json;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,10 +52,30 @@ public class JsonParser {
 		// Parse according to the type
 		return switch (current) {
 			case LEFT_BRACE -> parseObject();
-			case STRING -> Objects.requireNonNull(tokenizer.consumeToken()).value();
-			case NUMBER ->
-					Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken()).value()));
-			case TRUTHY, FALSY -> Boolean.valueOf(Objects.requireNonNull(tokenizer.consumeToken()).value());
+			case STRING -> {
+				// Consume the token
+				JsonToken token = tokenizer.consumeToken();
+				// If the token does not exist
+				if (token == null || token.value() == null)
+					yield null;
+				yield token.value();
+			}
+			case NUMBER -> {
+				// Consume the token
+				JsonToken token = tokenizer.consumeToken();
+				// If the token does not exist
+				if (token == null || token.value() == null)
+					yield null;
+				yield Long.parseLong(token.value());
+			}
+			case TRUTHY, FALSY -> {
+				// Consume the token
+				JsonToken token = tokenizer.consumeToken();
+				// If the token does not exist
+				if (token == null || token.value() == null)
+					yield null;
+				yield Boolean.valueOf(token.value());
+			}
 			case RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> null;
 		};
 	}
@@ -64,13 +83,7 @@ public class JsonParser {
 
 	private @Nullable Map<String, Object> parseObject() {
 		// Skip over the opening brace '{'
-		JsonToken brace = tokenizer.consumeToken();
-
-		// If the current token does not exist or is not an opening brace '{'
-		if (brace == null || brace.type() != JsonTokenType.LEFT_BRACE) {
-			logger.error("Unable to parse JSON object as first token is not an opening brace");
-			return null;
-		}
+		tokenizer.consumeToken();
 
 		// Create the object map
 		Map<String, Object> obj = new HashMap<>();

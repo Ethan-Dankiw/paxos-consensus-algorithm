@@ -9,8 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Utility methods for Base64 encoding and decoding using the standard RFC 4648
- * variant. All string conversions use UTF-8.
+ * Utility methods for Base64 encoding and decoding using the standard RFC 4648 variant. All string conversions use
+ * UTF-8.
  */
 public final class Base64Utils {
 
@@ -21,9 +21,11 @@ public final class Base64Utils {
 	/** Shared decoder for standard Base64. */
 	private static final Base64.Decoder DECODER = Base64.getDecoder();
 
+
 	private Base64Utils() {
 		// utility class; prevent instantiation
 	}
+
 
 	/**
 	 * Encode a non-empty UTF-8 string to Base64-encoded bytes.
@@ -38,6 +40,7 @@ public final class Base64Utils {
 		// Encode the bytes
 		return encode(bytes);
 	}
+
 
 	/**
 	 * Encode raw bytes to a Base64 string.
@@ -59,6 +62,7 @@ public final class Base64Utils {
 		return new String(encoded, StandardCharsets.UTF_8);
 	}
 
+
 	/**
 	 * Encode raw bytes to Base64-encoded bytes.
 	 *
@@ -76,6 +80,7 @@ public final class Base64Utils {
 		return ENCODER.encode(data);
 	}
 
+
 	/**
 	 * Decode a Base64 string to raw bytes.
 	 *
@@ -89,6 +94,7 @@ public final class Base64Utils {
 		// Decode the bytes
 		return decode(bytes);
 	}
+
 
 	/**
 	 * Decode a Base64 string to a UTF-8 string.
@@ -109,6 +115,7 @@ public final class Base64Utils {
 		// Convert the bytes to a string
 		return new String(decoded, StandardCharsets.UTF_8);
 	}
+
 
 	/**
 	 * Decode Base64-encoded bytes to raw bytes.

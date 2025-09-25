@@ -11,11 +11,13 @@ class GetLongTest {
 
 	private final Map<String, Object> testMap = Map.of("key", 123L, "numberKey", 456, "wrongType", "value");
 
+
 	@Test
 	void testGetLongSuccess() {
 		Long value = JsonUtils.getLong(testMap, "key");
 		Assertions.assertEquals(123L, value);
 	}
+
 
 	@Test
 	void testGetLongFromNumber() {
@@ -23,11 +25,13 @@ class GetLongTest {
 		Assertions.assertEquals(456L, value);
 	}
 
+
 	@Test
 	void testGetLongKeyMissing() {
 		Long value = JsonUtils.getLong(testMap, "missingKey");
 		Assertions.assertNull(value);
 	}
+
 
 	@Test
 	void testGetLongWrongType() {

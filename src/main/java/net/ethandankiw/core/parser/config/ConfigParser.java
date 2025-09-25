@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,7 +21,7 @@ public class ConfigParser {
 	public static final Logger logger = LoggerFactory.getLogger(ConfigParser.class);
 
 	// Directory where the server config is stored
-	private static final String CONFIG_DIRECTORY = "src/main/resources";
+	private static final String DEFAULT_CONFIG_DIRECTORY = "src/main/resources";
 
 	// File where the server config is located at, relative to the config directory
 	private static final String SERVER_CONFIG_FILE = "server.config";
@@ -28,8 +29,10 @@ public class ConfigParser {
 	// File where the network config is located at, relative to the config directory
 	private static final String NETWORK_CONFIG_FILE = "network.config";
 
-	// File reader that will read from the config directory
-	private static FileReader reader;
+	// Active config directory and reader
+	private static @Nullable FileReader reader;
+	private static @Nullable FileParser parser;
+	private static @Nullable String configDirectory;
 
 
 	private ConfigParser() {
@@ -37,25 +40,36 @@ public class ConfigParser {
 
 
 	/**
-	 * Initialise the config utils by creating a file reader for the config directory
+	 * Initialise the config utils by creating a file reader for the default config directory.
 	 */
 	public static boolean init() {
-		// Create a new file reader
-		FileReader fileReader = new FileReader();
+		return init(DEFAULT_CONFIG_DIRECTORY);
+	}
 
-		// Initialise the read with the resources directory
-		boolean initialised = fileReader.setDirectory(CONFIG_DIRECTORY);
 
-		// If the reader could not be initialised
-		if (!initialised) {
-			logger.error("Could not initialise file reader for the config directory");
+	/**
+	 * Initialise the config utils by creating a file reader for a custom config directory.
+	 *
+	 * @param directory Directory where configuration files are stored.
+	 * @return true if initialised successfully, false otherwise.
+	 */
+	public static boolean init(@Nullable String directory) {
+		if (directory == null || directory.isBlank()) {
+			logger.error("Cannot initialise config parser: directory is null or blank");
 			return false;
 		}
 
-		// Store the reader
-		reader = fileReader;
+		FileReader fileReader = new FileReader();
+		boolean initialised = fileReader.setDirectory(directory);
 
-		// Return that the reader was initialised
+		if (!initialised) {
+			logger.error("Could not initialise file reader for the config directory: {}", directory);
+			return false;
+		}
+
+		reader = fileReader;
+		configDirectory = directory;
+
 		return true;
 	}
 
@@ -76,11 +90,16 @@ public class ConfigParser {
 		// Parse the lines from the network config file
 		List<String> lines = readConfigLines(reader, NETWORK_CONFIG_FILE);
 
+		// If the config lines do not exist
+		if (lines == null) {
+			logger.error("Network config does not have enough values to create network");
+			return null;
+		}
+
 		// If there is not at least 4 lines (2x Host + Port)
 		if (lines.size() < 4) {
-			String msg = "Network does not have enough nodes present in the config: " + lines.size();
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			logger.error("Network does not have enough nodes present in the config: {}", lines.size());
+			return null;
 		}
 
 		// Parse the lines into a map
@@ -88,16 +107,14 @@ public class ConfigParser {
 
 		// If there are not enough parsed values to create a network
 		if (config.size() < 4) {
-			String msg = "Parsed config does not have enough values to create network: " + config.size();
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			logger.error("Parsed config does not have enough values to create network: {}", config.size());
+			return null;
 		}
 
 		// If there is not an even number of values in the map
 		if (config.size() % 2 != 0) {
-			String msg = "Network has malformed number of values, each node needs a host + port: " + config.size();
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			logger.error("Network has malformed number of values, each node needs a host + port: {}", config.size());
+			return null;
 		}
 
 		// Create the per-node network config
@@ -121,16 +138,14 @@ public class ConfigParser {
 
 			// If the host does not exist
 			if (host == null) {
-				String msg = String.format("Node %d HOST does not exist on the config", node);
-				logger.error(msg);
-				throw new NullPointerException(msg);
+				logger.error("Node {} HOST does not exist on the config", node);
+				return null;
 			}
 
 			// If the port does not exist
 			if (port == null) {
-				String msg = String.format("Node %d PORT does not exist on the config", node);
-				logger.error(msg);
-				throw new NullPointerException(msg);
+				logger.error("Node {} PORT does not exist on the config", node);
+				return null;
 			}
 
 			// Store the host and port on the map
@@ -159,11 +174,16 @@ public class ConfigParser {
 		// Parse the lines from the server config file
 		List<String> lines = readConfigLines(reader, SERVER_CONFIG_FILE);
 
+		// If the config lines do not exist
+		if (lines == null) {
+			logger.error("Server config does not have enough values to create network");
+			return null;
+		}
+
 		// If there is not at least 2 lines (Host + Port)
 		if (lines.size() != 2) {
-			String msg = "Server does not have enough values to initialise: " + lines.size();
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			logger.error("Server does not have enough values to initialise: {}", lines.size());
+			return null;
 		}
 
 		// Parse the lines into a config
@@ -171,9 +191,8 @@ public class ConfigParser {
 
 		// If there are an invalid number of parsed config values
 		if (config.size() != 2) {
-			String msg = "Parsed config does not have enough values to create the server: " + config.size();
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			logger.error("Parsed config does not have enough values to create the server: {}", config.size());
+			return null;
 		}
 
 		// Get the host and port from the config
@@ -182,16 +201,14 @@ public class ConfigParser {
 
 		// If the host does not exist
 		if (host == null) {
-			String msg = "Server HOST does not exist on the config";
-			logger.error(msg);
-			throw new NullPointerException(msg);
+			logger.error("Server HOST does not exist on the config");
+			return null;
 		}
 
 		// If the port does not exist
 		if (port == null) {
-			String msg = "Server PORT does not exist on the config";
-			logger.error(msg);
-			throw new NullPointerException(msg);
+			logger.error("Server PORT does not exist on the config");
+			return null;
 		}
 
 		// Create the server config
@@ -210,16 +227,15 @@ public class ConfigParser {
 	 *
 	 * @return List of all the lines from the config file
 	 */
-	private static List<String> readConfigLines(FileReader reader, String relativePath) {
+	private static @Nullable List<String> readConfigLines(FileReader reader, String relativePath) {
 		// Get the absolute path to the config path
 		Path configPath = reader.getFile(relativePath);
 
 		// If the path is invalid or doesn't exist
 		if (configPath == null) {
-			String path = CONFIG_DIRECTORY + File.separator + relativePath;
-			String msg = "Path to config file could not be found: " + path;
-			logger.error(msg);
-			throw new IllegalArgumentException(msg);
+			String path = configDirectory + File.separator + relativePath;
+			logger.error("Path to config file could not be found: {}", path);
+			return null;
 		}
 
 		// Parse the config into lines
@@ -227,13 +243,23 @@ public class ConfigParser {
 
 		// If the contents of the file is empty
 		if (lines.isEmpty()) {
-			String msg = "Contents of config file is empty: " + configPath;
-			logger.error(msg);
-			throw new NullPointerException(msg);
+			logger.error("Contents of config file is empty: {}", configPath);
+			return null;
 		}
 
 		// Return the lines from the config file
 		return lines;
+	}
+
+
+	/**
+	 * Reset the config parser
+	 */
+	@TestOnly
+	public static void reset() {
+		// Set the reader and directory to null
+		reader = null;
+		configDirectory = null;
 	}
 
 }

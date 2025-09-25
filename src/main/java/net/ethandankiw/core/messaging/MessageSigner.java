@@ -1,7 +1,6 @@
 package net.ethandankiw.core.messaging;
 
 import java.time.Instant;
-import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

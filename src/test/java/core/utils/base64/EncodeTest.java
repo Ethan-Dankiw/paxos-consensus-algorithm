@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import net.ethandankiw.core.utils.Base64Utils;
 
 class EncodeTest {
+
 	@Test
 	void testValidEncode() {
 		String str = "hello";
@@ -13,6 +14,7 @@ class EncodeTest {
 		byte[] result = Base64Utils.encode(bytes);
 		Assertions.assertArrayEquals("aGVsbG8=".getBytes(), result);
 	}
+
 
 	@Test
 	void testEmptyEncode() {

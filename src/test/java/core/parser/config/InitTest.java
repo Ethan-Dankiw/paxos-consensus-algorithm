@@ -1,54 +1,104 @@
 package core.parser.config;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.when;
 
-import net.ethandankiw.core.file.FileReader;
-import net.ethandankiw.core.parser.config.ConfigParser;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 
-/**
- * Test suite for the {@link ConfigParser#init()} method.
- */
+import net.ethandankiw.core.file.FileReader;
+import net.ethandankiw.core.parser.config.ConfigParser;
+
 class InitTest {
 
-	/**
-	 * Tests the successful initialisation of the ConfigParser.
-	 * It mocks the FileReader to simulate that the config directory is valid.
-	 */
-	@Test
-	void testInitValid() {
-		// Use a try-with-resources block to manage a mock of the FileReader constructor.
-		// This intercepts any "new FileReader()" call within this block.
-		try (MockedConstruction<FileReader> mockedReader = mockConstruction(FileReader.class, (mock, context) -> {
-			// When the setDirectory method is called on the mocked FileReader,
-			// we stub it to return true, simulating a successful directory setup.
-			when(mock.setDirectory(any(String.class))).thenReturn(true);
-		})) {
-			// Call the init method. Because of our mock, this will now succeed.
-			boolean result = ConfigParser.init();
-			// Assert that the initialisation was successful.
-			Assertions.assertTrue(result, "Init should succeed when FileReader reports a valid directory.");
+	// Holds a reference to the mocked FileReader for lifecycle management.
+	private MockedConstruction<FileReader> mockedReader;
+
+
+	@BeforeEach
+	void setup() {
+		// Reset the ConfigParser to a clean state before each test execution.
+		ConfigParser.reset();
+	}
+
+
+	@AfterEach
+	void tearDown() {
+		// Close the mock after each test to prevent side effects.
+		if (mockedReader != null) {
+			mockedReader.close();
 		}
 	}
 
-	/**
-	 * Tests that initialisation fails when the FileReader cannot set the directory.
-	 */
+
+	@Test
+	void testInitValid() {
+		// Mock the FileReader to simulate a successful directory assignment.
+		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+			// Stub the setDirectory method to return true for any string input.
+			when(mock.setDirectory(anyString())).thenReturn(true);
+		});
+
+		// Attempt to initialize the ConfigParser with a valid directory path.
+		boolean isInitialized = ConfigParser.init("src/test/resources");
+
+		// Assert that the initialization was successful.
+		Assertions.assertTrue(isInitialized, "Initialization failed because a valid directory was not accepted.");
+	}
+
+
+	@Test
+	void testInitDefault() {
+		// Mock the FileReader to simulate a successful directory assignment for the default path.
+		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+			// Stub the setDirectory method to return true for any string input.
+			when(mock.setDirectory(anyString())).thenReturn(true);
+		});
+
+		// Initialize the ConfigParser using the default constructor.
+		boolean isInitialized = ConfigParser.init();
+
+		// Assert that the default initialization was successful.
+		Assertions.assertTrue(isInitialized, "Default initialization failed because the default path was not accepted.");
+	}
+
+
 	@Test
 	void testInitInvalidDirectory() {
-		// Mock the FileReader constructor.
-		try (MockedConstruction<FileReader> mockedReader = mockConstruction(FileReader.class, (mock, context) -> {
-			// Stub the setDirectory method to return false, simulating a failure
-			// (e.g., directory not found, not a directory).
-			when(mock.setDirectory(any(String.class))).thenReturn(false);
-		})) {
-			// Call the init method, which will now fail.
-			boolean result = ConfigParser.init();
-			// Assert that the initialisation failed as expected.
-			Assertions.assertFalse(result, "Init should fail when FileReader cannot set the directory.");
-		}
+		// Mock the FileReader to simulate a failed directory assignment.
+		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+			// Stub the setDirectory method to return false.
+			when(mock.setDirectory(anyString())).thenReturn(false);
+		});
+
+		// Attempt to initialize with an invalid directory path.
+		boolean isInitialized = ConfigParser.init("badDir");
+
+		// Assert that the initialization failed as expected.
+		Assertions.assertFalse(isInitialized, "Initialization succeeded because an invalid directory was accepted.");
+	}
+
+
+	@Test
+	void testInitNullDirectory() {
+		// Test initialization with a null directory path.
+		boolean isInitialized = ConfigParser.init(null);
+
+		// Assert that initialization fails when a null directory is provided.
+		Assertions.assertFalse(isInitialized, "Initialization failed because the provided directory was null.");
+	}
+
+
+	@Test
+	void testInitBlankDirectory() {
+		// Test initialization with a blank directory string.
+		boolean isInitialized = ConfigParser.init("  ");
+
+		// Assert that initialization fails when a blank directory is provided.
+		Assertions.assertFalse(isInitialized, "Initialization failed because the provided directory was blank.");
 	}
 }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.ethandankiw.core.utils.Base64Utils;
 
 class DecodeTest {
+
 	@Test
 	void testValidDecode() {
 		String str = "aGVsbG8=";
@@ -15,6 +16,7 @@ class DecodeTest {
 		byte[] result = Base64Utils.decode(bytes);
 		Assertions.assertArrayEquals("hello".getBytes(), result);
 	}
+
 
 	@Test
 	void testInvalidDecode() {
@@ -24,6 +26,7 @@ class DecodeTest {
 		Assertions.assertNull(result);
 	}
 
+
 	@Test
 	void testBlankDecode() {
 		String str = "   ";
@@ -32,9 +35,10 @@ class DecodeTest {
 		Assertions.assertNull(result);
 	}
 
+
 	@Test
 	void testEmptyDecode() {
-		byte[] bytes = new byte[]{};
+		byte[] bytes = new byte[] {};
 		byte[] result = Base64Utils.decode(bytes);
 		Assertions.assertNull(result);
 	}

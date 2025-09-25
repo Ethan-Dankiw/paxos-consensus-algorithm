@@ -20,12 +20,14 @@ class SplitLinesTest {
 		Assertions.assertEquals("value2", result.get("key2"));
 	}
 
+
 	@Test
 	void testSplitLinesWithInvalidLine() {
 		List<String> lines = List.of("key1:value1", "no-delimiter");
 		Map<String, String> result = MapUtils.splitLines(lines, ":");
 		Assertions.assertEquals(1, result.size());
 	}
+
 
 	@Test
 	void testSplitLinesEmptyList() {

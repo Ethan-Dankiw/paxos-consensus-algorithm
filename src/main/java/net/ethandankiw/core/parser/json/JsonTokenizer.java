@@ -29,7 +29,7 @@ public class JsonTokenizer {
 	 */
 	public JsonTokenizer(@NotNull String string) {
 		// Strip any whitespace from the string
-		String stripped = string.replaceAll("\\s", "");
+		String stripped = string.trim();
 
 		// Store the input data on the object
 		this.data = stripped.toCharArray();
@@ -53,7 +53,9 @@ public class JsonTokenizer {
 	 *
 	 * @return boolean for if the character is a format specifier
 	 */
-	public static boolean isFormater(@NotNull JsonTokenType data) {
+	public static boolean isFormater(@Nullable JsonTokenType data) {
+		if (data == null)
+			return false;
 		return switch (data) {
 			case LEFT_BRACE, RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA -> true;
 			default -> false;
@@ -97,22 +99,10 @@ public class JsonTokenizer {
 		// Get the type of the token for the current character
 		JsonTokenType type = this.peekType();
 
-		// If the type does not exist
-		if (type == null) {
-			logger.error("Cannot peek token as token type is not valid");
-			return null;
-		}
-
 		// If the character is a format specifier
 		if (isFormater(type)) {
 			// Get the current character
 			Character current = this.consumeChar();
-
-			// If the character does not exist
-			if (current == null) {
-				logger.error("Cannot consume token as token type is not valid");
-				return null;
-			}
 
 			// Create the JSON token for the current token
 			return new JsonToken(type, String.valueOf(current));
@@ -148,7 +138,8 @@ public class JsonTokenizer {
 			return parseFalseToken();
 		}
 
-		// Default to no known token
+		// If the type does not exist
+		logger.error("Cannot peek token as token type is not valid");
 		return null;
 	}
 
@@ -213,10 +204,10 @@ public class JsonTokenizer {
 	 * @return {@link JsonToken} for the parsed truthy token
 	 */
 	private JsonToken parseTrueToken() {
-		String value = parseNonStringToken();
+		parseNonStringToken();
 
 		// Return the JSON string token
-		return new JsonToken(JsonTokenType.TRUTHY, value);
+		return new JsonToken(JsonTokenType.TRUTHY, "true");
 	}
 
 
@@ -226,10 +217,10 @@ public class JsonTokenizer {
 	 * @return {@link JsonToken} for the parsed truthy token
 	 */
 	private JsonToken parseFalseToken() {
-		String value = parseNonStringToken();
+		parseNonStringToken();
 
 		// Return the JSON string token
-		return new JsonToken(JsonTokenType.FALSY, value);
+		return new JsonToken(JsonTokenType.FALSY, "false");
 	}
 
 
@@ -240,10 +231,10 @@ public class JsonTokenizer {
 	 */
 	private JsonToken parseNullToken() {
 		// Create the string to hold the token value
-		String value = parseNonStringToken();
+		parseNonStringToken();
 
 		// Return the JSON string token
-		return new JsonToken(JsonTokenType.NULL, value);
+		return new JsonToken(JsonTokenType.NULL, "null");
 	}
 
 
@@ -284,18 +275,6 @@ public class JsonTokenizer {
 		while (pointer < length && Character.isWhitespace(data[pointer])) {
 			pointer++;
 		}
-	}
-
-
-	/**
-	 * Look at the current character that is being pointer to in the input data
-	 * <p></p>
-	 * NOTE: THIS {@code WILL NOT} ADVANCE THE CURRENT CHARACTER POINTER
-	 *
-	 * @return current character that is being pointed to
-	 */
-	public char peekChar() {
-		return data[pointer];
 	}
 
 

@@ -17,104 +17,101 @@ import net.ethandankiw.core.parser.file.FileParser;
 
 class ParseFileTest {
 
-	// Store the directory test files are located in
+	// Defines the directory where test files are located.
 	private static final String DIRECTORY = "src/test/resources/parser/file";
 
-	// Store the raw file paths for the test files
+	// Defines the path to a readable test file.
 	private static final String READABLE_PATH = "readableFile.txt";
 
-	// Store the raw contents of each file to compare
+	// Defines the expected contents of the readable file.
 	private static final String READABLE_CONTENTS = "Hello World\r\nThis is a test file.";
 
-	// Initialise a file reader
+	// Initializes a FileReader instance.
 	private static FileReader reader;
 
 
-	// Before all test are run, initialise the file reader
+	// Sets up the FileReader before any tests are run.
 	@BeforeAll
 	static void setup() {
-		// Initialise a file reader to read the test files
+		// Create a new FileReader to read test files.
 		reader = new FileReader();
 
-		// Store the directory to read files from
+		// Set the directory for the FileReader.
 		boolean success = reader.setDirectory(DIRECTORY);
 
-		// Verify that the directory can be stored
+		// Assert that the directory was set successfully.
 		Assertions.assertTrue(success, "Unable to store test file directory");
 	}
 
 
-	// Test parsing lines from a readable file
+	// Tests the parsing of a readable file into a single string.
 	@Test
-	void testParseFileLinesSuccess() {
-		// Get the path to a readable test file
+	void testParseFileSuccess() {
+		// Get the path to the readable test file.
 		Path readableFile = reader.getFile(READABLE_PATH);
 
-		// Verify that the test file exists
+		// Assert that the file path is not null.
 		Assertions.assertNotNull(readableFile, "Readable file should not be null");
 
-		// Parse the file lines
+		// Parse the file into a single string.
 		String result = FileParser.parseFile(readableFile);
 
-		// File contents should not be null
-		Assertions.assertNotNull(result, "File lines should not be null");
+		// Assert that the result is not null.
+		Assertions.assertNotNull(result, "File content should not be null");
 
-		// Replace characters to verify that strings are the same
+		// Normalize line endings for consistent comparison.
 		String expected = READABLE_CONTENTS.replaceAll("\r\n", "\n");
 		String actual = result.replaceAll("\r\n", "\n");
 
-		// Verify the parsed lines
-		Assertions.assertEquals(expected, actual, "File lines should match expected content");
+		// Assert that the parsed content matches the expected content.
+		Assertions.assertEquals(expected, actual, "File content should match expected content");
 	}
 
 
-	// Test parsing lines from a non-readable file
+	// Tests parsing a file that is not readable.
 	@Test
-	void testParseFileLinesNonReadable() {
-		// Get the path to a non-readable test file
+	void testParseFileNonReadable() {
+		// Get the path to a directory, which is not a readable file.
 		Path unreadableDirectory = Paths.get(DIRECTORY);
 
-		// Verify that the test file exists
+		// Assert that the path is not null.
 		Assertions.assertNotNull(unreadableDirectory, "Non-readable directory should not be null");
 
-		// Parse the file lines
+		// Parse the file.
 		String result = FileParser.parseFile(unreadableDirectory);
 
-		// Verify that the result is a null string
+		// Assert that the result is null for a non-readable file.
 		Assertions.assertNull(result, "Non-readable file should return null");
 	}
 
 
-	// Test parsing lines from a file that triggers IOException
+	// Tests the handling of an IOException during file parsing.
 	@Test
-	void testParseFileLinesIOException() {
-		// Get the path to a readable test file
+	void testParseFileIOException() {
+		// Get the path to a readable file.
 		Path readableFile = reader.getFile(READABLE_PATH);
 
-		// Verify that the test file exists
+		// Assert that the file path is not null.
 		Assertions.assertNotNull(readableFile, "Readable file should not be null");
 
-		// Mock the files class so that an invalid file slips through file reader
-		MockedStatic<Files> mockedFiles = mockStatic(Files.class);
+		// Mock the Files class to throw an IOException.
+		try(MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+			// Stub the isReadable method to return true to bypass initial checks.
+			mockedFiles.when(() -> Files.isReadable(readableFile))
+					.thenReturn(true);
+			// Stub the isDirectory method to return false.
+			mockedFiles.when(() -> Files.isDirectory(readableFile))
+					.thenReturn(false);
 
-		// When the files class is checked to see if its readable, return true even though it cannot
-		// This ensures an unreadable file has an invalid read attempt
-		mockedFiles.when(() -> Files.isReadable(readableFile))
-				   .thenReturn(true);
-		mockedFiles.when(() -> Files.isDirectory(readableFile))
-				   .thenReturn(false);
+			// Stub the readString method to throw an IOException.
+			mockedFiles.when(() -> Files.readString(readableFile))
+					.thenThrow(new IOException("Simulated IO Exception"));
 
-		// When the parser attempts to read all the lines from a file, throw a simulated IO Exception
-		mockedFiles.when(() -> Files.readString(readableFile))
-				   .thenThrow(new IOException("Simulated IO Exception"));
+			// Parse the file.
+			String result = FileParser.parseFile(readableFile);
 
-		// Parse the file into a list of files
-		String result = FileParser.parseFile(readableFile);
-
-		// Verify that the result is a null string
-		Assertions.assertNull(result, "Non-readable file should return null");
-
-		// Closed the mocked files class
-		mockedFiles.close();
+			// Assert that the result is null when an IOException occurs.
+			Assertions.assertNull(result, "IOException should return null");
+		}
 	}
 }

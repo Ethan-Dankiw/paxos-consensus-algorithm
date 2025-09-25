@@ -5,7 +5,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import net.ethandankiw.core.utils.IntegerUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 
 class GenerateFromTest {
@@ -18,11 +17,13 @@ class GenerateFromTest {
 		Assertions.assertEquals(uuidString, result.toString());
 	}
 
+
 	@Test
 	void testGenerateFromInvalid() {
 		UUID result = UuidUtils.generateFrom("not-a-uuid");
 		Assertions.assertNull(result);
 	}
+
 
 	@Test
 	void testGenerateFromBlank() {
