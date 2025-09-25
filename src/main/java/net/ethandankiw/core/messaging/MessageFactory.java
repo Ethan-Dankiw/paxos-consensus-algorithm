@@ -26,8 +26,11 @@ public class MessageFactory {
 
 
 	public static @Nullable GenericMessage fromJson(@NotNull String jsonString) {
+		// Create a json parser
+		JsonParser parser = new JsonParser();
+
 		// Parse the message into JSON
-		Object parsedJson = JsonParser.parseString(jsonString);
+		Object parsedJson = parser.parse(jsonString);
 
 		// If the string could not be parsed
 		if (!(parsedJson instanceof Map<?, ?> json)) {

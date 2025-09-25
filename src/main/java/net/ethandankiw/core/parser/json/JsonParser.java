@@ -16,14 +16,14 @@ public class JsonParser {
 
 	public static final Logger logger = LoggerFactory.getLogger(JsonParser.class);
 
-	private static JsonTokenizer tokenizer;
+	private JsonTokenizer tokenizer;
 
 
-	private JsonParser() {
+	public JsonParser() {
 	}
 
 
-	public static @Nullable Object parseString(@NotNull String string) {
+	public @Nullable Object parse(@NotNull String string) {
 		// If there is no data to parse
 		if (string.isBlank()) {
 			logger.warn("Cannot parse JSON string as the input string does not contain any characters");
@@ -41,7 +41,7 @@ public class JsonParser {
 	}
 
 
-	private static @Nullable Object parseValue() {
+	private @Nullable Object parseValue() {
 		// Look at the current token type without consuming
 		JsonTokenType current = tokenizer.peekType();
 
@@ -56,14 +56,13 @@ public class JsonParser {
 			case STRING -> Objects.requireNonNull(tokenizer.consumeToken()).value();
 			case NUMBER ->
 					Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(tokenizer.consumeToken()).value()));
-			case TRUTHY -> Boolean.TRUE;
-			case FALSY -> Boolean.FALSE;
+			case TRUTHY, FALSY -> Boolean.valueOf(Objects.requireNonNull(tokenizer.consumeToken()).value());
 			case RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> null;
 		};
 	}
 
 
-	private static @Nullable Map<String, Object> parseObject() {
+	private @Nullable Map<String, Object> parseObject() {
 		// Skip over the opening brace '{'
 		JsonToken brace = tokenizer.consumeToken();
 
