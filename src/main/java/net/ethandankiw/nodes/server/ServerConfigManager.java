@@ -108,7 +108,13 @@ public class ServerConfigManager {
 		logger.trace("Network config has been parsed");
 
 		// Calculate the number of expected nodes that should make a connection to the server
-		int expectedConnections = networkConfig.size();
+		Integer expectedConnections = getExpectedClients();
+
+		// If the expected connections could not be retrieved
+		if (expectedConnections == null) {
+			logger.error("Unable to retrieve the expected number of clients from the network config");
+			return false;
+		}
 
 		// If there are not enough nodes in the network
 		if (expectedConnections < 2) {
@@ -157,4 +163,21 @@ public class ServerConfigManager {
 		return networkConfig.get(key);
 	}
 
+
+
+	/**
+	 * Get the expected number of clients that should connect to the server
+	 *
+	 * @return the expected number of clients
+	 */
+	public static @Nullable Integer getExpectedClients() {
+		// If the network config does not exist
+		if (networkConfig == null) {
+			logger.warn("Unable to get expected clients from the network config, as the config does not exist");
+			return null;
+		}
+
+		// Return the number of expected clients
+		return networkConfig.size();
+	}
 }

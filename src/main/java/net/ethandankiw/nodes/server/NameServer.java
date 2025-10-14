@@ -3,6 +3,8 @@ package net.ethandankiw.nodes.server;
 import java.io.InputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -32,6 +34,17 @@ public class NameServer {
 			return;
 		}
 
+		// Get the expected number of clients from the server config
+		// Expected clients is guaranteed to be non-null and > 2 after config initialisation
+		//		see initNetworkConfig() in ServerConfigManager for the logic behind this reasoning
+		Integer expectedClients = ServerConfigManager.getExpectedClients();
+
+		// If the expected number of clients is null
+		if (expectedClients == null) {
+			logger.error("Unable to retrieve the expected number of clients from the server config");
+			return;
+		}
+
 		// Create the server using the host and port
 		ServerSocket server = ServerSocketManager.startServer();
 
@@ -41,17 +54,25 @@ public class NameServer {
 			return;
 		}
 
-		// Accept a connection from a client
-		Socket client = ServerSocketUtils.acceptConnection(server);
+		// Create a thread pool to handle all the clients
+		ExecutorService executor = Executors.newFixedThreadPool(expectedClients);
 
-		// If the client connection does not exist
-		if (client == null) {
-			logger.error("Unable to accept client connection");
-			return;
+		// For each expected client
+		for (int nodeIdx = 0; nodeIdx < expectedClients; nodeIdx++) {
+			executor.submit(() -> {
+				// Accept a connection from a client
+				Socket client = ServerSocketUtils.acceptConnection(server);
+
+				// If the client connection does not exist
+				if (client == null) {
+					logger.error("Unable to accept client connection");
+					return;
+				}
+
+				// Handle the client connection
+				handleClient(client);
+			});
 		}
-
-		// Handle the client connection
-		handleClient(client);
 
 		// Close the server socket
 		ServerSocketManager.closeServer(server);
