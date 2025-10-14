@@ -1,5 +1,6 @@
 package net.ethandankiw.core.crypto;
 
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.KeyFactory;
 import java.security.KeyPair;
@@ -36,6 +37,9 @@ public class KeyManager {
 
 	// Define the algorithm used for encryption
 	private static final String KEY_ALGORITHM = "RSA";
+
+	// Define the algorithm used for encryption/decryption
+	private static final String CIPHER_ALGORITHM = "RSA/ECB/PKCS1Padding";
 
 	// Define the algorithm used for signing
 	private static final String SIGNING_ALGORITHM = "SHA256with" + KEY_ALGORITHM;
@@ -191,7 +195,7 @@ public class KeyManager {
 	 */
 	public static @Nullable String encrypt(@NotNull String keyString, @NotNull String data) {
 		// Convert the base64 key string into a public key
-		PublicKey key = convertToPublicKey(keyString);
+		PublicKey key = parsePublicKeyString(keyString);
 
 		// If the key does not exist
 		if (key == null) {
@@ -204,7 +208,7 @@ public class KeyManager {
 
 		try {
 			// Use a cipher to encrypt the data using the public key
-			Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+			Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
 
 			// Initialise the cipher to encrypt with the public key
 			cipher.init(Cipher.ENCRYPT_MODE, key);
@@ -261,6 +265,71 @@ public class KeyManager {
 
 
 	/**
+	 * Decrypt some data using the private key
+	 *
+	 * @param encryptedData encrypted data to decrypt
+	 * @return decrypted data
+	 */
+	public static @Nullable String decrypt(@NotNull String encryptedData) {
+		// Get the private key
+		PrivateKey key = getPrivateKey();
+
+		// If the private key does not exist
+		if (key == null) {
+			logger.error("Unable to decrypt data as private key does not exist");
+			return null;
+		}
+
+		// Split the encrypted data into chunks
+		String[] chunks = encryptedData.split("\\|");
+
+		try {
+			// Use a cipher to decrypt the data using the private key
+			Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+
+			// Initialise the cipher to decrypt with the private key
+			cipher.init(Cipher.DECRYPT_MODE, key);
+
+			// Create a string builder for the decrypted data
+			StringBuilder decryptedData = new StringBuilder();
+
+			// For each chunk
+			for (String chunk : chunks) {
+				// Decode the base64 encoded chunk
+				byte[] decodedChunk = Base64Utils.decode(chunk);
+
+				// If the decoded chunk does not exist
+				if (decodedChunk == null) {
+					logger.error("Unable to decrypt the data as a chunk could not be Base64 decoded");
+					return null;
+				}
+
+				// Decrypt the chunk
+				byte[] decryptedChunk = cipher.doFinal(decodedChunk);
+
+				// Append the decrypted chunk to the decrypted data
+				decryptedData.append(new String(decryptedChunk, StandardCharsets.UTF_8));
+			}
+
+			// Return the decrypted data
+			return decryptedData.toString();
+		} catch (NoSuchPaddingException e) {
+			logger.error("Unable to decrypt data as padding transformation does not exist");
+		} catch (IllegalBlockSizeException e) {
+			logger.error("Unable to decrypt data as block size is invalid");
+		} catch (NoSuchAlgorithmException e) {
+			logger.error("Unable to decrypt data as algorithm is invalid");
+		} catch (BadPaddingException e) {
+			logger.error("Unable to decrypt data as padding is invalid");
+		} catch (InvalidKeyException e) {
+			logger.error("Unable to decrypt data as key is invalid");
+		}
+
+		// Default to no decrypted data
+	 	return null;
+	}
+
+	/**
 	 * Verify that some data matches its signature
 	 */
 	public static boolean verify(@NotNull String data, @NotNull String encodedSignature, @NotNull String keyString) {
@@ -274,7 +343,7 @@ public class KeyManager {
 		}
 
 		// Convert the public key string into a public key object
-		PublicKey key = convertToPublicKey(keyString);
+		PublicKey key = parsePublicKeyString(keyString);
 
 		// If the public key could not be converted
 		if (key == null) {
@@ -316,7 +385,7 @@ public class KeyManager {
 	 * @param keyString Base64 encoded public key
 	 * @return converted public key
 	 */
-	public static @Nullable PublicKey convertToPublicKey(@NotNull String keyString) {
+	public static @Nullable PublicKey parsePublicKeyString(@NotNull String keyString) {
 		// Decode the base64 string to raw character bytes
 		byte[] bytes = Base64Utils.decode(keyString);
 

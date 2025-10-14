@@ -20,7 +20,7 @@ class ConvertToPublicKeyTest {
 		// An invalid Base64 string.
 		String invalidKeyString = "not-a-valid-key";
 		// Attempts to convert the string.
-		PublicKey key = KeyManager.convertToPublicKey(invalidKeyString);
+		PublicKey key = KeyManager.parsePublicKeyString(invalidKeyString);
 		// Asserts that the conversion fails and returns null.
 		Assertions.assertNull(key, "Conversion should fail for an invalid key string.");
 	}
@@ -33,7 +33,7 @@ class ConvertToPublicKeyTest {
 		// Gets the encoded public key.
 		String keyString = KeyManager.getEncodedPublicKey();
 		// Converts the string to a public key.
-		PublicKey key = KeyManager.convertToPublicKey(keyString);
+		PublicKey key = KeyManager.parsePublicKeyString(keyString);
 		// Asserts that the resulting key is not null.
 		Assertions.assertNotNull(key, "The converted public key should not be null.");
 	}
@@ -42,7 +42,7 @@ class ConvertToPublicKeyTest {
 	void testConvertToPublicKeyWithInvalidSpec() {
 		// A valid Base64 string, but not a valid key
 		String invalidKeySpec = Base64.getEncoder().encodeToString("not a key".getBytes());
-		PublicKey key = KeyManager.convertToPublicKey(invalidKeySpec);
+		PublicKey key = KeyManager.parsePublicKeyString(invalidKeySpec);
 		Assertions.assertNull(key, "Should be null for an invalid key specification.");
 	}
 
@@ -53,7 +53,7 @@ class ConvertToPublicKeyTest {
 		try (MockedStatic<KeyFactory> mockedKeyFactory = Mockito.mockStatic(KeyFactory.class)) {
 			mockedKeyFactory.when(() -> KeyFactory.getInstance(Mockito.anyString()))
 					.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
-			PublicKey key = KeyManager.convertToPublicKey(keyString);
+			PublicKey key = KeyManager.parsePublicKeyString(keyString);
 			Assertions.assertNull(key);
 		}
 	}
