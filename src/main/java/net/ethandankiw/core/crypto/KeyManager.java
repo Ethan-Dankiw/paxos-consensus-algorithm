@@ -28,6 +28,12 @@ public class KeyManager {
 
 	public static final Logger logger = LoggerFactory.getLogger(KeyManager.class);
 
+	// Define the size of the RSA keys
+	private static final int KEY_SIZE = 4096;
+
+	// Define the block size for encryption
+	private static final int BLOCK_SIZE = KEY_SIZE / 8 - 11;
+
 	// Define the algorithm used for encryption
 	private static final String KEY_ALGORITHM = "RSA";
 
@@ -96,7 +102,7 @@ public class KeyManager {
 			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(KEY_ALGORITHM);
 
 			// Initialise the generate to use 4096 bits for the keys
-			keyPairGenerator.initialize(4096);
+			keyPairGenerator.initialize(KEY_SIZE);
 
 			// Generate the RSA public and private key
 			KeyPair keyPair = keyPairGenerator.generateKeyPair();
@@ -203,9 +209,6 @@ public class KeyManager {
 			// Initialise the cipher to encrypt with the public key
 			cipher.init(Cipher.ENCRYPT_MODE, key);
 
-			// Define the max block size for encryption with RSA and PKCS1 padding
-			final int MAX_BLOCK_SIZE = 470;
-
 			// Define the offset for reading the data
 			int offset = 0;
 
@@ -215,7 +218,7 @@ public class KeyManager {
 			// While there is still data to encrypt
 			while (offset < bytes.length) {
 				// Define the chunk size
-				int chunkSize = Math.min(bytes.length - offset, MAX_BLOCK_SIZE);
+				int chunkSize = Math.min(bytes.length - offset, BLOCK_SIZE);
 
 				// Encrypt the chunk
 				byte[] encryptedChunk = cipher.doFinal(bytes, offset, chunkSize);
