@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,48 +58,9 @@ public class NameServer {
 			return;
 		}
 
-		// Create a thread pool to handle all the clients
-		ServerThreadPool threadPool = new ServerThreadPool(expectedClients);
-
-		// Keep track of the number of connected clients
-		int connectedClients = 0;
-
-		try {
-			// While the number of connected clients is less than the expected number of clients
-			while (connectedClients < expectedClients) {
-				// Accept a connection from a client
-				Socket client = ServerSocketUtils.acceptConnection(server);
-
-				// If the client connection does not exist
-				if (client == null) {
-					logger.error("Unable to accept client connection");
-					break;
-				}
-
-				// Increment the number of connected clients
-				connectedClients++;
-
-				// Log the number of connected clients
-				logger.info("Connected clients: {}/{}", connectedClients, expectedClients);
-
-				// Accept a client connection on the server socket
-				threadPool.handleClient(client);
-			}
-		} catch (Exception e) {
-			logger.error("An error occurred while accepting client connections.", e);
-		}
-
-		// Wait for all clients to register
-		ServerConnectionHandler.awaitClients();
-
-		// Close the server socket
-		ServerSocketManager.closeServer(server);
-
-		// Shutdown the thread pool
-		threadPool.shutdown();
-
-		// Get the number of connected clients
-		int clientConnections = ServerConnectionHandler.getClientCount();
+		// Accept client connections on the server socket until the expected number of clients have connected
+		// Or, the timeout duration has been reached
+		int clientConnections = acceptClientConnections(server, expectedClients);
 
 		// If not all clients connected within the timeout duration
 		if (clientConnections < expectedClients) {
@@ -118,45 +81,18 @@ public class NameServer {
 			return;
 		}
 
-		// Get the entire network config
-		Map<String, Map.Entry<String, Integer>> networkConfig = ServerConfigManager.getNetworkConfig();
+		// Format a list of ClientNetworkConfig records from the connected clients and network config
+		List<ClientNetworkConfig> clientNetworkConfigs = formatClientNetworkConfig(clients);
 
-		// If the network config does not exist
-		if (networkConfig == null) {
-			logger.error("Unable to retrieve the network config");
+		// If the client network config does not exist
+		if (clientNetworkConfigs == null) {
+			logger.error("Unable to format the client network configs");
+			closeAllClients();
 			return;
 		}
 
-		// Create a list of connection info records [host, port] from the network config
-		List<Map.Entry<String, Integer>> connectionInfoSlots = networkConfig.values().stream().toList();
-
-		// Create a list of ClientNetworkConfig records from the network config
-		List<ClientNetworkConfig> clientNetworkConfigs = new ArrayList<>();
-
-		// Node Index
-		int nodeIndex = 0;
-
-		// For each connected client
-		for (Map.Entry<UUID, Map.Entry<Socket, String>> clientEntry : clients.entrySet()) {
-			// Get the client's UUID, socket, and public key
-			UUID uuid = clientEntry.getKey();
-			String key = clientEntry.getValue().getValue();
-
-			// Get the connection info for this client
-			Map.Entry<String, Integer> connectionInfo = connectionInfoSlots.get(nodeIndex);
-			String host = connectionInfo.getKey();
-			Integer port = connectionInfo.getValue();
-			nodeIndex++;
-
-			// Create a ClientNetworkConfig record for this client
-			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), host, port, key);
-
-			// Add the record to the list
-			clientNetworkConfigs.add(clientNetworkConfig);
-		}
-
 		// Log that the client network configs have been created
-		logger.trace("Generated canonical config for {} network members.", clientNetworkConfigs.size());
+		logger.trace("Generated network config for {} clients", clientNetworkConfigs.size());
 
 		// Generate a UUID for the NameServer
 		UUID serverUuid = UuidUtils.generate();
@@ -212,6 +148,120 @@ public class NameServer {
 				logger.error("Unable to close server-side client connection for client: {}", uuid);
 			}
 		}
+	}
+
+
+	/**
+	 * Format a list of ClientNetworkConfig records from the connected clients and network config
+	 *
+	 * @param clients map of connected clients with their UUID, socket, and public key
+	 * @return list of ClientNetworkConfig records for each connected client, or null if formatting failed
+	 */
+	private static @Nullable List<ClientNetworkConfig> formatClientNetworkConfig(Map<UUID, Map.Entry<Socket, String>> clients) {
+		// Get the entire network config
+		Map<String, Map.Entry<String, Integer>> networkConfig = ServerConfigManager.getNetworkConfig();
+
+		// If the network config does not exist
+		if (networkConfig == null) {
+			logger.error("Unable to retrieve the network config");
+			return null;
+		}
+
+		// Create a list of connection info records [host, port] from the network config
+		List<Map.Entry<String, Integer>> networkInfo = networkConfig.values().stream().toList();
+
+		// Parse a list of ClientNetworkConfig records from the network connection info
+		return parseClientNetworkInfo(clients, networkInfo);
+	}
+
+
+	/**
+	 * Parse a list of ClientNetworkConfig records from the connected clients and network connection info
+	 *
+	 * @param clients map of connected clients with their UUID, socket, and public key
+	 * @param connectionInfoSlots list of connection info records [host, port] from the network config
+	 * @return list of ClientNetworkConfig records for each connected client
+	 */
+	private static @NotNull List<ClientNetworkConfig> parseClientNetworkInfo(Map<UUID, Map.Entry<Socket, String>> clients, List<Map.Entry<String, Integer>> connectionInfoSlots) {
+		List<ClientNetworkConfig> clientNetworkConfigs = new ArrayList<>();
+
+		// Node Index
+		int nodeIndex = 0;
+
+		// For each connected client
+		for (Map.Entry<UUID, Map.Entry<Socket, String>> clientEntry : clients.entrySet()) {
+			// Get the client's UUID, socket, and public key
+			UUID uuid = clientEntry.getKey();
+			String key = clientEntry.getValue().getValue();
+
+			// Get the connection info for this client
+			Map.Entry<String, Integer> connectionInfo = connectionInfoSlots.get(nodeIndex);
+			String host = connectionInfo.getKey();
+			Integer port = connectionInfo.getValue();
+			nodeIndex++;
+
+			// Create a ClientNetworkConfig record for this client
+			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), host, port, key);
+
+			// Add the record to the list
+			clientNetworkConfigs.add(clientNetworkConfig);
+		}
+
+		// Return the list of ClientNetworkConfig records
+		return clientNetworkConfigs;
+	}
+
+
+	/**
+	 * Accept client connections on the server socket until the expected number of clients have connected
+	 *
+	 * @param server the server socket
+	 * @param expectedClients the expected number of clients to connect
+	 * @return the number of connected clients
+	 */
+	private static int acceptClientConnections(@NotNull ServerSocket server, @NotNull Integer expectedClients) {
+		// Create a thread pool to handle all the clients
+		ServerThreadPool threadPool = new ServerThreadPool(expectedClients);
+
+		// Keep track of the number of connected clients
+		int connectedClients = 0;
+
+		try {
+			// While the number of connected clients is less than the expected number of clients
+			while (connectedClients < expectedClients) {
+				// Accept a connection from a client
+				Socket client = ServerSocketUtils.acceptConnection(server);
+
+				// If the client connection does not exist
+				if (client == null) {
+					logger.error("Unable to accept client connection");
+					break;
+				}
+
+				// Increment the number of connected clients
+				connectedClients++;
+
+				// Log the number of connected clients
+				logger.info("Connected clients: {}/{}", connectedClients, expectedClients);
+
+				// Accept a client connection on the server socket
+				threadPool.handleClient(client);
+			}
+		} catch (Exception e) {
+			logger.error("An error occurred while accepting client connections.", e);
+		}
+
+		// Wait for all clients to register
+		ServerConnectionHandler.awaitClients();
+
+		// Close the server socket
+		ServerSocketManager.closeServer(server);
+
+		// Shutdown the thread pool
+		threadPool.shutdown();
+
+		// Return the number of connected clients
+		return ServerConnectionHandler.getClientCount();
 	}
 
 
