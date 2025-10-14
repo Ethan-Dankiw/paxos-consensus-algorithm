@@ -20,9 +20,17 @@ public class JsonParser {
 
 
 	public JsonParser() {
+		// Intentionally left blank
 	}
 
 
+	/**
+	 * Parse a JSON string into an object. The returned object can be a Map (for JSON objects), List (for JSON arrays),
+	 * String, Long, Boolean, or null.
+	 *
+	 * @param string JSON string to parse.
+	 * @return Parsed object, or null if parsing failed.
+	 */
 	public @Nullable Object parse(@NotNull String string) {
 		// If there is no data to parse
 		if (string.isBlank()) {
@@ -41,6 +49,12 @@ public class JsonParser {
 	}
 
 
+	/**
+	 * Parse a value from the tokenizer. This method handles parsing of JSON objects, strings, numbers, booleans, and
+	 * null.
+	 *
+	 * @return Parsed value, or null if parsing failed or if the value is null.
+	 */
 	private @Nullable Object parseValue() {
 		// Look at the current token type without consuming
 		JsonTokenType current = tokenizer.peekType();

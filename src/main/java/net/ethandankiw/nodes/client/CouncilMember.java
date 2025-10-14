@@ -1,5 +1,6 @@
 package net.ethandankiw.nodes.client;
 
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Map;
@@ -15,6 +16,7 @@ import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.messaging.MessageSigner;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
+import net.ethandankiw.core.socket.InputStreamUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
@@ -157,6 +159,28 @@ public class CouncilMember {
 
 		// Log that the public key was sent to the server
 		logger.debug("Public key message has been sent to the server");
+		logger.debug("Waiting for server response...");
+
+		// Get the input stream for the client socket (server -> client communication)
+		InputStream inputStream = InputStreamUtils.getInputStream(client);
+
+		// If the input stream does not exist
+		if (inputStream == null) {
+			logger.error("Unable to receive data from the server as client input stream does not exist");
+			return;
+		}
+
+		// Read from the input stream
+		String serverResponse = InputStreamUtils.readInputStream(inputStream);
+
+		// If there is no input data from the server
+		if (serverResponse == null || serverResponse.isEmpty()) {
+			logger.error("No data was sent from the server");
+			return;
+		}
+
+		// Log the server response
+		logger.info("Received response from server: {}", serverResponse);
 
 		// Close the connection to the server
 		closeServerConnection(client);

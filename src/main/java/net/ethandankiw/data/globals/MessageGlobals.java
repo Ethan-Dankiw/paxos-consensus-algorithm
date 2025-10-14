@@ -17,6 +17,10 @@ public class MessageGlobals {
 	public static final String MESSAGE_DISPLAY_NAME_KEY = "display_name";
 	public static final String MESSAGE_PUBLIC_KEY_KEY = "public_key";
 
+	// JSON message keys for the NetworkConfigMessage payload
+	public static final String MESSAGE_RECEIVER_UUID_KEY = "receiver";
+	public static final String MESSAGE_CONFIG_KEY = "config";
+
 
 	// Private constructor to prevent it being initialized
 	private MessageGlobals() {

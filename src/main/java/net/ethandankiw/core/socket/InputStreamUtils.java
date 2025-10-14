@@ -15,6 +15,9 @@ public class InputStreamUtils {
 
 	private static final Logger logger = LoggerFactory.getLogger(InputStreamUtils.class);
 
+	// Define a reasonable buffer size for a single JSON message
+	private static final int BUFFER_SIZE = 8192; // 8 KB
+
 
 	private InputStreamUtils() {
 	}
@@ -35,11 +38,19 @@ public class InputStreamUtils {
 
 	public static @Nullable String readInputStream(@NotNull InputStream stream) {
 		try {
-			// Read all the data from the stream
-			byte[] bytes = stream.readAllBytes();
+			// Create a buffer to hold the incoming data
+			byte[] buffer = new byte[BUFFER_SIZE];
+
+			// Read data into the buffer
+			int bytesRead = stream.read(buffer);
+
+			// If no bytes were read, return null
+			if (bytesRead <= 0) {
+				return null;
+			}
 
 			// Convert the byte array to a string using UTF-8 encoding
-			return new String(bytes, StandardCharsets.UTF_8);
+			return new String(buffer, StandardCharsets.UTF_8).trim();
 		} catch (SocketTimeoutException ste) {
 			logger.error("Unable to reader from sender socket as the socket has timed out");
 		} catch (IOException ioe) {

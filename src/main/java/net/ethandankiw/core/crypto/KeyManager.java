@@ -203,20 +203,44 @@ public class KeyManager {
 			// Initialise the cipher to encrypt with the public key
 			cipher.init(Cipher.ENCRYPT_MODE, key);
 
-			// Encrypt the data
-			byte[] encrypted = cipher.doFinal(bytes);
+			// Define the max block size for encryption with RSA and PKCS1 padding
+			final int MAX_BLOCK_SIZE = 470;
 
-			// Base64 encode the encrypted data
-			String encoded = Base64Utils.encodeToString(encrypted);
+			// Define the offset for reading the data
+			int offset = 0;
 
-			// If the encoded data does not exist
-			if (encoded == null) {
-				logger.error("Unable to encrypt the data as the data could not be Base64 encoded");
-				return null;
+			// Create a string builder for the encrypted data
+			StringBuilder encryptedData = new StringBuilder();
+
+			// While there is still data to encrypt
+			while (offset < bytes.length) {
+				// Define the chunk size
+				int chunkSize = Math.min(bytes.length - offset, MAX_BLOCK_SIZE);
+
+				// Encrypt the chunk
+				byte[] encryptedChunk = cipher.doFinal(bytes, offset, chunkSize);
+
+				// Base64 encode the encrypted chunk
+				String encodedChunk = Base64Utils.encodeToString(encryptedChunk);
+
+				// If the encoded chunk does not exist
+				if (encodedChunk == null) {
+					logger.error("Unable to encrypt the data as a chunk could not be Base64 encoded");
+					return null;
+				}
+
+				// Append the encoded chunk to the encrypted data
+				if (!encryptedData.isEmpty()) {
+					encryptedData.append("|");
+				}
+				encryptedData.append(encodedChunk);
+
+				// Update the offset
+				offset += chunkSize;
 			}
 
-			// Return the encrypted data that has been Base64 encoded
-			return encoded;
+			// Return the encrypted data
+			return encryptedData.toString();
 		} catch (InvalidKeyException e) {
 			logger.error("Unable to encrypt data as public key is invalid");
 		} catch (NoSuchPaddingException e) {

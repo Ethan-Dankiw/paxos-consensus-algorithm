@@ -14,6 +14,7 @@ import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.globals.MessageGlobals;
 import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.NetworkConfigMessage;
 import net.ethandankiw.data.messages.PublicKeyMessage;
 
 public class MessageFactory {
@@ -87,6 +88,10 @@ public class MessageFactory {
 			case CLIENT_HELLO, SERVER_HELLO -> {
 				// Create a new PublicKeyMessage object
 				message = new PublicKeyMessage(type, uuid);
+			}
+			case NETWORK_CONFIG -> {
+				// Create a new NetworkConfigMessage object
+				 message = new NetworkConfigMessage(type, uuid);
 			}
 			default -> {
 				logger.error("Unknown message type");

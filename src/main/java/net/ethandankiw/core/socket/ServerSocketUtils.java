@@ -50,7 +50,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to accept a connection from a client
 			Socket client = server.accept();
-			logger.debug("Client connected: {}", client.getInetAddress());
+			logger.trace("Client connected: {}", client.getInetAddress());
 
 			return client;
 		} catch (SocketTimeoutException ste) {
@@ -102,7 +102,7 @@ public class ServerSocketUtils {
 		String formattedUnit = (duration != 1 ? stringUnit : stringUnit.substring(0, stringUnit.length() - 1));
 
 		// Debug the timeout value
-		logger.debug("Setting server socket timeout to {} {}", duration, formattedUnit);
+		logger.trace("Setting server socket timeout to {} {}", duration, formattedUnit);
 
 		// Set the timeout on the socket
 		return setTimeout(server, timeout);

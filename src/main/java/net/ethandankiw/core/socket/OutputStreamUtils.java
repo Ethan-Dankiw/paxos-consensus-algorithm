@@ -68,6 +68,9 @@ public class OutputStreamUtils {
 			// Write all the data bytes to the socket
 			stream.write(data, 0, data.length);
 
+			// Ensure all data is sent
+			stream.flush();
+
 			// Return a successful write
 			return data.length;
 		} catch (SocketTimeoutException ste) {

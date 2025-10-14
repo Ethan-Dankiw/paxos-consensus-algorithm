@@ -34,10 +34,13 @@ public abstract class GenericMessage {
 
 	// UUID of the sender
 	@NotNull private final UUID sender;
+
 	// Define the payload of the message
 	@NotNull Map<String, String> payload;
+
 	// Unix timestamp for when the payload is signed
 	@Nullable private Long timestamp;
+
 	// Base64 encoded payload signature
 	@Nullable private String signature;
 

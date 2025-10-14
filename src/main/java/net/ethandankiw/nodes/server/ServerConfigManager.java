@@ -57,6 +57,18 @@ public class ServerConfigManager {
 			return false;
 		}
 
+		// Get the expected number of clients that should connect to the server
+		Integer expectedClients = ServerConfigManager.getExpectedClients();
+
+		// If the expected number of clients is null
+		if (expectedClients == null || expectedClients <= 0) {
+			logger.error("Unable to initialise connection handler, as there is no expected number of clients");
+			return false;
+		}
+
+		// Initialise the client connection handler with the expected number of clients
+		ServerConnectionHandler.initClientCount(expectedClients);
+
 		// Return that both config files have been parsed
 		return true;
 	}
@@ -163,6 +175,13 @@ public class ServerConfigManager {
 		return networkConfig.get(key);
 	}
 
+
+	/**
+	 * Get the entire network config map
+	 */
+	public static @Nullable Map<String, Map.Entry<String, Integer>> getNetworkConfig() {
+		return networkConfig;
+	}
 
 
 	/**
