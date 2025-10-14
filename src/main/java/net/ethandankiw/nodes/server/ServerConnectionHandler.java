@@ -47,6 +47,12 @@ public class ServerConnectionHandler {
 
 
 	public static void handleClientConnection(@NotNull Socket client) {
+		// Generate a UUID for the client
+		UUID uuid = UuidUtils.generate();
+
+		// Log that the client has connected
+		logger.info("Client has been assigned the UUID: {}", uuid);
+
 		// Get the input steam for the client socket (client -> server communication)
 		InputStream stream = InputStreamUtils.getInputStream(client);
 
@@ -91,9 +97,6 @@ public class ServerConnectionHandler {
 			logger.error("Client did not send a public key");
 			return;
 		}
-
-		// Generate a UUID for the client
-		UUID uuid = UuidUtils.generate();
 
 		// Store the client connection in the map
 		clients.put(uuid, Map.entry(client, publicKey));

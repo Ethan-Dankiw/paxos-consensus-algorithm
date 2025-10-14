@@ -61,7 +61,7 @@ public class ClientSocketUtils {
 		try {
 			// Attempt to close the client socket
 			client.close();
-			logger.info("Client socket has been closed");
+			logger.debug("Client socket has been closed");
 
 			// Return if the close was successful
 			return client.isClosed();

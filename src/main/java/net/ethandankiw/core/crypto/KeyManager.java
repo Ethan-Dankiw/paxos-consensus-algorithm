@@ -165,7 +165,7 @@ public class KeyManager {
 			}
 
 			// Log the success
-			logger.debug("Data has been signed successfully using {} private key", KEY_ALGORITHM);
+			logger.trace("Data has been signed successfully using {} private key", KEY_ALGORITHM);
 
 			// Return the encoded string
 			return encoded;

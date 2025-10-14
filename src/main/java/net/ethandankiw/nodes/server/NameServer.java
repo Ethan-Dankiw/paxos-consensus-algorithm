@@ -85,16 +85,16 @@ public class NameServer {
 			}
 		} catch (Exception e) {
 			logger.error("An error occurred while accepting client connections.", e);
-		} finally {
-			// Close the server socket
-			ServerSocketManager.closeServer(server);
-
-			// Shutdown the thread pool
-			threadPool.shutdown();
 		}
 
 		// Wait for all clients to register
 		ServerConnectionHandler.awaitClients();
+
+		// Close the server socket
+		ServerSocketManager.closeServer(server);
+
+		// Shutdown the thread pool
+		threadPool.shutdown();
 
 		// Get the number of connected clients
 		int clientConnections = ServerConnectionHandler.getClientCount();
@@ -156,13 +156,16 @@ public class NameServer {
 		}
 
 		// Log that the client network configs have been created
-		logger.info("Generated canonical config for {} network members.", clientNetworkConfigs.size());
+		logger.trace("Generated canonical config for {} network members.", clientNetworkConfigs.size());
 
 		// Generate a UUID for the NameServer
 		UUID serverUuid = UuidUtils.generate();
 
 		// For each connected client
 		for (Map.Entry<UUID, Map.Entry<Socket, String>> clientEntry : clients.entrySet()) {
+			// Log that a network config message is being sent
+			logger.debug("Generating network config for client: {}", clientEntry.getKey());
+
 			// Get the client's UUID, socket, and public key
 			UUID uuid = clientEntry.getKey();
 			Socket client = clientEntry.getValue().getKey();

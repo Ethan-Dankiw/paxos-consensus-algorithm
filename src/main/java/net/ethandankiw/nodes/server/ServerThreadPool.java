@@ -48,6 +48,6 @@ public class ServerThreadPool {
 	 */
 	public void shutdown() {
 		executor.shutdown();
-		logger.info("Server thread pool has been shut down.");
+		logger.debug("Server thread pool has been shut down.");
 	}
 }
