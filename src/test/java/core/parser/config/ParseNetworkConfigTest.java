@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import net.ethandankiw.core.file.FileReader;
 import net.ethandankiw.core.parser.config.ConfigParser;
@@ -107,18 +108,19 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigConfigSizeTooSmall() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+				.defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> correctLines = List.of("node1_host=test", "node1_port=1111", "node2_host=test", "node2_port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(correctLines);
 
 		// Mock MapUtils to return a map with too few entries.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> smallMap = Map.of("node1_host", "test", "node1_port", "1111");
 		mockedMapUtils.when(() -> MapUtils.splitLines(anyList(), anyString())).thenReturn(smallMap);
 
@@ -135,18 +137,18 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigOddNumberOfValues() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid list of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> lines = List.of("node1_host=test", "node1_port=1111", "node2_host=test", "node3_port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(lines);
 
 		// Mock MapUtils to return a map with an odd number of entries.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> oddMap = Map.of("node1_host", "test", "node1_port", "1111", "node2_host", "test", "node2_port", "2222", "node3_host", "test");
 		mockedMapUtils.when(() -> MapUtils.splitLines(anyList(), anyString())).thenReturn(oddMap);
 
@@ -163,18 +165,18 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigMissingHost() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> lines = List.of("node1_host=test", "node1_port=1111", "node2_host=test", "node2_port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(lines);
 
 		// Mock MapUtils to return a map where a host value is null.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> mapWithMissingHost = new HashMap<>();
 		mapWithMissingHost.put("node1_host", "test1");
 		mapWithMissingHost.put("node1_port", "1111");
@@ -195,24 +197,19 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigMissingPort() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> lines = List.of("node1_host=test", "node1_port=1111", "node2_host=test", "node2_port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(lines);
 
 		// Mock MapUtils to return a map where a port is invalid, causing IntegerUtils to return null.
-		mockedMapUtils = mockStatic(MapUtils.class);
-		Map<String, String> mapWithInvalidPort = Map.of(
-				"node1_host", "test1",
-				"node1_port", "1111",
-				"node2_host", "test2",
-				"node2_port", "invalid"
-		);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
+		Map<String, String> mapWithInvalidPort = Map.of("node1_host", "test1", "node1_port", "1111", "node2_host", "test2", "node2_port", "invalid");
 		mockedMapUtils.when(() -> MapUtils.splitLines(anyList(), anyString())).thenReturn(mapWithInvalidPort);
 
 		// Initialize the parser.
@@ -228,13 +225,13 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigValid() {
 		// Mock FileReader for a successful file read.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid set of config lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> validLines = List.of("node1_host=testhost", "node1_port=1111", "node2_host=testhost2", "node2_port=2222", "node3_host=testhost3", "node3_port=3333");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(validLines);
 
@@ -252,7 +249,9 @@ class ParseNetworkConfigTest {
 		// Get the actual number of parsed nodes.
 		int actualNodeCount = config.size();
 		// Assert that the correct number of nodes were parsed.
-		Assertions.assertEquals(expectedNodeCount, actualNodeCount, "Could not parse because the number of nodes was " + actualNodeCount + " but should have been " + expectedNodeCount);
+		Assertions.assertEquals(expectedNodeCount, actualNodeCount,
+				"Could not parse because the number of nodes was " + actualNodeCount + " but should have been "
+						+ expectedNodeCount);
 
 		// Get the details for node1.
 		Map.Entry<String, Integer> node1 = config.get("node1");
@@ -261,13 +260,17 @@ class ParseNetworkConfigTest {
 		// Get the actual parsed host for node1.
 		String actualHost = node1.getKey();
 		// Assert that the parsed host matches the expected host.
-		Assertions.assertEquals(expectedHost, actualHost, "Could not parse because the host for node1 was " + actualHost + " but should have been " + expectedHost);
+		Assertions.assertEquals(expectedHost, actualHost,
+				"Could not parse because the host for node1 was " + actualHost + " but should have been "
+						+ expectedHost);
 
 		// Define the expected port for node1.
 		int expectedPort = 1111;
 		// Get the actual parsed port for node1.
 		int actualPort = node1.getValue();
 		// Assert that the parsed port matches the expected port.
-		Assertions.assertEquals(expectedPort, actualPort, "Could not parse because the port for node1 was " + actualPort + " but should have been " + expectedPort);
+		Assertions.assertEquals(expectedPort, actualPort,
+				"Could not parse because the port for node1 was " + actualPort + " but should have been "
+						+ expectedPort);
 	}
 }

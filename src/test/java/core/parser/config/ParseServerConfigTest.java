@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import net.ethandankiw.core.file.FileReader;
 import net.ethandankiw.core.parser.config.ConfigParser;
@@ -63,7 +64,7 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigLinesIsNull() {
 		// Mock the FileReader to simulate failure in finding the config file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			// Simulate file not found by returning null.
 			when(mock.getFile(anyString())).thenReturn(null);
@@ -82,7 +83,7 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigLinesIsEmpty() {
 		// Mock FileParser to return an empty list of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> emptyList = List.of();
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(emptyList);
 
@@ -99,12 +100,12 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigLinesWrongSize() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});
 		// Mock FileParser to return a list with an incorrect number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> oneLine = List.of("host=testhost");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(oneLine);
 
@@ -120,16 +121,16 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMapSizeInvalid() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});
 		// Mock FileParser to return a list with the correct number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> twoLines = List.of("host=testhost", "port=9999");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(twoLines);
 		// Mock MapUtils to return a map with an incorrect number of entries.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> oneEntryMap = Map.of("host", "testhost");
 		mockedMapUtils.when(() -> MapUtils.splitLines(anyList(), anyString())).thenReturn(oneEntryMap);
 
@@ -145,18 +146,18 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMissingHost() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> lines = List.of("host=test", "port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(lines);
 
 		// Mock MapUtils to return a map where the host value is null.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> mapWithNullHost = new HashMap<>();
 		mapWithNullHost.put("host", null);
 		mapWithNullHost.put("port", "2222");
@@ -175,18 +176,18 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMissingPort() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
 
 		// Mock FileParser to return a valid number of lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> lines = List.of("host=test", "port=2222");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(lines);
 
 		// Mock MapUtils to return a map where the port value is null.
-		mockedMapUtils = mockStatic(MapUtils.class);
+		mockedMapUtils = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		Map<String, String> mapWithNullPort = new HashMap<>();
 		mapWithNullPort.put("host", "test");
 		mapWithNullPort.put("port", null);
@@ -205,12 +206,12 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigValid() {
 		// Mock FileReader for a successful file read.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});
 		// Mock FileParser to return a valid set of config lines.
-		mockedParser = mockStatic(FileParser.class);
+		mockedParser = mockStatic(FileParser.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		List<String> validLines = List.of("host=testhost", "port=9999");
 		mockedParser.when(() -> FileParser.parseFileLines(any(Path.class))).thenReturn(validLines);
 

@@ -1,0 +1,44 @@
+package core.message.signer;
+
+import net.ethandankiw.core.crypto.KeyManager;
+import net.ethandankiw.core.messaging.MessageSigner;
+import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.records.MessageSignature;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import static org.mockito.ArgumentMatchers.any;
+
+class SignPayloadTest {
+	// Generate cryptographic keys once for all tests in this class.
+	@BeforeAll
+	static void setup() {
+		KeyManager.generateKeys();
+	}
+
+	// Tests that a message payload can be successfully signed.
+	@Test
+	void testSignPayload() {
+		GenericMessage message = Mockito.mock(GenericMessage.class);
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+
+		MessageSignature signature = MessageSigner.signPayload(message);
+		Assertions.assertNotNull(signature);
+	}
+
+	// Tests that signing fails when the KeyManager fails to sign the data.
+	@Test
+	void testSignPayloadKeyManagerFailure() {
+		try (MockedStatic<KeyManager> mocked = Mockito.mockStatic(KeyManager.class)) {
+			mocked.when(() -> KeyManager.sign(any(String.class))).thenReturn(null);
+
+			GenericMessage message = Mockito.mock(GenericMessage.class);
+			Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+			MessageSignature signature = MessageSigner.signPayload(message);
+			Assertions.assertNull(signature);
+		}
+	}
+}

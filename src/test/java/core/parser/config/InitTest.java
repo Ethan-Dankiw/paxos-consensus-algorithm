@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
 
 import net.ethandankiw.core.file.FileReader;
 import net.ethandankiw.core.parser.config.ConfigParser;
@@ -38,7 +39,7 @@ class InitTest {
 	@Test
 	void testInitValid() {
 		// Mock the FileReader to simulate a successful directory assignment.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			// Stub the setDirectory method to return true for any string input.
 			when(mock.setDirectory(anyString())).thenReturn(true);
 		});
@@ -54,7 +55,7 @@ class InitTest {
 	@Test
 	void testInitDefault() {
 		// Mock the FileReader to simulate a successful directory assignment for the default path.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			// Stub the setDirectory method to return true for any string input.
 			when(mock.setDirectory(anyString())).thenReturn(true);
 		});
@@ -70,7 +71,7 @@ class InitTest {
 	@Test
 	void testInitInvalidDirectory() {
 		// Mock the FileReader to simulate a failed directory assignment.
-		mockedReader = mockConstruction(FileReader.class, (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			// Stub the setDirectory method to return false.
 			when(mock.setDirectory(anyString())).thenReturn(false);
 		});

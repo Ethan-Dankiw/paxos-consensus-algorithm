@@ -11,6 +11,8 @@ class GetMapTest {
 
 	private final Map<String, Object> testMap = Map.of("key", Map.of("nested", "value"), "wrongType", 123);
 	private final Map<Object, Object> invalidMap = Map.of("badMap", Map.of(1, 2));
+	private final Map<Object, Object> validKeyInvalidValueMap = Map.of("badMap", Map.of("test", 2));
+	private final Map<Object, Object> invalidKeyValidValueMap = Map.of("badMap", Map.of(1, "two"));
 
 
 	@Test
@@ -36,8 +38,22 @@ class GetMapTest {
 
 
 	@Test
-	void testGetMapInvalidType() {
+	void testGetMapInvalidKeyValueType() {
 		Map<String, String> value = JsonUtils.getMap(invalidMap, "badMap");
+		Assertions.assertNull(value);
+	}
+
+
+	@Test
+	void testGetMapValidKeyInvalidValueType() {
+		Map<String, String> value = JsonUtils.getMap(validKeyInvalidValueMap, "badMap");
+		Assertions.assertNull(value);
+	}
+
+
+	@Test
+	void testGetMapInvalidKeyValidValueType() {
+		Map<String, String> value = JsonUtils.getMap(invalidKeyValidValueMap, "badMap");
 		Assertions.assertNull(value);
 	}
 }

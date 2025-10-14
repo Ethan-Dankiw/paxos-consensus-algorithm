@@ -68,6 +68,12 @@ public class CouncilMember {
 		// Get the connection info from the server config
 		Map.Entry<String, Integer> connectionInfo = serverConfig.get("connection");
 
+		// If the connection info doesn't exist
+		if (connectionInfo == null) {
+			logger.error("Connection info to the name server does not exist");
+			return;
+		}
+
 		// Get the host and port from the server's connection info
 		String host = connectionInfo.getKey();
 		Integer port = connectionInfo.getValue();

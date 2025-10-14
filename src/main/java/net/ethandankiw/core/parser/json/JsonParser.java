@@ -2,6 +2,7 @@ package net.ethandankiw.core.parser.json;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,26 +56,17 @@ public class JsonParser {
 			case STRING -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				// If the token does not exist
-				if (token == null || token.value() == null)
-					yield null;
-				yield token.value();
+				yield Objects.requireNonNull(Objects.requireNonNull(token).value());
 			}
 			case NUMBER -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				// If the token does not exist
-				if (token == null || token.value() == null)
-					yield null;
-				yield Long.parseLong(token.value());
+				yield Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(token).value()));
 			}
 			case TRUTHY, FALSY -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				// If the token does not exist
-				if (token == null || token.value() == null)
-					yield null;
-				yield Boolean.valueOf(token.value());
+				yield Boolean.valueOf(Objects.requireNonNull(token).value());
 			}
 			case RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> null;
 		};

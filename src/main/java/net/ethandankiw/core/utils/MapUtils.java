@@ -24,19 +24,19 @@ public class MapUtils {
 		Map<String, String> config = new HashMap<>();
 
 		// Loop over the lines in the config
-		lines.forEach(line -> {
+		for (String line : lines) {
 			// Attempt to split the config line based on equals sign
 			Map.Entry<String, String> keyValue = MapUtils.splitLine(line, separator);
 
 			// If invalid split
 			if (keyValue == null) {
 				logger.warn("Unable to split line: {}", line);
-				return;
+				continue;
 			}
 
 			// Put the key value pair into the config map
 			config.put(keyValue.getKey(), keyValue.getValue());
-		});
+		}
 
 		// Return the mapped config
 		return config;

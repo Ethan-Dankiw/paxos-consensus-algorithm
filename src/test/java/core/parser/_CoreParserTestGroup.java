@@ -10,9 +10,10 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages({
 		"core.parser.file",
 		"core.parser.config",
-		"core.parser.json"
+		"core.parser.json.parser",
+		"core.parser.json.tokenizer",
 })
-@IncludeClassNamePatterns(".*TestGroup")
-public class _JavaParserTestSuite {
+@IncludeClassNamePatterns(".*TestType")
+public class _CoreParserTestGroup {
 
 }

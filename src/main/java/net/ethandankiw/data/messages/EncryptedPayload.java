@@ -1,5 +1,5 @@
-package net.ethandankiw.data.messages;
-
-public class EncryptedPayload {
-
-}
+//package net.ethandankiw.data.messages;
+//
+//public class EncryptedPayload {
+//
+//}

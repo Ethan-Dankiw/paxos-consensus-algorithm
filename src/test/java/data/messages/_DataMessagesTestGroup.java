@@ -1,4 +1,4 @@
-package core.utils;
+package data.messages;
 
 import org.junit.platform.suite.api.IncludeClassNamePatterns;
 import org.junit.platform.suite.api.SelectPackages;
@@ -6,12 +6,11 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
-@SuiteDisplayName("Utility Unit Tests")
+@SuiteDisplayName("Data Messages Tests")
 @SelectPackages(
-		{ "core.utils.base64", "core.utils.integer", "core.utils.json", "core.utils.map", "core.utils.time",
-				"core.utils.uuid" }
+		{ "data.messages.generic", "data.messages.publickey" }
 )
 @IncludeClassNamePatterns(".*TestType")
-public class _JavaUtilsTestSuite {
+public class _DataMessagesTestGroup {
 
 }

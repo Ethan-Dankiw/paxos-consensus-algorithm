@@ -96,9 +96,60 @@ class ParseStringTest {
 	}
 
 
+	@Test
+	void testParseWithOnlyOpeningBrace() {
+		// Defines a JSON string that ends prematurely.
+		String json = "{";
+		// Creates a new JsonParser instance.
+		JsonParser parser = new JsonParser();
+		// Parses the JSON string.
+		Object result = parser.parse(json);
+		// Asserts that the parsing fails and returns null.
+		Assertions.assertNull(result, "Parsing should fail with an unexpected end of JSON.");
+	}
+
+
+	@Test
+	void testParseWithMissingColonAndValue() {
+		// Defines a JSON string that is missing a colon and value after the key.
+		String json = "{\"key\"}";
+		// Creates a new JsonParser instance.
+		JsonParser parser = new JsonParser();
+		// Parses the JSON string.
+		Object result = parser.parse(json);
+		// Asserts that the parsing fails and returns null.
+		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a key.");
+	}
+
+	@Test
+	void testParseWithInvalidAfterObjectKey() {
+		// Defines a JSON string that is missing a colon and value after the key.
+		String json = "{\"key\"|}";
+		// Creates a new JsonParser instance.
+		JsonParser parser = new JsonParser();
+		// Parses the JSON string.
+		Object result = parser.parse(json);
+		// Asserts that the parsing fails and returns null.
+		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a key.");
+	}
+
+
+	@Test
+	void testParseWithTrailingComma() {
+		// Defines a JSON string with a trailing comma.
+		String json = "{\"key\":\"value\",}";
+		// Creates a new JsonParser instance.
+		JsonParser parser = new JsonParser();
+		// Parses the JSON string.
+		Object result = parser.parse(json);
+		// Asserts that the parsing fails and returns null.
+		Assertions.assertNull(result, "Parsing should fail with a trailing comma.");
+	}
+
+
 	// Tests parsing of an empty JSON object string "{}".
 	@Test
-	void testParseStringEndBrace() {
+	void testParseStringOnlyEndBrace() {
 		// Defines an empty JSON object string.
 		String json = "}";
 
@@ -166,7 +217,7 @@ class ParseStringTest {
 	@Test
 	void testParseWithMissingColon() {
 		// Defines a JSON string that is missing a colon between a key and value.
-		String json = "{\"key\" \"value\"}";
+		String json = "{\"key\"\"value\"}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.

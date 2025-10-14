@@ -1,4 +1,4 @@
-package core.parser.config;
+package core.message.serializer;
 
 import org.junit.platform.suite.api.IncludeClassNamePatterns;
 import org.junit.platform.suite.api.SelectPackages;
@@ -6,9 +6,9 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
-@SuiteDisplayName("Config Parser")
-@SelectPackages({ "core.parser.config" })
+@SuiteDisplayName("Message Serializer")
+@SelectPackages("core.message.serializer")
 @IncludeClassNamePatterns(".*Test")
-public class _ConfigParserTestGroup {
+public class _MessageSerializerTestType {
 
 }
