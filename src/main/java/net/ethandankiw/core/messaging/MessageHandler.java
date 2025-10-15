@@ -124,6 +124,7 @@ public class MessageHandler {
 		}
 
 		// Log that the client is decrypting the received message
+		logger.debug("Received server message");
 		logger.trace("Decrypting received server message...");
 
 		// Safely decrypt the message, by first verifying the message payload
