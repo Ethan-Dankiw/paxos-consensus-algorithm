@@ -102,15 +102,15 @@ public class ServerSocketManager {
 			return null;
 		}
 
+		// Log that the server is now listening for connections
+		logger.info("Server is now listening for connections from client nodes on {}:{}", host, localPort);
+
 		// Format the unit to be contextual to the duration
 		String stringUnit = DURATION_UNIT.toString();
 		String formattedUnit = (DURATION != 1 ? stringUnit : stringUnit.substring(0, stringUnit.length() - 1));
 
 		// Log that the server socket has a timeout
 		logger.info("Server socket will accept connections within the next {} {}", DURATION, formattedUnit);
-
-		// Log that the server is now listening for connections
-		logger.info("Server is now listening for connections from client nodes on port {}...", localPort);
 
 		// Return the created server
 		return server;

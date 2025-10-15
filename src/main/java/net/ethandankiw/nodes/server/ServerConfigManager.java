@@ -143,7 +143,7 @@ public class ServerConfigManager {
 		}
 
 		// Print the number of nodes that should make a connection to the server before starting PAXOS algorithm
-		logger.info("Expecting {} nodes to connect", expectedConnections);
+		logger.info("Network config parsed, expecting {} nodes to connect", expectedConnections);
 
 		// Return that the config files were parsed
 		return true;

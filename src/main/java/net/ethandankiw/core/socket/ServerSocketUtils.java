@@ -33,7 +33,7 @@ public class ServerSocketUtils {
 		try {
 			// Attempt to create a server socket
 			ServerSocket socket = new ServerSocket(port);
-			logger.debug("Server started on {}:{}", host, port);
+			logger.trace("Server started on {}:{}", host, port);
 
 			// Return the socket
 			return socket;
