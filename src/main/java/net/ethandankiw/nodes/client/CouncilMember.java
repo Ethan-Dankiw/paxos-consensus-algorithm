@@ -14,6 +14,7 @@ import net.ethandankiw.core.messaging.MessageFactory;
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.core.messaging.MessageVerifier;
+import net.ethandankiw.core.parser.json.JsonParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.InputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
@@ -63,16 +64,16 @@ public class CouncilMember {
 		}
 
 		// Perform public key handshake with the server
-		ServerConnection connection = ClientKeyExchange.performHandshake(client);
+		ServerConnection serverConnection = ClientKeyExchange.performHandshake(client, uuid, DISPLAY_NAME);
 
 		// If the handshake was not successful
-		if (connection == null) {
+		if (serverConnection == null) {
 			logger.error("Unable to perform public key handshake with server");
 			return;
 		}
 
 		// Store the connection information
-		serverConnection = connection;
+		CouncilMember.serverConnection = serverConnection;
 
 		// Log that the client is waiting for the network config
 		logger.debug("Waiting for network config from server...");
@@ -87,7 +88,7 @@ public class CouncilMember {
 		}
 
 		// Verify that the message is valid
-		boolean valid = MessageVerifier.verify(configMessage, serverPublicKey);
+		boolean valid = MessageVerifier.verify(configMessage, serverConnection.publicKey());
 
 		// If the payload is invalid
 		if (!valid) {

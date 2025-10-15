@@ -8,8 +8,11 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageVerifier;
+import net.ethandankiw.core.utils.UuidUtils;
+import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.PublicKeyMessage;
 import net.ethandankiw.data.records.ServerConnection;
 
@@ -25,10 +28,12 @@ public class ClientKeyExchange {
 	/**
 	 * Performs the client-side Public Key Handshake (Receives Server Hello, Verifies, Sends Client Hello).
 	 *
-	 * @param clientSocket The active client socket.
+	 * @param clientSocket The socket connection to the server
+	 * @param clientUuid The uuid of the client
+	 * @param displayName The display name of the client
 	 * @return A completed ServerConnection record on success, or null on failure.
 	 */
-	public static @Nullable ServerConnection performHandshake(@NotNull Socket clientSocket) {
+	public static @Nullable ServerConnection performHandshake(@NotNull Socket clientSocket, @NotNull UUID clientUuid, @NotNull String displayName) {
 		// Log that the client is waiting for the server's public key
 		logger.trace("Waiting for server's public key for handshake...");
 
@@ -68,6 +73,31 @@ public class ClientKeyExchange {
 		// Log that the message has been verified
 		logger.debug("Successfully verified server's public key");
 
+		// Get the base64 encoded public key
+		String publicKey = KeyManager.getEncodedPublicKey();
+
+		// If the public key does not exist
+		if (publicKey == null) {
+			logger.error("Client's public key does not exist");
+			return null;
+		}
+
+		// Create a new message object for the public key
+		PublicKeyMessage clientHello = new PublicKeyMessage(MessageType.CLIENT_HELLO, clientUuid);
+
+		// Store the display name and public key on the payload
+		clientHello.setDisplayName(displayName);
+		clientHello.setPublicKey(publicKey);
+
+		// Send the client hello to the server
+		boolean messageSent = MessageHandler.sendMessage(clientHello, clientSocket);
+
+		// If the message could not be sent
+		if (!messageSent) {
+			logger.error("PublicKeyMessage could not be sent to the server");
+			return null;
+		}
+
 		// Get the server's display name and uuid
 		UUID serverUuid = serverHello.getSender();
 		String serverDisplayName = serverHello.getDisplayName();
@@ -75,6 +105,7 @@ public class ClientKeyExchange {
 		logger.info("Connected to server with display name: {} and UUID: {}", serverUuid, serverDisplayName);
 
 		// Return the connection information for the server
-		return new ServerConnection(serverUuid, clientSocket, serverPublicKey);
+		assert serverDisplayName != null;
+		return new ServerConnection(serverUuid, serverDisplayName, serverPublicKey);
 	}
 }

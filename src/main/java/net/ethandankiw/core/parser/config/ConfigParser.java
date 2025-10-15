@@ -33,7 +33,6 @@ public class ConfigParser {
 
 	// Active config directory and reader
 	private static @Nullable FileReader reader;
-	private static @Nullable FileParser parser;
 	private static @Nullable String configDirectory;
 
 

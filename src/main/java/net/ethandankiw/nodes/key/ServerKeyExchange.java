@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageVerifier;
-import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.PublicKeyMessage;
@@ -71,7 +70,7 @@ public class ServerKeyExchange {
 
 		// If the message could not be sent
 		if (!messageSent) {
-			logger.error("PublicKeyMessage could not be sent to the server");
+			logger.error("PublicKeyMessage could not be sent to the client");
 			return null;
 		}
 
