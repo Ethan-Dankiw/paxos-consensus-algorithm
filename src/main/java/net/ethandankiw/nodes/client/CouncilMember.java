@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.client;
 
 import java.io.InputStream;
 import java.net.Socket;
+import java.util.List;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +22,7 @@ import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.NetworkConfigMessage;
 import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.records.ClientNetworkConfig;
 import net.ethandankiw.data.records.ServerConnection;
 import net.ethandankiw.nodes.key.ClientKeyExchange;
 
@@ -55,74 +57,68 @@ public class CouncilMember {
 		Integer port = ClientConfigManager.getServerPort();
 
 		// Make a connection to the server
-		Socket client = createServerConnection(host, port);
+		Socket connection = createServerConnection(host, port);
 
 		// If there is no connection to the server
-		if (client == null) {
+		if (connection == null) {
 			logger.error("Unable to make a connection to the server");
 			return;
 		}
 
 		// Perform public key handshake with the server
-		ServerConnection serverConnection = ClientKeyExchange.performHandshake(client, uuid, DISPLAY_NAME);
+		ServerConnection connectionInfo = ClientKeyExchange.performHandshake(connection, uuid, DISPLAY_NAME);
 
 		// If the handshake was not successful
-		if (serverConnection == null) {
+		if (connectionInfo == null) {
 			logger.error("Unable to perform public key handshake with server");
+			closeServerConnection(connection);
 			return;
 		}
 
 		// Store the connection information
-		CouncilMember.serverConnection = serverConnection;
-
-		// Log that the client is waiting for the network config
-		logger.debug("Waiting for network config from server...");
+		serverConnection = connectionInfo;
 
 		// Receive the network config from the server
-		NetworkConfigMessage configMessage = (NetworkConfigMessage) MessageHandler.receiveMessage(client);
+		NetworkConfigMessage configMessage = NetworkConfigReceiver.receiveNetworkConfig(connectionInfo, connection);
 
-		// If the message does not exist
+		// If the network config does not exist
 		if (configMessage == null) {
-			logger.error("Unable to parse server message");
+			logger.error("Network config message does not exist");
+			closeServerConnection(connection);
 			return;
 		}
 
-		// Verify that the message is valid
-		boolean valid = MessageVerifier.verify(configMessage, serverConnection.publicKey());
+		// Get the network config string from the config message
+		String networkConfig = configMessage.getRawConfig();
 
-		// If the payload is invalid
-		if (!valid) {
-			logger.error("Unable to verify server response message");
+		// If the config message does not contain the network config
+		if (networkConfig == null) {
+			logger.error("Network config message does not contains the network config");
+			closeServerConnection(connection);
 			return;
 		}
 
-		// Decrypt the message payload using the client's private key
-		boolean decrypted = MessageSecurity.decryptPayload(configMessage);
+		// Parse the config message into a list of client network configs
+		List<ClientNetworkConfig> configs = NetworkConfigParser.parseNetworkConfig(networkConfig);
 
-		// If the payload could not be decrypted
-		if (!decrypted) {
-			logger.error("Unable to decrypt server response message");
+		// If the list of configs could not be parsed
+		if (configs == null) {
+			logger.error("Network config could not be parsed into client network configs");
+			closeServerConnection(connection);
 			return;
 		}
 
-		// Get the UUID and Config from the message
-		String responseUuid = configMessage.getRawReceiverUuid();
-		String responseConfig = configMessage.getRawConfig();
+		// Load the network config into the config manager
+		ClientConfigManager.loadNetworkConfigs(configs);
 
-		// If the UUID or Config do not exist
-		if (responseUuid == null || responseConfig == null) {
-			logger.error("Server response message is missing required fields");
-			return;
+		// Print the nodes in the network
+		logger.debug("Network Configuration");
+		for (ClientNetworkConfig config : configs) {
+			logger.trace("{}, {}:{}", config.uuid(), config.host(), config.port());
 		}
-
-		// Log the UUID the CouncilMember has been assigned
-		logger.info("CouncilMember has been assigned the UUID of {}", responseUuid);
-
-		// DEBUG: Log the received network config
-		logger.debug("Decrypted Config: {}", responseConfig);
 
 		// Close the connection to the server
-		closeServerConnection(client);
+		closeServerConnection(connection);
 	}
 
 

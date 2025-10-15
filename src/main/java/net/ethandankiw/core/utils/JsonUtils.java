@@ -1,6 +1,8 @@
 package net.ethandankiw.core.utils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
@@ -103,5 +105,27 @@ public class JsonUtils {
 
 		// Return the result map
 		return result;
+	}
+
+	/**
+	 * Retrieve a nested JSON array from a parsed JSON map.
+	 *
+	 * @param json the JSON map to read from (cannot be {@code null})
+	 * @param jsonKey the property name to look up (cannot be {@code null})
+	 * @return the nested array as a {@code List<?>}, or {@code null} if the key is missing or not a List.
+	 * Logs a descriptive error if the type is wrong.
+	 */
+	public static @Nullable List<Object> getList(@NotNull Map<?, ?> json, @NotNull String jsonKey) {
+		// Get the value from the json
+		Object jsonValue = json.get(jsonKey);
+
+		// If the value is not a List
+		if (!(jsonValue instanceof List<?>)) {
+			logger.error("Expected list (JSON array) for key '{}' but found {}", jsonKey, jsonValue);
+			return null;
+		}
+
+		// Create an object list
+		return new ArrayList<>((List<?>) jsonValue);
 	}
 }

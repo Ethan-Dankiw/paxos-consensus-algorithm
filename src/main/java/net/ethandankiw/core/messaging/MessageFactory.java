@@ -35,7 +35,7 @@ public class MessageFactory {
 
 		// If the string could not be parsed
 		if (!(parsedJson instanceof Map<?, ?> json)) {
-			logger.error("Parsed JSON message does not contain a publicKey-value map");
+			logger.error("Parsed JSON message does not contain a key-value map");
 			return null;
 		}
 

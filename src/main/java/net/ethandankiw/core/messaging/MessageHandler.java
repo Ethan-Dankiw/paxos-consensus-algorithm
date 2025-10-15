@@ -21,6 +21,7 @@ public class MessageHandler {
 	private MessageHandler() {
 	}
 
+
 	/**
 	 * Send a message to a connected socket
 	 *
@@ -66,6 +67,7 @@ public class MessageHandler {
 		return true;
 	}
 
+
 	/**
 	 * Receive a message from a connected socket
 	 *
@@ -101,6 +103,42 @@ public class MessageHandler {
 		}
 
 		// Return the message
+		return message;
+	}
+
+
+	/**
+	 * Receive, verify and decrypt a message from a connected socket
+	 */
+	public static @Nullable GenericMessage receiveMessage(@NotNull Socket sender, @NotNull String publicKey) {
+		// Log that the client is waiting for the network config
+		logger.debug("Waiting for message from server...");
+
+		// Receive a message
+		GenericMessage message = MessageHandler.receiveMessage(sender);
+
+		// If the message could not be received
+		if (message == null) {
+			logger.error("No message was received");
+			return null;
+		}
+
+		// Log that the client is decrypting the received message
+		logger.trace("Decrypting received server message...");
+
+		// Safely decrypt the message, by first verifying the message payload
+		boolean decrypted = MessageSecurity.decryptMessage(message, publicKey);
+
+		// If the message could not be decrypted
+		if (!decrypted) {
+			logger.error("Could not decrypt the message");
+			return null;
+		}
+
+		// Log that the client is decrypting the received message
+		logger.trace("Successfully decrypted server message");
+
+		// Return the decrypted message
 		return message;
 	}
 }

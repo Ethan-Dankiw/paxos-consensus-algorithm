@@ -1,6 +1,5 @@
 package net.ethandankiw.data.records;
 
-import java.net.Socket;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
@@ -9,14 +8,28 @@ import org.jetbrains.annotations.NotNull;
  * Store the client network configuration details
  *
  * @param uuid the UUID of the client
- * @param socket the Socket of the client
  * @param host the host address of the client
  * @param port the port number the client is listening on
  * @param publicKey the public key of the client
  */
 @SuppressWarnings("ClassWithoutLogger")
-public record ClientNetworkConfig(@NotNull String uuid, @NotNull Socket socket, @NotNull String host, int port,
-								  @NotNull String publicKey) {
+public record ClientNetworkConfig(@NotNull String uuid, @NotNull String host, int port, @NotNull String publicKey) {
+
+	/**
+	 * Stringify a list of client network configurations as a JSON array string: "[{"uuid":...}, {"uuid":...}, ...]"
+	 *
+	 * @param configs the list of client network configurations to stringify
+	 * @return the stringified list of client network configurations
+	 */
+	public static @NotNull String stringifyList(@NotNull List<ClientNetworkConfig> configs) {
+		// Convert each config to its stringified form and join them with commas, wrapped in array brackets.
+		return configs.stream()
+				.map(ClientNetworkConfig::stringify)
+				.reduce("[", (a, b) -> a.equals("[") ? a + b : a + ", " + b)
+				.concat("]");
+	}
+
+
 	/**
 	 * Stringify the client network config as "{"uuid":uuid,"host":host,"port":port,"publicKey":publicKey}"
 	 *
@@ -50,20 +63,5 @@ public record ClientNetworkConfig(@NotNull String uuid, @NotNull Socket socket, 
 
 		// Return the stringified config
 		return builder.toString();
-	}
-
-	/**
-	 * Stringify a list of client network configurations as a JSON array string:
-	 * "[{"uuid":...}, {"uuid":...}, ...]"
-	 *
-	 * @param configs the list of client network configurations to stringify
-	 * @return the stringified list of client network configurations
-	 */
-	public static @NotNull String stringifyList(@NotNull List<ClientNetworkConfig> configs) {
-		// Convert each config to its stringified form and join them with commas, wrapped in array brackets.
-		return configs.stream()
-				.map(ClientNetworkConfig::stringify)
-				.reduce("[", (a, b) -> a.equals("[") ? a + b : a + ", " + b)
-				.concat("]");
 	}
 }

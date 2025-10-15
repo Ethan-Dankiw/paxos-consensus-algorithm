@@ -88,14 +88,22 @@ public class NameServer {
 		// Stringify the client network config
 		String configString = ClientNetworkConfig.stringifyList(clientNetworkConfigs);
 
-		// For each of the client network config records
-		for (ClientNetworkConfig config : clientNetworkConfigs) {
+		// Get the list of client sockets
+		List<Socket> clientSockets = ServerConnectionHandler.getClientSockets();
+
+		// Index into the client network configs
+		int idx = 0;
+
+		// For each of the client sockets
+		for (Socket clientSocket : clientSockets) {
+			// Get a config from the list
+			ClientNetworkConfig config = clientNetworkConfigs.get(idx++);
+
 			// Log that a network config message is being sent
 			logger.debug("Generating network config for client: {}", config.uuid());
 
 			// Get the client's UUID, socket, and public key
 			String uuid = config.uuid();
-			Socket clientSocket = config.socket();
 			String publicKey = config.publicKey();
 
 			// Generate a NetworkConfigMessage
@@ -136,6 +144,9 @@ public class NameServer {
 				logger.error("Unable to close server-side client connection for client: {}", uuid);
 			}
 		}
+
+		// Close all the clients once done
+		closeAllClients();
 	}
 
 
@@ -185,7 +196,6 @@ public class NameServer {
 		for (ClientConnection client : clients) {
 			// Get the client's UUID, socket, and public key
 			UUID uuid = client.uuid();
-			Socket socket = client.socket();
 			String key = client.publicKey();
 
 			// Get the connection info for this client
@@ -195,7 +205,7 @@ public class NameServer {
 			nodeIndex++;
 
 			// Create a ClientNetworkConfig record for this client
-			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), socket, host, port, key);
+			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), host, port, key);
 
 			// Add the record to the list
 			clientNetworkConfigs.add(clientNetworkConfig);

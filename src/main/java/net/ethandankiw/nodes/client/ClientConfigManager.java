@@ -1,14 +1,13 @@
 package net.ethandankiw.nodes.client;
 
 import java.util.List;
-import java.util.Map;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.parser.config.ConfigParser;
+import net.ethandankiw.data.records.ClientNetworkConfig;
 import net.ethandankiw.data.records.ConnectionInfo;
 
 public class ClientConfigManager {
@@ -16,6 +15,8 @@ public class ClientConfigManager {
 	public static final Logger logger = LoggerFactory.getLogger(ClientConfigManager.class);
 
 	private static @Nullable ConnectionInfo serverConfig;
+
+	private static @Nullable List<ClientNetworkConfig> networkConfigs;
 
 
 	private ClientConfigManager() {
@@ -28,7 +29,6 @@ public class ClientConfigManager {
 	 * @return boolean for if the config file was parsed successfully
 	 */
 	public static boolean init() {
-
 
 		// Initialise config utils
 		boolean initialised = ConfigParser.init();
@@ -55,6 +55,23 @@ public class ClientConfigManager {
 		return true;
 	}
 
+
+	/**
+	 * Load the list of network configs
+	 */
+	public static void loadNetworkConfigs(List<ClientNetworkConfig> configs) {
+		networkConfigs = configs;
+	}
+
+
+	/**
+	 * Get the list of network configs
+	 */
+	public static @Nullable List<ClientNetworkConfig> getNetworkConfigs() {
+		return networkConfigs;
+	}
+
+
 	/**
 	 * Get the server host from the server config
 	 *
@@ -70,6 +87,7 @@ public class ClientConfigManager {
 		// Return the host from the connection entry in the server config
 		return serverConfig.host();
 	}
+
 
 	/**
 	 * Get the server port from the server config

@@ -1,6 +1,8 @@
 package net.ethandankiw.core.parser.json;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -67,6 +69,7 @@ public class JsonParser {
 		// Parse according to the type
 		return switch (current) {
 			case LEFT_BRACE -> parseObject();
+			case LEFT_BRACKET -> parseArray();
 			case STRING -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
@@ -82,10 +85,70 @@ public class JsonParser {
 				JsonToken token = tokenizer.consumeToken();
 				yield Boolean.valueOf(Objects.requireNonNull(token).value());
 			}
-			case RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> null;
+			case RIGHT_BRACE, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> {
+				logger.error("Cannot parse JSON string as the input starts with invalid characters");
+				yield null;
+			}
 		};
 	}
 
+
+	/**
+	 * Parse a JSON array from the tokenizer.
+	 *
+	 * @return Parsed array as a List<Object>, or null if parsing failed.
+	 */
+	private @Nullable List<Object> parseArray() {
+		// 1. Consume '['
+		tokenizer.consumeToken();
+
+		// Create the array list
+		List<Object> array = new ArrayList<>();
+
+		// 2. Look for ']' right away (empty array check)
+		JsonTokenType peek = tokenizer.peekType();
+		if (peek == JsonTokenType.RIGHT_BRACKET) {
+			tokenizer.consumeToken(); // Consume ']'
+			return array;
+		}
+
+		// 3. Loop to parse elements
+		while (true) {
+			// Recursively parse the value of the array element
+			Object value = parseValue();
+
+			// If the value could not be parsed
+			if (value == null) {
+				logger.error("Expected array value but found null or invalid token");
+				return null;
+			}
+
+			// Add the value to the list
+			array.add(value);
+
+			// Check for delimiter or end
+			JsonToken after = tokenizer.consumeToken();
+
+			// If the next token does not exist
+			if (after == null) {
+				logger.error("Unexpected end of JSON after array element");
+				return null;
+			}
+
+			if (after.type() == JsonTokenType.COMMA) {
+				// Continue loop
+			} else if (after.type() == JsonTokenType.RIGHT_BRACKET) {
+				// End of array
+				break;
+			} else {
+				logger.error("Expected , or ] after array element but found {}", after);
+				return null;
+			}
+		}
+
+		// Return the parsed array
+		return array;
+	}
 
 	private @Nullable Map<String, Object> parseObject() {
 		// Skip over the opening brace '{'

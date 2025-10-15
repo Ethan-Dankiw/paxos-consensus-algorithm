@@ -115,6 +115,8 @@ public class MessageSecurity {
 		return true;
 	}
 
+
+
 	/**
 	 * Decrypt all the values in a message payload
 	 *
@@ -141,6 +143,36 @@ public class MessageSecurity {
 		}
 
 		// Return that the decryption was successful
+		return true;
+	}
+
+	/**
+	 * Verify and decrypt a message
+	 *
+	 * @param message the message to verify and decrypt
+	 * @param publicKey the key used to verify the payload signature
+	 * @return boolean for if the message could be verified and decrypted
+	 */
+	public static boolean decryptMessage(@NotNull GenericMessage message, @NotNull String publicKey) {
+		// Verify the message
+		boolean verified = MessageVerifier.verify(message, publicKey);
+
+		// If the message could not be verified
+		if (!verified) {
+			logger.error("Message could not be verified");
+			return false;
+		}
+
+		// Decrypt the message payload
+		boolean decrypted = MessageSecurity.decryptPayload(message);
+
+		// If the message payload could not decrypted
+		if (!decrypted) {
+			logger.error("Message could not be decrypted");
+			return false;
+		}
+
+		// Return decryption success
 		return true;
 	}
 }
