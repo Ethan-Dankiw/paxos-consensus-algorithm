@@ -18,11 +18,11 @@ class ConvertToPublicKeyTest {
 	@Test
 	void testConvertToPublicKeyWithInvalidString() {
 		// An invalid Base64 string.
-		String invalidKeyString = "not-a-valid-key";
+		String invalidKeyString = "not-a-valid-publicKey";
 		// Attempts to convert the string.
 		PublicKey key = KeyManager.parsePublicKeyString(invalidKeyString);
 		// Asserts that the conversion fails and returns null.
-		Assertions.assertNull(key, "Conversion should fail for an invalid key string.");
+		Assertions.assertNull(key, "Conversion should fail for an invalid publicKey string.");
 	}
 
 	// Tests a successful conversion from a string to a public key.
@@ -34,16 +34,16 @@ class ConvertToPublicKeyTest {
 		String keyString = KeyManager.getEncodedPublicKey();
 		// Converts the string to a public key.
 		PublicKey key = KeyManager.parsePublicKeyString(keyString);
-		// Asserts that the resulting key is not null.
+		// Asserts that the resulting publicKey is not null.
 		Assertions.assertNotNull(key, "The converted public key should not be null.");
 	}
 
 	@Test
 	void testConvertToPublicKeyWithInvalidSpec() {
-		// A valid Base64 string, but not a valid key
-		String invalidKeySpec = Base64.getEncoder().encodeToString("not a key".getBytes());
+		// A valid Base64 string, but not a valid publicKey
+		String invalidKeySpec = Base64.getEncoder().encodeToString("not a publicKey".getBytes());
 		PublicKey key = KeyManager.parsePublicKeyString(invalidKeySpec);
-		Assertions.assertNull(key, "Should be null for an invalid key specification.");
+		Assertions.assertNull(key, "Should be null for an invalid publicKey specification.");
 	}
 
 	@Test

@@ -9,6 +9,6 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SuiteDisplayName("Message Signer")
 @SelectPackages("core.message.signer")
 @IncludeClassNamePatterns(".*Test")
-public class _MessageSignerTestType {
+public class _MessageSecurityTestType {
 
 }

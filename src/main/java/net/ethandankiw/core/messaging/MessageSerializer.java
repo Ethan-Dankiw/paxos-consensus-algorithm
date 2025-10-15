@@ -69,7 +69,7 @@ public class MessageSerializer {
 		// Create a new string builder
 		StringBuilder builder = new StringBuilder();
 
-		// Add the payload key
+		// Add the payload publicKey
 		builder.append(String.format("\"%s\":", MessageGlobals.MESSAGE_PAYLOAD_KEY));
 
 		// Add the payload value

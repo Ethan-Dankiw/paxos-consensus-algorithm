@@ -16,12 +16,12 @@ class SerializeTest {
 		UUID uuid = UUID.randomUUID();
 		PublicKeyMessage message = new PublicKeyMessage(MessageType.CLIENT_HELLO, uuid);
 		message.setDisplayName("test");
-		message.setPublicKey("key");
+		message.setPublicKey("publicKey");
 		message.setSignature("sig");
 		message.setTimestamp(12345L);
 
 		String expected = String.format("{\"type\":\"CLIENT_HELLO\",\"sender\":\"%s\"," +
-				"\"payload\":{\"display_name\":\"test\", \"public_key\":\"key\"}," +
+				"\"payload\":{\"display_name\":\"test\", \"public_key\":\"publicKey\"}," +
 				"\"signature\":\"sig\",\"timestamp\":12345}", uuid);
 		String actual = MessageSerializer.serialize(message);
 

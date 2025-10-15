@@ -9,12 +9,12 @@ import net.ethandankiw.core.utils.JsonUtils;
 
 class GetLongTest {
 
-	private final Map<String, Object> testMap = Map.of("key", 123L, "numberKey", 456, "wrongType", "value");
+	private final Map<String, Object> testMap = Map.of("publicKey", 123L, "numberKey", 456, "wrongType", "value");
 
 
 	@Test
 	void testGetLongSuccess() {
-		Long value = JsonUtils.getLong(testMap, "key");
+		Long value = JsonUtils.getLong(testMap, "publicKey");
 		Assertions.assertEquals(123L, value);
 	}
 

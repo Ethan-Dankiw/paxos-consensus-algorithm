@@ -1,5 +1,6 @@
 package net.ethandankiw.core.utils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,9 +20,9 @@ public class MapUtils {
 	}
 
 
-	public static @NotNull Map<String, String> splitLines(@NotNull List<String> lines, @NotNull String separator) {
-		// Define the config key value map
-		Map<String, String> config = new HashMap<>();
+	public static @NotNull List<Map.Entry<String, String>> splitLines(@NotNull List<String> lines, @NotNull String separator) {
+		// Define the config publicKey value map
+		List<Map.Entry<String, String>> config = new ArrayList<>();
 
 		// Loop over the lines in the config
 		for (String line : lines) {
@@ -34,8 +35,8 @@ public class MapUtils {
 				continue;
 			}
 
-			// Put the key value pair into the config map
-			config.put(keyValue.getKey(), keyValue.getValue());
+			// Ad the key value pair to the config list
+			config.add(keyValue);
 		}
 
 		// Return the mapped config
@@ -46,7 +47,7 @@ public class MapUtils {
 	public static @Nullable Map.Entry<String, String> splitLine(@NotNull String line, @NotNull String separator) {
 		// Check for invalid line
 		if (line.isBlank()) {
-			logger.warn("Unable to split key value pair for empty line");
+			logger.warn("Unable to split publicKey value pair for empty line");
 			return null;
 		}
 
@@ -65,11 +66,11 @@ public class MapUtils {
 			return null;
 		}
 
-		// Get the key and value
+		// Get the publicKey and value
 		String key = split[0].trim().toLowerCase(Locale.ENGLISH);
 		String value = split[1].trim();
 
-		// Return a key value entry for a map
+		// Return a publicKey value entry for a map
 		return Map.entry(key, value);
 	}
 }

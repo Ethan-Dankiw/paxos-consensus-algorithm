@@ -1,7 +1,7 @@
 package core.message.signer;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSigner;
+import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.data.records.MessageSignature;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -17,7 +17,7 @@ class SignTest {
 	// Tests that a string can be successfully signed.
 	@Test
 	void testSignString() {
-		MessageSignature signature = MessageSigner.sign("test data");
+		MessageSignature signature = MessageSecurity.signData("test data");
 		Assertions.assertNotNull(signature);
 	}
 }

@@ -1,5 +1,6 @@
 package net.ethandankiw.data.records;
 
+import java.net.Socket;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
@@ -8,14 +9,16 @@ import org.jetbrains.annotations.NotNull;
  * Store the client network configuration details
  *
  * @param uuid the UUID of the client
+ * @param socket the Socket of the client
  * @param host the host address of the client
  * @param port the port number the client is listening on
- * @param key the public key of the client
+ * @param publicKey the public key of the client
  */
 @SuppressWarnings("ClassWithoutLogger")
-public record ClientNetworkConfig(@NotNull String uuid, @NotNull String host, int port, @NotNull String key) {
+public record ClientNetworkConfig(@NotNull String uuid, @NotNull Socket socket, @NotNull String host, int port,
+								  @NotNull String publicKey) {
 	/**
-	 * Stringify the client network config as "{"uuid":uuid,"host":host,"port":port,"key":key}"
+	 * Stringify the client network config as "{"uuid":uuid,"host":host,"port":port,"publicKey":publicKey}"
 	 *
 	 * @return the stringified client network config
 	 */
@@ -40,7 +43,7 @@ public record ClientNetworkConfig(@NotNull String uuid, @NotNull String host, in
 		builder.append(String.format(format, "port", this.port)).append(",");
 
 		// Add the public key
-		builder.append(String.format(format, "public_key", this.key));
+		builder.append(String.format(format, "public_key", this.publicKey));
 
 		// Add the closing brace
 		builder.append("}");

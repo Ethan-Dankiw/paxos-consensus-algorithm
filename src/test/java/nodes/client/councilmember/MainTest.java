@@ -24,7 +24,7 @@ import org.mockito.MockedStatic;
 
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageSerializer;
-import net.ethandankiw.core.messaging.MessageSigner;
+import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
@@ -40,7 +40,7 @@ class MainTest {
 	private MockedStatic<ConfigParser> configParserMock;
 	private MockedStatic<ClientSocketUtils> clientSocketUtilsMock;
 	private MockedStatic<OutputStreamUtils> outputStreamUtilsMock;
-	private MockedStatic<MessageSigner> messageSignerMock;
+	private MockedStatic<MessageSecurity> messageSignerMock;
 	private MockedStatic<MessageSerializer> messageSerializerMock;
 	private ServerSocket serverSocket; // A real server socket for the integration test
 
@@ -55,7 +55,7 @@ class MainTest {
 		configParserMock = mockStatic(ConfigParser.class);
 		clientSocketUtilsMock = mockStatic(ClientSocketUtils.class);
 		outputStreamUtilsMock = mockStatic(OutputStreamUtils.class);
-		messageSignerMock = mockStatic(MessageSigner.class);
+		messageSignerMock = mockStatic(MessageSecurity.class);
 		messageSerializerMock = mockStatic(MessageSerializer.class);
 	}
 
@@ -99,10 +99,10 @@ class MainTest {
 
 
 	private void setupDefaultSuccessMocks() {
-		// Enable the key manager mock if it exists and isn't closed
+		// Enable the publicKey manager mock if it exists and isn't closed
 		if (keyManagerMock != null && !keyManagerMock.isClosed()) {
 			keyManagerMock.when(KeyManager::generateKeys).thenReturn(true);
-			keyManagerMock.when(KeyManager::getEncodedPublicKey).thenReturn("test-key");
+			keyManagerMock.when(KeyManager::getEncodedPublicKey).thenReturn("test-publicKey");
 		}
 
 		// Enable the config parser mock if it exists and isn't closed
@@ -137,7 +137,7 @@ class MainTest {
 
 		// Enable the message signer mock if it exists and isn't closed
 		if (messageSignerMock != null && !messageSignerMock.isClosed()) {
-			messageSignerMock.when(() -> MessageSigner.sign(anyString())).thenReturn(mock(MessageSignature.class));
+			messageSignerMock.when(() -> MessageSecurity.signData(anyString())).thenReturn(mock(MessageSignature.class));
 		}
 	}
 
@@ -231,7 +231,7 @@ class MainTest {
 	@Test
 	void testMain_messageSigningFails() {
 		setupDefaultSuccessMocks();
-		messageSignerMock.when(() -> MessageSigner.sign(anyString())).thenReturn(null);
+		messageSignerMock.when(() -> MessageSecurity.signData(anyString())).thenReturn(null);
 		CouncilMember.main(new String[] {});
 		assertTrue(errContent.toString().contains("Message payload could not be signed"));
 	}

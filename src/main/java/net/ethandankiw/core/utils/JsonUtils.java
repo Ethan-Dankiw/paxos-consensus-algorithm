@@ -22,7 +22,7 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param key the property name to look up (cannot be {@code null})
-	 * @return the value as a {@code String}, or {@code null} if the key is missing or the value is not a string. Logs a
+	 * @return the value as a {@code String}, or {@code null} if the publicKey is missing or the value is not a string. Logs a
 	 * descriptive error if the type is wrong.
 	 */
 	public static @Nullable String getString(@NotNull Map<?, ?> json, @NotNull String key) {
@@ -31,7 +31,7 @@ public class JsonUtils {
 
 		// If the value is not a string
 		if (!(value instanceof String str)) {
-			logger.error("Expected string for key '{}' but found {}", key, value);
+			logger.error("Expected string for publicKey '{}' but found {}", key, value);
 			return null;
 		}
 
@@ -45,7 +45,7 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param key the property name to look up (cannot be {@code null})
-	 * @return the value as a {@code Long}, or {@code null} if the key is missing or cannot be converted to a number.
+	 * @return the value as a {@code Long}, or {@code null} if the publicKey is missing or cannot be converted to a number.
 	 * Logs a descriptive error if the type is wrong.
 	 */
 	public static @Nullable Long getLong(@NotNull Map<?, ?> json, @NotNull String key) {
@@ -63,7 +63,7 @@ public class JsonUtils {
 		}
 
 		// If the value is not a valid number
-		logger.error("Expected long for key '{}' but found {}", key, value);
+		logger.error("Expected long for publicKey '{}' but found {}", key, value);
 		return null;
 	}
 
@@ -73,7 +73,7 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param jsonKey the property name to look up (cannot be {@code null})
-	 * @return the nested object as a {@code Map<String,Object>}, or {@code null} if the key is missing or not a map.
+	 * @return the nested object as a {@code Map<String,Object>}, or {@code null} if the publicKey is missing or not a map.
 	 * Logs a descriptive error if the type is wrong.
 	 */
 	public static @Nullable Map<String, String> getMap(@NotNull Map<?, ?> json, @NotNull String jsonKey) {
@@ -82,22 +82,22 @@ public class JsonUtils {
 
 		// If the value, is not a map
 		if (!(jsonValue instanceof Map<?, ?> map)) {
-			logger.error("Expected map for key '{}' but found {}", jsonKey, jsonValue);
+			logger.error("Expected map for publicKey '{}' but found {}", jsonKey, jsonValue);
 			return null;
 		}
 
-		// Create a map with string key and value
+		// Create a map with string publicKey and value
 		Map<String, String> result = new HashMap<>();
 
-		// Check that each value of the map, is a string key and value
+		// Check that each value of the map, is a string publicKey and value
 		for (Map.Entry<?, ?> entry : map.entrySet()) {
-			// If the entry key and value are not string
+			// If the entry publicKey and value are not string
 			if (!(entry.getKey() instanceof String key) || !(entry.getValue() instanceof String value)) {
-				logger.error("Map does not have string key and value");
+				logger.error("Map does not have string publicKey and value");
 				return null;
 			}
 
-			// Put the key value on the map
+			// Put the publicKey value on the map
 			result.put(key, value);
 		}
 

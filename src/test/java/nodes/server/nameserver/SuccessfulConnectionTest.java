@@ -47,7 +47,7 @@ class SuccessfulConnectionTest {
 		inputStreamUtilsMock.when(() -> InputStreamUtils.getInputStream(any(Socket.class))).thenReturn(mock(InputStream.class));
 		inputStreamUtilsMock.when(() -> InputStreamUtils.readInputStream(any(InputStream.class))).thenReturn("valid message");
 		messageFactoryMock.when(() -> MessageFactory.fromJson(anyString())).thenReturn(mock(PublicKeyMessage.class));
-		messageVerifierMock.when(() -> MessageVerifier.verify(any(PublicKeyMessage.class))).thenReturn(true);
+		messageVerifierMock.when(() -> MessageVerifier.verify(any(), any())).thenReturn(true);
 		clientSocketUtilsMock.when(() -> ClientSocketUtils.closeConnection(any(Socket.class))).thenReturn(true);
 
 		// Act: Invoke the private handleClient method

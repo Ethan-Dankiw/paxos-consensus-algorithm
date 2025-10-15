@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.socket.ServerSocketUtils;
+import net.ethandankiw.data.records.ConnectionInfo;
 
 public class ServerSocketManager {
 
@@ -34,7 +35,7 @@ public class ServerSocketManager {
 	 */
 	public static boolean init() {
 		// Get the connection information from the server config
-		Map.Entry<String, Integer> connection = ServerConfigManager.getServerConfigValue("connection");
+		ConnectionInfo connection = ServerConfigManager.getServerConnectionInfo();
 
 		// If the connection information exists
 		if (connection == null) {
@@ -43,8 +44,8 @@ public class ServerSocketManager {
 		}
 
 		// Store the host and port in member fields
-		host = connection.getKey();
-		port = connection.getValue();
+		host = connection.host();
+		port = connection.port();
 
 		// Return that it was set
 		return true;

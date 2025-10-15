@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.server;
 
 import java.io.InputStream;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -15,18 +16,24 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageFactory;
+import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageVerifier;
+import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.InputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
+import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.records.ClientConnection;
+import net.ethandankiw.nodes.key.ServerKeyExchange;
 
 public class ServerConnectionHandler {
 
 	public static final Logger logger = LoggerFactory.getLogger(ServerConnectionHandler.class);
 
 	// Thread-safe map to store persistent client connections
-	private static final ConcurrentHashMap<UUID, Map.Entry<Socket, String>> clients = new ConcurrentHashMap<>();
+	private static final List<ClientConnection> clients = Collections.synchronizedList(new ArrayList<>());
 
 	// Countdown latch for parsed client connections
 	private static @Nullable CountDownLatch latch;
@@ -46,60 +53,18 @@ public class ServerConnectionHandler {
 	}
 
 
-	public static void handleClientConnection(@NotNull Socket client) {
-		// Generate a UUID for the client
-		UUID uuid = UuidUtils.generate();
+	public static void handleClientConnection(@NotNull Socket clientSocket) {
+		// Exchange keys with the client
+		ClientConnection connection = ServerKeyExchange.performHandshake(clientSocket);
 
-		// Log that the client has connected
-		logger.info("Client has been assigned the UUID: {}", uuid);
-
-		// Get the input steam for the client socket (client -> server communication)
-		InputStream stream = InputStreamUtils.getInputStream(client);
-
-		// If the input stream does not exist
-		if (stream == null) {
-			logger.error("Unable to retrieve public key from the client as the input stream does not exist");
-			return;
-		}
-
-		// Read from the input stream
-		String input = InputStreamUtils.readInputStream(stream);
-
-		// If there is no input data from the client
-		if (input == null) {
-			logger.error("No data was sent from the client");
-			return;
-		}
-
-		// Create a PublicKeyMessage object from the input data
-		PublicKeyMessage message = (PublicKeyMessage) MessageFactory.fromJson(input);
-
-		// If the message does not exist
-		if (message == null) {
-			logger.error("Unable to parse client message");
-			return;
-		}
-
-		// Verify that the message is valid
-		boolean valid = MessageVerifier.verify(message);
-
-		// If the payload is invalid
-		if (!valid) {
-			logger.error("Unable to verify client message");
-			return;
-		}
-
-		// Get the public key from the message
-		String publicKey = message.getPublicKey();
-
-		// If the public key does not exist
-		if (publicKey == null) {
-			logger.error("Client did not send a public key");
+		// If the handshake could not be established
+		if (connection == null) {
+			logger.error("Unable to perform public key handshake with client");
 			return;
 		}
 
 		// Store the client connection in the map
-		clients.put(uuid, Map.entry(client, publicKey));
+		clients.add(connection);
 
 		// Decrement the latch count if it exists
 		if (latch != null) {
@@ -145,21 +110,18 @@ public class ServerConnectionHandler {
 
 
 	/**
-	 * Get an unmodifiable view of the connected clients
+	 * Get a list of the connected clients
 	 *
-	 * @return map of connected clients (UUID -> [Socket, PublicKey])
+	 * @return list of connected clients
 	 */
-	public static @NotNull Map<UUID, Map.Entry<Socket, String>> getClients() {
-		return Collections.unmodifiableMap(clients);
+	public static @NotNull List<ClientConnection> getClients() {
+		return Collections.unmodifiableList(clients);
 	}
 
-
 	/**
-	 * Get a list of the connected client's sockets
-	 *
-	 * @return list of connected client sockets
+	 * Get a list of client sockets
 	 */
 	public static @NotNull List<Socket> getClientSockets() {
-		return clients.values().stream().map(Map.Entry::getKey).toList();
+		return clients.stream().map((ClientConnection::socket)).toList();
 	}
 }

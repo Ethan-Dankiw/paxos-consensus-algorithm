@@ -42,8 +42,8 @@ class VerifyTest {
 	@Test
 	void testVerifyWithInvalidPublicKey() {
 		// An invalid public key string.
-		String invalidKey = "invalid-public-key";
-		// Tries to verify with the invalid key.
+		String invalidKey = "invalid-public-publicKey";
+		// Tries to verify with the invalid publicKey.
 		boolean result = KeyManager.verify(data, signature, invalidKey);
 		// Asserts that verification fails.
 		Assertions.assertFalse(result, "Verification should fail with an invalid public key.");
@@ -55,7 +55,7 @@ class VerifyTest {
 		// Verifies the data with a valid signature and public key.
 		boolean result = KeyManager.verify(data, signature, publicKey);
 		// Asserts that the verification is successful.
-		Assertions.assertTrue(result, "Verification should be successful with valid data, signature, and key.");
+		Assertions.assertTrue(result, "Verification should be successful with valid data, signature, and publicKey.");
 	}
 
 	@Test

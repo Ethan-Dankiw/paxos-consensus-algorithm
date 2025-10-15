@@ -4,7 +4,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -12,14 +11,15 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSigner;
+import net.ethandankiw.core.messaging.MessageHandler;
+import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.ServerSocketUtils;
-import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.NetworkConfigMessage;
+import net.ethandankiw.data.records.ClientConnection;
 import net.ethandankiw.data.records.ClientNetworkConfig;
+import net.ethandankiw.data.records.ConnectionInfo;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class NameServer {
@@ -72,17 +72,8 @@ public class NameServer {
 		// Log that all clients have connected
 		logger.info("All expected clients have connected");
 
-		// Get all the connected clients
-		Map<UUID, Map.Entry<Socket, String>> clients = ServerConnectionHandler.getClients();
-
-		// If no clients are connected
-		if (clients.isEmpty()) {
-			logger.error("Connected client information does not exist");
-			return;
-		}
-
 		// Format a list of ClientNetworkConfig records from the connected clients and network config
-		List<ClientNetworkConfig> clientNetworkConfigs = formatClientNetworkConfig(clients);
+		List<ClientNetworkConfig> clientNetworkConfigs = formatClientNetworkConfig();
 
 		// If the client network config does not exist
 		if (clientNetworkConfigs == null) {
@@ -94,44 +85,41 @@ public class NameServer {
 		// Log that the client network configs have been created
 		logger.trace("Generated network config for {} clients", clientNetworkConfigs.size());
 
-		// Generate a UUID for the NameServer
-		UUID serverUuid = UuidUtils.generate();
+		// Stringify the client network config
+		String configString = ClientNetworkConfig.stringifyList(clientNetworkConfigs);
 
-		// For each connected client
-		for (Map.Entry<UUID, Map.Entry<Socket, String>> clientEntry : clients.entrySet()) {
+		// For each of the client network config records
+		for (ClientNetworkConfig config : clientNetworkConfigs) {
 			// Log that a network config message is being sent
-			logger.debug("Generating network config for client: {}", clientEntry.getKey());
+			logger.debug("Generating network config for client: {}", config.uuid());
 
 			// Get the client's UUID, socket, and public key
-			UUID uuid = clientEntry.getKey();
-			Socket client = clientEntry.getValue().getKey();
-			String key = clientEntry.getValue().getValue();
+			String uuid = config.uuid();
+			Socket clientSocket = config.socket();
+			String publicKey = config.publicKey();
 
 			// Generate a NetworkConfigMessage
-			NetworkConfigMessage message = new NetworkConfigMessage(MessageType.NETWORK_CONFIG, serverUuid);
+			NetworkConfigMessage message = new NetworkConfigMessage(MessageType.NETWORK_CONFIG, ServerConfigManager.getUuid());
 
-			// Encrypt the uuid and config using the client's public key
-			String encryptedUuid = KeyManager.encrypt(key, uuid.toString());
-			String encryptedConfig = KeyManager.encrypt(key, ClientNetworkConfig.stringifyList(clientNetworkConfigs));
+			// Store the uuid and network config in the message payload
+			message.setReceiverUuid(uuid);
+			message.setConfig(configString);
 
-			// If either the encrypted uuid or config do not exist
-			if (encryptedUuid == null || encryptedConfig == null) {
+			// Encrypt the message payload using the client's public key
+			boolean encrypted = MessageSecurity.encryptPayload(message, publicKey);
+
+			// If the message could not be encrypted
+			if (!encrypted) {
 				logger.error("Unable to encrypt the network config message for client: {}", uuid);
 				closeAllClients();
 				return;
 			}
 
-			// Store the UUID of the receiver in the message
-			message.setReceiverUuid(encryptedUuid);
-
-			// Store the network config in the message
-			message.setConfig(encryptedConfig);
-
 			// Sign and send the message
-			boolean sent = MessageSigner.signAndSendMessage(message, client);
+			boolean messageSent = MessageHandler.sendMessage(message, clientSocket);
 
 			// If the message was not sent
-			if (!sent) {
+			if (!messageSent) {
 				logger.error("Unable to send the network config message to client: {}", uuid);
 				closeAllClients();
 				return;
@@ -141,7 +129,7 @@ public class NameServer {
 			logger.info("Sent network config to client: {}", uuid);
 
 			// Close the client connection
-			boolean closed = ClientSocketUtils.closeConnection(client);
+			boolean closed = ClientSocketUtils.closeConnection(clientSocket);
 
 			// If the close attempt was not successful
 			if (!closed) {
@@ -154,54 +142,60 @@ public class NameServer {
 	/**
 	 * Format a list of ClientNetworkConfig records from the connected clients and network config
 	 *
-	 * @param clients map of connected clients with their UUID, socket, and public key
 	 * @return list of ClientNetworkConfig records for each connected client, or null if formatting failed
 	 */
-	private static @Nullable List<ClientNetworkConfig> formatClientNetworkConfig(Map<UUID, Map.Entry<Socket, String>> clients) {
+	private static @Nullable List<ClientNetworkConfig> formatClientNetworkConfig() {
+		// Get all the connected clients
+		List<ClientConnection> clients = ServerConnectionHandler.getClients();
+
+		// If no clients are connected
+		if (clients.isEmpty()) {
+			logger.error("Connected client information does not exist");
+			return null;
+		}
+
 		// Get the entire network config
-		Map<String, Map.Entry<String, Integer>> networkConfig = ServerConfigManager.getNetworkConfig();
+		List<ConnectionInfo> connectionInfo = ServerConfigManager.getNetworkConnectionInfo();
 
 		// If the network config does not exist
-		if (networkConfig == null) {
+		if (connectionInfo == null) {
 			logger.error("Unable to retrieve the network config");
 			return null;
 		}
 
-		// Create a list of connection info records [host, port] from the network config
-		List<Map.Entry<String, Integer>> networkInfo = networkConfig.values().stream().toList();
-
 		// Parse a list of ClientNetworkConfig records from the network connection info
-		return parseClientNetworkInfo(clients, networkInfo);
+		return parseClientNetworkInfo(clients, connectionInfo);
 	}
 
 
 	/**
-	 * Parse a list of ClientNetworkConfig records from the connected clients and network connection info
-	 *
-	 * @param clients map of connected clients with their UUID, socket, and public key
-	 * @param connectionInfoSlots list of connection info records [host, port] from the network config
-	 * @return list of ClientNetworkConfig records for each connected client
+	 * Parse a list of ClientNetworkConfig records from the connected clients and network config
+	 * @param clients List of connected clients
+	 * @param connectionInfo List of connection info from the network config
+	 * @return List of ClientNetworkConfig records
 	 */
-	private static @NotNull List<ClientNetworkConfig> parseClientNetworkInfo(Map<UUID, Map.Entry<Socket, String>> clients, List<Map.Entry<String, Integer>> connectionInfoSlots) {
+	private static @NotNull List<ClientNetworkConfig> parseClientNetworkInfo(List<ClientConnection> clients, List<ConnectionInfo> connectionInfo) {
+		// Create a list of client network config records
 		List<ClientNetworkConfig> clientNetworkConfigs = new ArrayList<>();
 
 		// Node Index
 		int nodeIndex = 0;
 
-		// For each connected client
-		for (Map.Entry<UUID, Map.Entry<Socket, String>> clientEntry : clients.entrySet()) {
+		// For each of the clients
+		for (ClientConnection client : clients) {
 			// Get the client's UUID, socket, and public key
-			UUID uuid = clientEntry.getKey();
-			String key = clientEntry.getValue().getValue();
+			UUID uuid = client.uuid();
+			Socket socket = client.socket();
+			String key = client.publicKey();
 
 			// Get the connection info for this client
-			Map.Entry<String, Integer> connectionInfo = connectionInfoSlots.get(nodeIndex);
-			String host = connectionInfo.getKey();
-			Integer port = connectionInfo.getValue();
+			ConnectionInfo info = connectionInfo.get(nodeIndex);
+			String host = info.host();
+			Integer port = info.port();
 			nodeIndex++;
 
 			// Create a ClientNetworkConfig record for this client
-			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), host, port, key);
+			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), socket, host, port, key);
 
 			// Add the record to the list
 			clientNetworkConfigs.add(clientNetworkConfig);
@@ -245,7 +239,7 @@ public class NameServer {
 				logger.info("Connected clients: {}/{}", connectedClients, expectedClients);
 
 				// Accept a client connection on the server socket
-				threadPool.handleClient(client);
+				threadPool.acceptClientConnection(client);
 			}
 		} catch (Exception e) {
 			logger.error("An error occurred while accepting client connections.", e);

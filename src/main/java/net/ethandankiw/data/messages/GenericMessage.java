@@ -66,7 +66,7 @@ public abstract class GenericMessage {
 	/**
 	 * Store payload information during message parsing
 	 *
-	 * @param payload key-value map for the message payload
+	 * @param payload publicKey-value map for the message payload
 	 * @param signature signature of the payload
 	 * @param timestamp timestamp the signature was made
 	 */
@@ -141,6 +141,15 @@ public abstract class GenericMessage {
 		return this.payload;
 	}
 
+	/**
+	 * Store the entire payload map
+	 *
+	 * @param payload publicKey-value map for the message payload
+	 */
+	public void setPayload(@NotNull Map<String, String> payload) {
+		this.payload = payload;
+	}
+
 
 	/**
 	 * @return a value from the payload
@@ -152,9 +161,9 @@ public abstract class GenericMessage {
 
 
 	/**
-	 * Stores a key-value pair in the payload
+	 * Stores a publicKey-value pair in the payload
 	 *
-	 * @param key JSON key
+	 * @param key JSON publicKey
 	 * @param value JSON value
 	 */
 	protected void setPayloadValue(@NotNull String key, @NotNull String value) {

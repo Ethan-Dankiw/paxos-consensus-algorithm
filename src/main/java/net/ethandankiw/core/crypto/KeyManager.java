@@ -56,7 +56,7 @@ public class KeyManager {
 	/**
 	 * Retrieve the generated public key that has been base64 encoded
 	 *
-	 * @return public key that has been base64 encoded (null if key does not exist, or cannot be encoded)
+	 * @return public key that has been base64 encoded (null if publicKey does not exist, or cannot be encoded)
 	 */
 	public static @Nullable String getEncodedPublicKey() {
 		// Get the public key
@@ -75,7 +75,7 @@ public class KeyManager {
 		// Get the byte encoded public key
 		byte[] bytes = key.getEncoded();
 
-		// If the key does not support encoding
+		// If the publicKey does not support encoding
 		if (bytes == null) {
 			logger.error("Unable to encode the public key, as encoding is not supported");
 			return null;
@@ -84,7 +84,7 @@ public class KeyManager {
 		// Encode the string into base64
 		String encoded = encoder.encodeToString(bytes);
 
-		// If the base64 encoded key does not exist
+		// If the base64 encoded publicKey does not exist
 		if (encoded == null) {
 			logger.error("Base64 encoded public key cound not be generated");
 			return null;
@@ -102,7 +102,7 @@ public class KeyManager {
 	 */
 	public static boolean generateKeys() {
 		try {
-			// Create a key generator for RSA keys
+			// Create a publicKey generator for RSA keys
 			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(KEY_ALGORITHM);
 
 			// Initialise the generate to use 4096 bits for the keys
@@ -121,7 +121,7 @@ public class KeyManager {
 			// Return that the keys were generated successfully
 			return true;
 		} catch (NoSuchAlgorithmException nsae) {
-			logger.error("Unable to generate RSA key pair as algorithm is invalid: {}", nsae.getMessage());
+			logger.error("Unable to generate RSA publicKey pair as algorithm is invalid: {}", nsae.getMessage());
 			return false;
 		}
 	}
@@ -177,7 +177,7 @@ public class KeyManager {
 			logger.error("Unable to sign data as algorithm is invalid: {}", nsae.getMessage());
 			return null;
 		} catch (InvalidKeyException ike) {
-			logger.error("Unable to sign data as key is invalid: {}", ike.getMessage());
+			logger.error("Unable to sign data as publicKey is invalid: {}", ike.getMessage());
 			return null;
 		} catch (SignatureException se) {
 			logger.error("Unable to sign data as input data is invalid or signer has not been initialised: {}", se.getMessage());
@@ -194,10 +194,10 @@ public class KeyManager {
 	 * @return encrypted data
 	 */
 	public static @Nullable String encrypt(@NotNull String keyString, @NotNull String data) {
-		// Convert the base64 key string into a public key
+		// Convert the base64 publicKey string into a public key
 		PublicKey key = parsePublicKeyString(keyString);
 
-		// If the key does not exist
+		// If the publicKey does not exist
 		if (key == null) {
 			logger.error("Unable to encrypt data as public key does not exist");
 			return null;
@@ -322,7 +322,7 @@ public class KeyManager {
 		} catch (BadPaddingException e) {
 			logger.error("Unable to decrypt data as padding is invalid");
 		} catch (InvalidKeyException e) {
-			logger.error("Unable to decrypt data as key is invalid");
+			logger.error("Unable to decrypt data as publicKey is invalid");
 		}
 
 		// Default to no decrypted data
@@ -367,7 +367,7 @@ public class KeyManager {
 			// Verify the data using the signature and public key
 			return signer.verify(signature);
 		} catch (NoSuchAlgorithmException e) {
-			logger.error("Unable to verify data signature as the key algorithm does not exist");
+			logger.error("Unable to verify data signature as the publicKey algorithm does not exist");
 		} catch (InvalidKeyException e) {
 			logger.error("Unable to verify data signature as the public key is invalid");
 		} catch (SignatureException e) {
@@ -391,7 +391,7 @@ public class KeyManager {
 
 		// If there are no bytes
 		if (bytes == null) {
-			logger.error("Unable to convert Base64 key into public key as the decoder returned no bytes");
+			logger.error("Unable to convert Base64 publicKey into public key as the decoder returned no bytes");
 			return null;
 		}
 
@@ -399,7 +399,7 @@ public class KeyManager {
 		X509EncodedKeySpec keySpec = new X509EncodedKeySpec(bytes);
 
 		try {
-			// Get the key factory for the RSA key algorithm
+			// Get the publicKey factory for the RSA publicKey algorithm
 			KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
 
 			// Generate the public key
@@ -408,7 +408,7 @@ public class KeyManager {
 			logger.error("Unable to generate public key as algorithm does not exist");
 			return null;
 		} catch (InvalidKeySpecException e) {
-			logger.error("Unable to generate public key as key specification is invalid");
+			logger.error("Unable to generate public key as publicKey specification is invalid");
 			return null;
 		}
 	}

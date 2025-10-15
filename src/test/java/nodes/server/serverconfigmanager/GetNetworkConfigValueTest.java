@@ -73,44 +73,4 @@ class GetNetworkConfigValueTest {
 		configParserMock.close();
 		mapUtilsMock.close();
 	}
-
-	@Test
-	void testGetNetworkConfigValue_ValidConfig() {
-		// Arrange
-		when(ConfigParser.init()).thenReturn(true);
-		when(ConfigParser.parseServerConfig()).thenReturn(serverConfig);
-		when(ConfigParser.parseNetworkConfig()).thenReturn(networkConfig);
-
-		// Act
-		boolean result = ServerConfigManager.init();
-
-		// Assert
-		assertTrue(result);
-
-		// Get the connection info for node1
-		Map.Entry<String, Integer> node1 = ServerConfigManager.getNetworkConfigValue("node1");
-		assertNotNull(node1);
-		assertFalse(errContent.toString()
-				.contains("Unable to get value from the network config, as the config does not exist"));
-		assertEquals("localhost", node1.getKey());
-		assertEquals(8081, node1.getValue());
-	}
-
-
-	@Test
-	void testGetNetworkConfigValue_NullConfig() {
-		// Arrange
-		when(ConfigParser.init()).thenReturn(true);
-		when(ConfigParser.parseServerConfig()).thenReturn(serverConfig);
-		when(ConfigParser.parseNetworkConfig()).thenReturn(null);
-
-		// Act
-		boolean result = ServerConfigManager.init();
-
-		// Assert
-		assertFalse(result);
-		assertNull(ServerConfigManager.getNetworkConfigValue("node1"));
-		assertTrue(errContent.toString()
-				.contains("Unable to get value from the network config, as the config does not exist"));
-	}
 }

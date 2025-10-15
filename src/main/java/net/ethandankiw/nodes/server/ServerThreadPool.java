@@ -1,7 +1,6 @@
 package net.ethandankiw.nodes.server;
 
 import java.net.Socket;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -31,7 +30,7 @@ public class ServerThreadPool {
 	 *
 	 * @param client The already accepted client socket to handle.
 	 */
-	public void handleClient(@NotNull Socket client) {
+	public void acceptClientConnection(@NotNull Socket client) {
 		// Submit a task to the thread pool
 		executor.submit(() -> {
 			try {

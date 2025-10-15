@@ -103,7 +103,7 @@ class SignTest {
 
 			// Now, calling sign should trigger our exception.
 			String signature = KeyManager.sign("test data");
-			Assertions.assertNull(signature, "Signature should be null for an invalid key.");
+			Assertions.assertNull(signature, "Signature should be null for an invalid publicKey.");
 		}
 	}
 

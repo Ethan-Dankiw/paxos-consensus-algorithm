@@ -51,7 +51,7 @@ class StartServerTest {
 	void testStartServer_success() {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
-		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConfigValue("connection"))
+		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
 				.thenReturn(connectionInfo);
 
 		// Init
@@ -70,7 +70,7 @@ class StartServerTest {
 	void testStartServer_socketCreationFails() {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
-		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConfigValue("connection"))
+		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
 				.thenReturn(connectionInfo);
 		serverSocketUtilsMock.when(() -> ServerSocketUtils.createSocket(anyString(), anyInt())).thenReturn(null);
 

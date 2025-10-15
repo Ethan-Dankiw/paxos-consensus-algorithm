@@ -23,22 +23,16 @@ class VerifyPublicKeyMessageTest {
 	void testVerifyPublicKeyMessage() {
 		PublicKeyMessage message = Mockito.mock(PublicKeyMessage.class);
 		Mockito.when(message.getPayloadValue(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY)).thenReturn(KeyManager.getEncodedPublicKey());
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn(KeyManager.sign(
-				net.ethandankiw.core.messaging.MessageSerializer.serializePayload(java.util.Map.of("key", "value"))));
+				net.ethandankiw.core.messaging.MessageSerializer.serializePayload(java.util.Map.of("publicKey", "value"))));
 		Mockito.when(message.getTimestamp()).thenReturn(Instant.now().getEpochSecond());
 
-		boolean result = MessageVerifier.verify(message);
+		// Get the public key from the payload
+		String publicKey = message.getPublicKey();
+		Assertions.assertNotNull(publicKey);
+
+		boolean result = MessageVerifier.verify(message, publicKey);
 		Assertions.assertTrue(result);
-	}
-
-	// Tests that verification fails when the public key is missing from the payload.
-	@Test
-	void testVerifyPublicKeyMessageMissingKey() {
-		PublicKeyMessage message = Mockito.mock(PublicKeyMessage.class);
-		Mockito.when(message.getPayloadValue(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY)).thenReturn(null);
-
-		boolean result = MessageVerifier.verify(message);
-		Assertions.assertFalse(result);
 	}
 }

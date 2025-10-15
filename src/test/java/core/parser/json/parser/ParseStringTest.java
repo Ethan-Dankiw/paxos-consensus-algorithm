@@ -14,7 +14,7 @@ class ParseStringTest {
 	@Test
 	void testParseStringValid() {
 		// Defines a valid JSON string.
-		String json = "{\"key\":\"value\",\"number\":123,\"bool\":true}";
+		String json = "{\"publicKey\":\"value\",\"number\":123,\"bool\":true}";
 
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
@@ -27,7 +27,7 @@ class ParseStringTest {
 		Map<String, Object> map = (Map<String, Object>) result;
 
 		// Asserts that the string value is correct.
-		Assertions.assertEquals("value", map.get("key"), "The value of 'key' should be 'value'");
+		Assertions.assertEquals("value", map.get("publicKey"), "The value of 'publicKey' should be 'value'");
 		// Asserts that the number value is correct.
 		Assertions.assertEquals(123L, map.get("number"), "The value of 'number' should be 123");
 		// Asserts that the boolean value is correct.
@@ -39,7 +39,7 @@ class ParseStringTest {
 	@Test
 	void testParseStringNestedObject() {
 		// Defines a JSON string with a nested object.
-		String json = "{\"key\":\"value\",\"nested\":{\"nestedKey\":\"nestedValue\"}}";
+		String json = "{\"publicKey\":\"value\",\"nested\":{\"nestedKey\":\"nestedValue\"}}";
 
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
@@ -111,33 +111,33 @@ class ParseStringTest {
 
 	@Test
 	void testParseWithMissingColonAndValue() {
-		// Defines a JSON string that is missing a colon and value after the key.
-		String json = "{\"key\"}";
+		// Defines a JSON string that is missing a colon and value after the publicKey.
+		String json = "{\"publicKey\"}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
 		Object result = parser.parse(json);
 		// Asserts that the parsing fails and returns null.
-		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a key.");
+		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a publicKey.");
 	}
 
 	@Test
 	void testParseWithInvalidAfterObjectKey() {
-		// Defines a JSON string that is missing a colon and value after the key.
-		String json = "{\"key\"|}";
+		// Defines a JSON string that is missing a colon and value after the publicKey.
+		String json = "{\"publicKey\"|}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
 		Object result = parser.parse(json);
 		// Asserts that the parsing fails and returns null.
-		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a key.");
+		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a publicKey.");
 	}
 
 
 	@Test
 	void testParseWithTrailingComma() {
 		// Defines a JSON string with a trailing comma.
-		String json = "{\"key\":\"value\",}";
+		String json = "{\"publicKey\":\"value\",}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
@@ -202,7 +202,7 @@ class ParseStringTest {
 	@Test
 	void testParseStringInvalidJson() {
 		// Defines a malformed JSON string.
-		String json = "{\"key\":\"value\" \"anotherKey\":\"anotherValue\"}";
+		String json = "{\"publicKey\":\"value\" \"anotherKey\":\"anotherValue\"}";
 
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
@@ -216,8 +216,8 @@ class ParseStringTest {
 
 	@Test
 	void testParseWithMissingColon() {
-		// Defines a JSON string that is missing a colon between a key and value.
-		String json = "{\"key\"\"value\"}";
+		// Defines a JSON string that is missing a colon between a publicKey and value.
+		String json = "{\"publicKey\"\"value\"}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
@@ -230,7 +230,7 @@ class ParseStringTest {
 	@Test
 	void testParseWithUnexpectedEndOfJson() {
 		// Defines a JSON string that ends prematurely.
-		String json = "{\"key\":\"value\"";
+		String json = "{\"publicKey\":\"value\"";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
@@ -242,8 +242,8 @@ class ParseStringTest {
 
 	@Test
 	void testParseWithInvalidTokenAfterValue() {
-		// Defines a JSON string with an invalid token after a key-value pair.
-		String json = "{\"key\":\"value\";}";
+		// Defines a JSON string with an invalid token after a publicKey-value pair.
+		String json = "{\"publicKey\":\"value\";}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
@@ -255,13 +255,13 @@ class ParseStringTest {
 
 	@Test
 	void testParseWithNonStringKey() {
-		// Defines a JSON string where a key is not a string.
+		// Defines a JSON string where a publicKey is not a string.
 		String json = "{123:\"value\"}";
 		// Creates a new JsonParser instance.
 		JsonParser parser = new JsonParser();
 		// Parses the JSON string.
 		Object result = parser.parse(json);
 		// Asserts that the parsing fails and returns null.
-		Assertions.assertNull(result, "Parsing should fail when a key is not a string.");
+		Assertions.assertNull(result, "Parsing should fail when a publicKey is not a string.");
 	}
 }

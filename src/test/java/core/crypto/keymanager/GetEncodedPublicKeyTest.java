@@ -46,13 +46,13 @@ class GetEncodedPublicKeyTest {
 		Assertions.assertTrue(KeyManager.generateKeys(), "Key generation should be successful.");
 		// Retrieves the encoded public key.
 		String encodedKey = KeyManager.getEncodedPublicKey();
-		// Asserts that the key is not null.
+		// Asserts that the publicKey is not null.
 		Assertions.assertNotNull(encodedKey, "Encoded public key should not be null after generation.");
-		// Asserts that the key is not an empty string.
+		// Asserts that the publicKey is not an empty string.
 		Assertions.assertFalse(encodedKey.isEmpty(), "Encoded public key should not be empty.");
 	}
 
-	// This test covers the missed branch where key encoding returns null.
+	// This test covers the missed branch where publicKey encoding returns null.
 	@Test
 	void testGetEncodedPublicKeyWithEncodingFailure() {
 		// We use Mockito to create a mock PublicKey object.

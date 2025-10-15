@@ -26,7 +26,7 @@ class InitTest {
 		}
 	}
 
-	// Tests initialization failure due to key generation failure.
+	// Tests initialization failure due to publicKey generation failure.
 	@Test
 	void testInitKeyGenerationFailure() {
 		try (MockedStatic<KeyManager> keyManager = Mockito.mockStatic(KeyManager.class)) {

@@ -9,12 +9,12 @@ import net.ethandankiw.core.utils.JsonUtils;
 
 class GetStringTest {
 
-	private final Map<String, Object> testMap = Map.of("key", "value", "wrongType", 123);
+	private final Map<String, Object> testMap = Map.of("publicKey", "value", "wrongType", 123);
 
 
 	@Test
 	void testGetStringSuccess() {
-		String value = JsonUtils.getString(testMap, "key");
+		String value = JsonUtils.getString(testMap, "publicKey");
 		Assertions.assertEquals("value", value);
 	}
 

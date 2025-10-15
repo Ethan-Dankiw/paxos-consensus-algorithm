@@ -28,7 +28,7 @@ class ConsumeTokenTest {
 	@Test
 	void testConsumeTokenSequentially() {
 		// Creates a tokenizer with a simple JSON string.
-		JsonTokenizer tokenizer = new JsonTokenizer("{\"key\":\"value\"}");
+		JsonTokenizer tokenizer = new JsonTokenizer("{\"publicKey\":\"value\"}");
 
 		// Consumes the first token and asserts its type.
 		JsonToken firstToken = tokenizer.consumeToken();
@@ -56,7 +56,7 @@ class ConsumeTokenTest {
 	@Test
 	void testConsumeTokenSequentiallyWithWhitespace() {
 		// Creates a tokenizer with a simple JSON string.
-		JsonTokenizer tokenizer = new JsonTokenizer("{    \"key\":\"value\"}");
+		JsonTokenizer tokenizer = new JsonTokenizer("{    \"publicKey\":\"value\"}");
 
 		// Consumes the first token and asserts its type.
 		JsonToken firstToken = tokenizer.consumeToken();

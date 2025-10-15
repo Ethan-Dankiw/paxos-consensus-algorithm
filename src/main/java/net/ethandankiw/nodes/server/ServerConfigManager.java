@@ -1,23 +1,31 @@
 package net.ethandankiw.nodes.server;
 
-import java.util.Map;
+import java.util.List;
+import java.util.UUID;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.parser.config.ConfigParser;
+import net.ethandankiw.core.utils.UuidUtils;
+import net.ethandankiw.data.records.ConnectionInfo;
 
 public class ServerConfigManager {
 
 	public static final Logger logger = LoggerFactory.getLogger(ServerConfigManager.class);
 
+	// Store the Display Name of this server
+	private static final String DISPLAY_NAME = "NameServer";
+
+	// Store the UUID of this server
+	private static final UUID uuid = UuidUtils.generate();
+
 	// Store the network config
-	private static @Nullable Map<String, Map.Entry<String, Integer>> networkConfig;
+	private static @Nullable List<ConnectionInfo> networkConfig;
 
 	// Store the server config
-	private static @Nullable Map<String, Map.Entry<String, Integer>> serverConfig;
+	private static @Nullable ConnectionInfo serverConfig;
 
 
 	private ServerConfigManager() {
@@ -75,9 +83,9 @@ public class ServerConfigManager {
 
 
 	/**
-	 * Read the server configuration file from disk, and parse them into a key-value map
+	 * Read the server configuration file from disk, and parse them into a publicKey-value map
 	 * <p></p>
-	 * The map has the name as the key, and host + port map entry as the value
+	 * The map has the name as the publicKey, and host + port map entry as the value
 	 *
 	 * @return boolean for if both config files were initialised
 	 */
@@ -100,9 +108,9 @@ public class ServerConfigManager {
 
 
 	/**
-	 * Read the network configuration file from disk, and parse them into a key-value map
+	 * Read the network configuration file from disk, and parse them into a publicKey-value map
 	 * <p></p>
-	 * The map has the name as the key, and host + port map entry as the value
+	 * The map has the name as the publicKey, and host + port map entry as the value
 	 *
 	 * @return boolean for if both config files were initialised
 	 */
@@ -143,11 +151,11 @@ public class ServerConfigManager {
 
 
 	/**
-	 * Get the host and port connection info from the server config
+	 * Get the host and port connection info
 	 *
 	 * @return the config value (host + port)
 	 */
-	public static @Nullable Map.Entry<String, Integer> getServerConfigValue(@NotNull String key) {
+	public static @Nullable ConnectionInfo getServerConnectionInfo() {
 		// If the server config does not exist
 		if (serverConfig == null) {
 			logger.warn("Unable to get value from the server config, as the config does not exist");
@@ -155,31 +163,14 @@ public class ServerConfigManager {
 		}
 
 		// If it does exist, get the value from the config
-		return serverConfig.get(key);
-	}
-
-
-	/**
-	 * Get the host and port connection info from the network config
-	 *
-	 * @return the config value (host + port)
-	 */
-	public static @Nullable Map.Entry<String, Integer> getNetworkConfigValue(@NotNull String key) {
-		// If the server config does not exist
-		if (networkConfig == null) {
-			logger.warn("Unable to get value from the network config, as the config does not exist");
-			return null;
-		}
-
-		// If it does exist, get the value from the config
-		return networkConfig.get(key);
+		return serverConfig;
 	}
 
 
 	/**
 	 * Get the entire network config map
 	 */
-	public static @Nullable Map<String, Map.Entry<String, Integer>> getNetworkConfig() {
+	public static @Nullable List<ConnectionInfo> getNetworkConnectionInfo() {
 		return networkConfig;
 	}
 
@@ -198,5 +189,24 @@ public class ServerConfigManager {
 
 		// Return the number of expected clients
 		return networkConfig.size();
+	}
+
+	/**
+	 * Get the display name of this server
+	 *
+	 * @return the display name
+	 */
+	public static String getDisplayName() {
+		return DISPLAY_NAME;
+	}
+
+
+	/**
+	 * Get the UUID of this server
+	 *
+	 * @return the UUID
+	 */
+	public static UUID getUuid() {
+		return uuid;
 	}
 }

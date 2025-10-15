@@ -35,11 +35,11 @@ class EncryptTest {
 	// Tests encryption with an invalid public key.
 	@Test
 	void testEncryptWithInvalidKey() {
-		// Defines an invalid key string.
-		String invalidKey = "invalid-key";
+		// Defines an invalid publicKey string.
+		String invalidKey = "invalid-publicKey";
 		// Data to encrypt.
 		String data = "some data";
-		// Tries to encrypt with the invalid key.
+		// Tries to encrypt with the invalid publicKey.
 		String encryptedData = KeyManager.encrypt(invalidKey, data);
 		// Asserts that the encryption fails and returns null.
 		Assertions.assertNull(encryptedData, "Encryption should fail with an invalid public key.");
@@ -51,7 +51,7 @@ class EncryptTest {
 	void testEncryptSuccessfully() {
 		// Gets the encoded public key.
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		// Data to encrypt.
 		String data = "some secret data";
 		// Encrypts the data.
@@ -66,7 +66,7 @@ class EncryptTest {
 	void testEncryptWithEncodingFailure() {
 		// Gets the encoded public key.
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 
 		// We mock the Base64Utils to simulate an encoding failure.
 		try (MockedStatic<Base64Utils> mocked = Mockito.mockStatic(Base64Utils.class, Mockito.withSettings()
@@ -84,7 +84,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithBadPadding() throws IllegalBlockSizeException, BadPaddingException, InvalidKeyException {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		// Mock the Cipher class to throw BadPaddingException
 		try (MockedStatic<Cipher> mocked = Mockito.mockStatic(Cipher.class, Mockito.withSettings()
 				.defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
@@ -103,7 +103,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithInvalidKeyException() throws InvalidKeyException {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		Cipher mockCipher = mock(Cipher.class);
 
 		// FIX: Replaced the raw value Cipher.ENCRYPT_MODE with the eq() matcher.
@@ -122,7 +122,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithBadPaddingException() throws Exception {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		Cipher mockCipher = mock(Cipher.class);
 		when(mockCipher.doFinal(any())).thenThrow(new BadPaddingException());
 
@@ -137,7 +137,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithIllegalBlockSizeException() throws Exception {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		Cipher mockCipher = mock(Cipher.class);
 		when(mockCipher.doFinal(any())).thenThrow(new IllegalBlockSizeException());
 
@@ -152,7 +152,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithNoSuchPaddingException() throws NoSuchPaddingException, NoSuchAlgorithmException {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		try (var mockedCipher = Mockito.mockStatic(Cipher.class)) {
 			mockedCipher.when(() -> Cipher.getInstance(anyString()))
 					.thenThrow(new NoSuchPaddingException("No such padding"));
@@ -165,7 +165,7 @@ class EncryptTest {
 	@Test
 	void testEncryptWithNoSuchAlgorithmException() throws NoSuchPaddingException, NoSuchAlgorithmException {
 		String publicKey = KeyManager.getEncodedPublicKey();
-		Assertions.assertNotNull(publicKey, "Public key should exist");
+		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		try (var mockedCipher = Mockito.mockStatic(Cipher.class)) {
 			mockedCipher.when(() -> Cipher.getInstance(anyString()))
 					.thenThrow(new NoSuchAlgorithmException("No such algorithm"));

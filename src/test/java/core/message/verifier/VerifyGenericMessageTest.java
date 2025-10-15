@@ -21,9 +21,9 @@ class VerifyGenericMessageTest {
 	@Test
 	void testVerifyGenericMessage() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn(KeyManager.sign(
-				net.ethandankiw.core.messaging.MessageSerializer.serializePayload(java.util.Map.of("key", "value"))));
+				net.ethandankiw.core.messaging.MessageSerializer.serializePayload(java.util.Map.of("publicKey", "value"))));
 		Mockito.when(message.getTimestamp()).thenReturn(Instant.now().getEpochSecond());
 
 		boolean result = MessageVerifier.verify(message, KeyManager.getEncodedPublicKey());
@@ -34,7 +34,7 @@ class VerifyGenericMessageTest {
 	@Test
 	void testVerifyGenericMessageMissingSignature() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn(null);
 		Mockito.when(message.getTimestamp()).thenReturn(Instant.now().getEpochSecond());
 
@@ -46,7 +46,7 @@ class VerifyGenericMessageTest {
 	@Test
 	void testVerifyGenericMessageMissingTimestamp() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn("test-signature");
 		Mockito.when(message.getTimestamp()).thenReturn(null);
 
@@ -58,7 +58,7 @@ class VerifyGenericMessageTest {
 	@Test
 	void testVerifyGenericMessageTimestampTooOld() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn("test-signature");
 		Mockito.when(message.getTimestamp()).thenReturn(Instant.now().getEpochSecond() - 2000);
 
@@ -70,7 +70,7 @@ class VerifyGenericMessageTest {
 	@Test
 	void testVerifyGenericMessageInvalidSignature() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn("invalid-signature");
 		Mockito.when(message.getTimestamp()).thenReturn(Instant.now().getEpochSecond());
 

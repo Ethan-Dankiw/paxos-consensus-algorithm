@@ -1,9 +1,7 @@
 package net.ethandankiw.nodes.client;
 
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.Socket;
-import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -12,16 +10,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSerializer;
-import net.ethandankiw.core.messaging.MessageSigner;
-import net.ethandankiw.core.parser.config.ConfigParser;
+import net.ethandankiw.core.messaging.MessageFactory;
+import net.ethandankiw.core.messaging.MessageHandler;
+import net.ethandankiw.core.messaging.MessageSecurity;
+import net.ethandankiw.core.messaging.MessageVerifier;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.InputStreamUtils;
-import net.ethandankiw.core.socket.OutputStreamUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.messages.NetworkConfigMessage;
 import net.ethandankiw.data.messages.PublicKeyMessage;
-import net.ethandankiw.data.records.MessageSignature;
+import net.ethandankiw.data.records.ServerConnection;
+import net.ethandankiw.nodes.key.ClientKeyExchange;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class CouncilMember {
@@ -35,50 +35,23 @@ public class CouncilMember {
 	// Generate a unique identifier for the council member
 	private static final UUID uuid = UuidUtils.generate();
 
+	// Connection information for the server
+	private static @Nullable ServerConnection serverConnection;
+
 
 	public static void main(String[] args) {
-		// Log that keys are being generated
-		logger.debug("Generating RSA keys...");
+		// Initialise the client
+		boolean initialised = ClientInitialiser.init();
 
-		// Generate RSA keys
-		boolean generated = KeyManager.generateKeys();
-
-		// If the keys could not be generated
-		if (!generated) {
-			logger.error("Unable to generate RSA keys for the CouncilMember");
-			return;
-		}
-
-		// Initialise config utils
-		boolean initialised = ConfigParser.init();
-
-		// If config utils could not be initialised
+		// If the client could not be initialised
 		if (!initialised) {
-			logger.error("Unable to initialise the file reader for parsing configuration files");
-			return;
-		}
-
-		// Parse the server connection config
-		Map<String, Map.Entry<String, Integer>> serverConfig = ConfigParser.parseServerConfig();
-
-		// If the server config could not be parsed
-		if (serverConfig == null) {
-			logger.error("Connection config to the NameServer could not be parsed");
-			return;
-		}
-
-		// Get the connection info from the server config
-		Map.Entry<String, Integer> connectionInfo = serverConfig.get("connection");
-
-		// If the connection info doesn't exist
-		if (connectionInfo == null) {
-			logger.error("Connection info to the name server does not exist");
+			logger.error("Client could not be initialised");
 			return;
 		}
 
 		// Get the host and port from the server's connection info
-		String host = connectionInfo.getKey();
-		Integer port = connectionInfo.getValue();
+		String host = ClientConfigManager.getServerHost();
+		Integer port = ClientConfigManager.getServerPort();
 
 		// Make a connection to the server
 		Socket client = createServerConnection(host, port);
@@ -89,98 +62,63 @@ public class CouncilMember {
 			return;
 		}
 
-		// Get the base64 encoded public key
-		String publicKey = KeyManager.getEncodedPublicKey();
+		// Perform public key handshake with the server
+		ServerConnection connection = ClientKeyExchange.performHandshake(client);
 
-		// If the public key does not exist
-		if (publicKey == null) {
-			logger.error("Base64 encoded public key does not exist");
-			logger.debug("Unable to send message, closing client socket");
-
-			// Close the connection to the server
-			closeServerConnection(client);
+		// If the handshake was not successful
+		if (connection == null) {
+			logger.error("Unable to perform public key handshake with server");
 			return;
 		}
 
-		// Create a new message object for the public key
-		PublicKeyMessage message = new PublicKeyMessage(MessageType.CLIENT_HELLO, uuid);
+		// Store the connection information
+		serverConnection = connection;
 
-		// Store the display name and public key on the payload
-		message.setDisplayName(DISPLAY_NAME);
-		message.setPublicKey(publicKey);
+		// Log that the client is waiting for the network config
+		logger.debug("Waiting for network config from server...");
 
-		// Serialize the payload
-		String payload = MessageSerializer.serializePayload(message.getPayload());
+		// Receive the network config from the server
+		NetworkConfigMessage configMessage = (NetworkConfigMessage) MessageHandler.receiveMessage(client);
 
-		// Sign the serialized payload
-		MessageSignature signed = MessageSigner.sign(payload);
-
-		// If the message could not be signed
-		if (signed == null) {
-			logger.error("Message payload could not be signed");
+		// If the message does not exist
+		if (configMessage == null) {
+			logger.error("Unable to parse server message");
 			return;
 		}
 
-		// Put the payload signature and timestamp on the message
-		message.setSignature(signed.signature());
-		message.setTimestamp(signed.timestamp());
+		// Verify that the message is valid
+		boolean valid = MessageVerifier.verify(configMessage, serverPublicKey);
 
-		// Serialize the message and payload
-		String serialized = MessageSerializer.serialize(message);
-
-		// Log that message has been generated
-		logger.debug("Public key message has been generated, now sending to server...");
-
-		// Get the output steam for the client socket (client -> server communication)
-		OutputStream stream = OutputStreamUtils.getOutputStream(client);
-
-		// If the output stream does not exist
-		if (stream == null) {
-			logger.error("Unable to send public key to server as client output stream does not exist");
+		// If the payload is invalid
+		if (!valid) {
+			logger.error("Unable to verify server response message");
 			return;
 		}
 
-		// Write the public key message to the output stream (send it to the server)
-		// TODO: Format the message using HTTP
-		int written = OutputStreamUtils.writeOutputStream(stream, serialized);
+		// Decrypt the message payload using the client's private key
+		boolean decrypted = MessageSecurity.decryptPayload(configMessage);
 
-		// Get the number of bytes in the message string
-		int messageLength = serialized.getBytes().length;
-
-		// If the number of bytes written to the server does not match the message length
-		if (written != messageLength) {
-			logger.error("Number of bytes written to the server {} does not match the message length of {}", written, messageLength);
-			logger.error("Closing client socket due to unforeseeable side effects that may occur");
-
-			// Close the connection to the server
-			closeServerConnection(client);
+		// If the payload could not be decrypted
+		if (!decrypted) {
+			logger.error("Unable to decrypt server response message");
 			return;
 		}
 
-		// Log that the public key was sent to the server
-		logger.debug("Public key message has been sent to the server");
-		logger.debug("Waiting for server response...");
+		// Get the UUID and Config from the message
+		String responseUuid = configMessage.getRawReceiverUuid();
+		String responseConfig = configMessage.getRawConfig();
 
-		// Get the input stream for the client socket (server -> client communication)
-		InputStream inputStream = InputStreamUtils.getInputStream(client);
-
-		// If the input stream does not exist
-		if (inputStream == null) {
-			logger.error("Unable to receive data from the server as client input stream does not exist");
+		// If the UUID or Config do not exist
+		if (responseUuid == null || responseConfig == null) {
+			logger.error("Server response message is missing required fields");
 			return;
 		}
 
-		// Read from the input stream
-		String serverResponse = InputStreamUtils.readInputStream(inputStream);
+		// Log the UUID the CouncilMember has been assigned
+		logger.info("CouncilMember has been assigned the UUID of {}", responseUuid);
 
-		// If there is no input data from the server
-		if (serverResponse == null || serverResponse.isEmpty()) {
-			logger.error("No data was sent from the server");
-			return;
-		}
-
-		// Log the server response
-		logger.info("Received response from server: {}", serverResponse);
+		// DEBUG: Log the received network config
+		logger.debug("Decrypted Config: {}", responseConfig);
 
 		// Close the connection to the server
 		closeServerConnection(client);

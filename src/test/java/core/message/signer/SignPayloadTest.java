@@ -1,7 +1,7 @@
 package core.message.signer;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSigner;
+import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.data.messages.GenericMessage;
 import net.ethandankiw.data.records.MessageSignature;
 import org.junit.jupiter.api.Assertions;
@@ -23,9 +23,9 @@ class SignPayloadTest {
 	@Test
 	void testSignPayload() {
 		GenericMessage message = Mockito.mock(GenericMessage.class);
-		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
+		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 
-		MessageSignature signature = MessageSigner.signPayload(message);
+		MessageSignature signature = MessageSecurity.signPayload(message);
 		Assertions.assertNotNull(signature);
 	}
 
@@ -36,8 +36,8 @@ class SignPayloadTest {
 			mocked.when(() -> KeyManager.sign(any(String.class))).thenReturn(null);
 
 			GenericMessage message = Mockito.mock(GenericMessage.class);
-			Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("key", "value"));
-			MessageSignature signature = MessageSigner.signPayload(message);
+			Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
+			MessageSignature signature = MessageSecurity.signPayload(message);
 			Assertions.assertNull(signature);
 		}
 	}

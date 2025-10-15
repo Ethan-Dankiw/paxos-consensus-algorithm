@@ -2,6 +2,7 @@ package net.ethandankiw.core.parser.config;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import net.ethandankiw.core.file.FileReader;
 import net.ethandankiw.core.parser.file.FileParser;
 import net.ethandankiw.core.utils.IntegerUtils;
 import net.ethandankiw.core.utils.MapUtils;
+import net.ethandankiw.data.records.ConnectionInfo;
 
 public class ConfigParser {
 
@@ -77,9 +79,9 @@ public class ConfigParser {
 	/**
 	 * Parse the network configuration file from disk.
 	 *
-	 * @return map of parsed network configuration options in the format of (name, [host, port])
+	 * @return list of parsed network configuration options in the format of [host, port]
 	 */
-	public static @Nullable Map<String, Map.Entry<String, Integer>> parseNetworkConfig() {
+	public static @Nullable List<ConnectionInfo> parseNetworkConfig() {
 		// If the file reader has not been initialised
 		if (reader == null) {
 			logger.error("Cannot parse network config file as file reader has not been initialised");
@@ -96,61 +98,54 @@ public class ConfigParser {
 			return null;
 		}
 
-		// If there is not at least 4 lines (2x Host + Port)
-		if (lines.size() < 4) {
+		// If there is not at least 2 lines (Host + Port) for at least 2 nodes
+		if (lines.size() < 2) {
 			logger.error("Network does not have enough nodes present in the config: {}", lines.size());
 			return null;
 		}
 
 		// Parse the lines into a map
-		Map<String, String> config = MapUtils.splitLines(lines, "=");
+		List<Map.Entry<String, String>> config = MapUtils.splitLines(lines, ":");
 
 		// If there are not enough parsed values to create a network
-		if (config.size() < 4) {
+		if (config.size() < 2) {
 			logger.error("Parsed config does not have enough values to create network: {}", config.size());
 			return null;
 		}
 
-		// If there is not an even number of values in the map
-		if (config.size() % 2 != 0) {
-			logger.error("Network has malformed number of values, each node needs a host + port: {}", config.size());
-			return null;
-		}
-
 		// Create the per-node network config
-		Map<String, Map.Entry<String, Integer>> networkConfig = new HashMap<>();
+		List<ConnectionInfo> networkConfig = new ArrayList<>();
 
-		// Calculate the expected number of nodes in the server
-		int nodes = config.size() / 2;
+		// For each of the nodes in the config
+		config.forEach((entry) -> {
+			// Get the host and port from the config
+			String host = entry.getKey();
+			String rawPort = entry.getValue();
 
-		// Loop over every node in the network
-		for (int node = 1; node <= nodes; node++) {
-			// Create the node key for the network config
-			String nodeKey = String.format("node%d", node);
-
-			// Create the strings to access the host and port from the config
-			String hostKey = String.format("%s_host", nodeKey);
-			String portKey = String.format("%s_port", nodeKey);
-
-			// Get the host and port from the map
-			String host = config.get(hostKey);
-			Integer port = IntegerUtils.fromString(config.get(portKey));
-
-			// If the host does not exist
-			if (host == null) {
-				logger.error("Node {} HOST does not exist on the config", node);
-				return null;
+			// If the host is invalid
+			if (host.isBlank()) {
+				logger.error("Host cannot be an empty string");
+				return;
 			}
 
-			// If the port does not exist
+			// If the port is invalid
+			if (rawPort.isBlank()) {
+				logger.error("Port cannot be an empty string");
+				return;
+			}
+
+			// Parse the port into an integer
+			Integer port = IntegerUtils.fromString(rawPort);
+
+			// If the port is invalid
 			if (port == null) {
-				logger.error("Node {} PORT does not exist on the config", node);
-				return null;
+				logger.error("Port in network config is invalid: {}", rawPort);
+				return;
 			}
 
 			// Store the host and port on the map
-			networkConfig.put(nodeKey, Map.entry(host, port));
-		}
+			networkConfig.add(new ConnectionInfo(host, port));
+		});
 
 		// Return the parsed network config
 		return networkConfig;
@@ -163,7 +158,7 @@ public class ConfigParser {
 	 *
 	 * @return map of parsed server configuration options in the format of (name, [host, port])
 	 */
-	public static @Nullable Map<String, Map.Entry<String, Integer>> parseServerConfig() {
+	public static @Nullable ConnectionInfo parseServerConfig() {
 		// If the file reader has not been initialised
 		if (reader == null) {
 			logger.error("Cannot parse server config file as file reader has not been initialised");
@@ -174,30 +169,27 @@ public class ConfigParser {
 		// Parse the lines from the server config file
 		List<String> lines = readConfigLines(reader, SERVER_CONFIG_FILE);
 
-		// If the config lines do not exist
-		if (lines == null) {
-			logger.error("Server config does not have enough values to create network");
-			return null;
-		}
-
-		// If there is not at least 2 lines (Host + Port)
-		if (lines.size() != 2) {
-			logger.error("Server does not have enough values to initialise: {}", lines.size());
+		// If the config lines do not exist, or is invalid
+		if (lines == null || lines.size() != 1) {
+			logger.error("Server config does not have connection info");
 			return null;
 		}
 
 		// Parse the lines into a config
-		Map<String, String> config = MapUtils.splitLines(lines, "=");
+		List<Map.Entry<String, String>> config = MapUtils.splitLines(lines, ":");
 
 		// If there are an invalid number of parsed config values
-		if (config.size() != 2) {
+		if (config.size() != 1) {
 			logger.error("Parsed config does not have enough values to create the server: {}", config.size());
 			return null;
 		}
 
+		// Get the single entry from the config
+		Map.Entry<String, String> entry = config.getFirst();
+
 		// Get the host and port from the config
-		String host = config.get("host");
-		Integer port = IntegerUtils.fromString(config.get("port"));
+		String host = entry.getKey();
+		Integer port = IntegerUtils.fromString(entry.getValue());
 
 		// If the host does not exist
 		if (host == null) {
@@ -211,14 +203,8 @@ public class ConfigParser {
 			return null;
 		}
 
-		// Create the server config
-		Map<String, Map.Entry<String, Integer>> serverConfig = new HashMap<>();
-
-		// Store the host and port on the server config
-		serverConfig.put("connection", Map.entry(host, port));
-
-		// Return the server config
-		return serverConfig;
+		// Create the server's connection info
+		return new ConnectionInfo(host, port);
 	}
 
 

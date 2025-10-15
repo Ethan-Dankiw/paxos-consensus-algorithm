@@ -29,7 +29,7 @@ class GettersAndSettersTest {
 	// Tests the setPublicKey and getPublicKey methods.
 	@Test
 	void testSetAndGetPublicKey() {
-		String publicKey = "test-public-key";
+		String publicKey = "test-public-publicKey";
 		message.setPublicKey(publicKey);
 		Assertions.assertEquals(publicKey, message.getPublicKey());
 	}

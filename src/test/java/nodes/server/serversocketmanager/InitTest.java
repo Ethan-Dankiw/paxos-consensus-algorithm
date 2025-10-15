@@ -14,7 +14,7 @@ class InitTest {
 	@Test
 	void testInitSuccess() {
 		try (MockedStatic<ServerConfigManager> configManager = Mockito.mockStatic(ServerConfigManager.class)) {
-			configManager.when(() -> ServerConfigManager.getServerConfigValue("connection"))
+			configManager.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
 					.thenReturn(Map.entry("localhost", 8080));
 			boolean result = ServerSocketManager.init();
 			Assertions.assertTrue(result);
@@ -25,7 +25,7 @@ class InitTest {
 	@Test
 	void testInitMissingConnectionInfo() {
 		try (MockedStatic<ServerConfigManager> configManager = Mockito.mockStatic(ServerConfigManager.class)) {
-			configManager.when(() -> ServerConfigManager.getServerConfigValue("connection"))
+			configManager.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
 					.thenReturn(null);
 			boolean result = ServerSocketManager.init();
 			Assertions.assertFalse(result);

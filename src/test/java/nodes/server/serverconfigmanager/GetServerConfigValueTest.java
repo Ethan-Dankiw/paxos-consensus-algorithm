@@ -88,7 +88,7 @@ class GetServerConfigValueTest {
 		assertTrue(result);
 
 		// Get the connection info for the server connection
-		Map.Entry<String, Integer> serverConnection = ServerConfigManager.getServerConfigValue("connection");
+		Map.Entry<String, Integer> serverConnection = ServerConfigManager.getServerConnectionInfo("connection");
 		assertNotNull(serverConnection);
 		assertFalse(errContent.toString()
 				.contains("Unable to get value from the server config, as the config does not exist"));
@@ -109,7 +109,7 @@ class GetServerConfigValueTest {
 
 		// Assert
 		assertFalse(result);
-		assertNull(ServerConfigManager.getServerConfigValue("connection"));
+		assertNull(ServerConfigManager.getServerConnectionInfo("connection"));
 		assertTrue(errContent.toString()
 				.contains("Unable to get value from the server config, as the config does not exist"));
 	}

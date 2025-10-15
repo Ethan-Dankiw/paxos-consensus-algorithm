@@ -80,7 +80,7 @@ class HandleClientTest {
 		inputStreamUtilsMock.when(() -> InputStreamUtils.getInputStream(any(Socket.class))).thenReturn(mock(InputStream.class));
 		inputStreamUtilsMock.when(() -> InputStreamUtils.readInputStream(any(InputStream.class))).thenReturn("some input");
 		messageFactoryMock.when(() -> MessageFactory.fromJson(anyString())).thenReturn(mock(PublicKeyMessage.class));
-		messageVerifierMock.when(() -> MessageVerifier.verify(any())).thenReturn(false);
+		messageVerifierMock.when(() -> MessageVerifier.verify(any(), any())).thenReturn(false);
 
 		getHandleClientMethod().invoke(null, mock(Socket.class));
 		assertTrue(errContent.toString().contains("Unable to verify client message"));

@@ -107,13 +107,13 @@ public class JsonParser {
 
 		// While the current token is not an end brace '}'
 		while (true) {
-			// If the current token is not the start of the JSON string key
+			// If the current token is not the start of the JSON string publicKey
 			if (current == null || current.type() != JsonTokenType.STRING) {
-				logger.error("Expected string key in JSON object but found: {}", current);
+				logger.error("Expected string publicKey in JSON object but found: {}", current);
 				return null;
 			}
 
-			// Get the key from the token
+			// Get the publicKey from the token
 			String key = current.value();
 
 			// Get the next token
@@ -121,14 +121,14 @@ public class JsonParser {
 
 			// If the colon does not exist
 			if (colon == null || colon.type() != JsonTokenType.COLON) {
-				logger.error("Expected ':' after key {} but found: {}", key, colon);
+				logger.error("Expected ':' after publicKey {} but found: {}", key, colon);
 				return null;
 			}
 
-			// Recursively parse the value of the JSON key-value
+			// Recursively parse the value of the JSON publicKey-value
 			Object value = parseValue();
 
-			// Put the key-value onto the map
+			// Put the publicKey-value onto the map
 			obj.put(key, value);
 
 			// After parsing, get the next token
@@ -136,19 +136,19 @@ public class JsonParser {
 
 			// If the next token does not exist
 			if (after == null) {
-				logger.error("Unexpected end of JSON after key: {}", key);
+				logger.error("Unexpected end of JSON after publicKey: {}", key);
 				return null;
 			}
 
 			// If the token after passing is a comma
 			if (after.type() == JsonTokenType.COMMA) {
-				// Another key-value pair exists
+				// Another publicKey-value pair exists
 				current = tokenizer.consumeToken();
 			} else if (after.type() == JsonTokenType.RIGHT_BRACE) {
 				// If at the end of the JSON object
 				break;
 			} else {
-				logger.error("Expected , or } for key {} but found {}", key, after);
+				logger.error("Expected , or } for publicKey {} but found {}", key, after);
 				return null;
 			}
 		}

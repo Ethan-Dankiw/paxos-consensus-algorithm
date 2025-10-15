@@ -24,27 +24,6 @@ public class MessageVerifier {
 	 * Verify the message payload using the signature and timestamp
 	 *
 	 * @param message the message to verify
-	 * @return boolean for if the message has been verified
-	 */
-	public static boolean verify(@NotNull PublicKeyMessage message) {
-		// Get the public key from the payload
-		String publicKey = message.getPayloadValue(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY);
-
-		// If the public key does not exist on the payload
-		if (publicKey == null) {
-			logger.error("Unable to verify message as its public key does not exist");
-			return false;
-		}
-
-		// Verify the message
-		return verify(message, publicKey);
-	}
-
-
-	/**
-	 * Verify the message payload using the signature and timestamp
-	 *
-	 * @param message the message to verify
 	 * @param key the public key of the sender
 	 * @return boolean for if the message has been verified
 	 */
@@ -76,7 +55,7 @@ public class MessageVerifier {
 			return false;
 		}
 
-		// Use the key manager to verify if the payload is valid using the signature
+		// Use the publicKey manager to verify if the payload is valid using the signature
 		boolean validSignature = KeyManager.verify(payload, signature, key);
 
 		// If the signature is invalid

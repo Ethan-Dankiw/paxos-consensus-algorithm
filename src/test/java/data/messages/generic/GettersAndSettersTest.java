@@ -71,7 +71,7 @@ class GettersAndSettersTest {
 		Assertions.assertEquals(value, message.getPayloadValue(key));
 	}
 
-	// Tests getting a value for a non-existent key from the payload.
+	// Tests getting a value for a non-existent publicKey from the payload.
 	@Test
 	void testGetPayloadValueMissing() {
 		Assertions.assertNull(message.getPayloadValue("nonExistentKey"));
