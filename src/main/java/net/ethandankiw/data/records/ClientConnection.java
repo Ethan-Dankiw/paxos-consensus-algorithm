@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
  * Record to represent a client connection
  */
 @SuppressWarnings("ClassWithoutLogger")
-public record ClientConnection(@NotNull UUID uuid, @NotNull Socket socket, @NotNull String publicKey) {
+public record ClientConnection(@NotNull UUID uuid, @NotNull String name, @NotNull Socket socket,
+							   @NotNull String publicKey) {
 
 }

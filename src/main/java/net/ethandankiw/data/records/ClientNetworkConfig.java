@@ -1,6 +1,7 @@
 package net.ethandankiw.data.records;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -8,12 +9,14 @@ import org.jetbrains.annotations.NotNull;
  * Store the client network configuration details
  *
  * @param uuid the UUID of the client
+ * @param name the display name of the client
  * @param host the host address of the client
  * @param port the port number the client is listening on
  * @param publicKey the public key of the client
  */
 @SuppressWarnings("ClassWithoutLogger")
-public record ClientNetworkConfig(@NotNull String uuid, @NotNull String host, int port, @NotNull String publicKey) {
+public record ClientNetworkConfig(@NotNull UUID uuid, @NotNull String name, @NotNull String host, int port,
+								  @NotNull String publicKey) {
 
 	/**
 	 * Stringify a list of client network configurations as a JSON array string: "[{"uuid":...}, {"uuid":...}, ...]"
@@ -46,16 +49,19 @@ public record ClientNetworkConfig(@NotNull String uuid, @NotNull String host, in
 		// Constant format for string replacement
 		String format = "\"%s\":\"%s\"";
 
-		// Add the UUID
+		// Add the UUID of the client
 		builder.append(String.format(format, "uuid", this.uuid)).append(",");
 
-		// Add the host
+		// Add the name of the client
+		builder.append(String.format(format, "name", this.name)).append(",");
+
+		// Add the host for the client
 		builder.append(String.format(format, "host", this.host)).append(",");
 
-		// Add the port
+		// Add the port for the client
 		builder.append(String.format(format, "port", this.port)).append(",");
 
-		// Add the public key
+		// Add the public key of the client
 		builder.append(String.format(format, "public_key", this.publicKey));
 
 		// Add the closing brace

@@ -3,6 +3,7 @@ package net.ethandankiw.nodes.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.parser.json.JsonParser;
 import net.ethandankiw.core.utils.IntegerUtils;
+import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.records.ClientNetworkConfig;
 
 public class NetworkConfigParser {
@@ -51,14 +53,16 @@ public class NetworkConfigParser {
 		// For each of the configs
 		for (Map<String, String> config : rawConfigs) {
 			// Get the uuid, host, port and public key from the config
-			String uuid = config.get("uuid");
+			UUID uuid = UuidUtils.generateFrom(config.get("uuid"));
+			String name = config.get("name");
 			String host = config.get("host");
 			Integer port = IntegerUtils.fromString(config.get("port"));
 			String publicKey = config.get("public_key");
 
 			// Append a new client network config object
 			assert port != null;
-			configs.add(new ClientNetworkConfig(uuid, host, port, publicKey));
+			assert uuid != null;
+			configs.add(new ClientNetworkConfig(uuid, name, host, port, publicKey));
 		}
 
 		// Return the list of configs

@@ -35,7 +35,7 @@ public class ClientKeyExchange {
 	 */
 	public static @Nullable ServerConnection performHandshake(@NotNull Socket clientSocket, @NotNull UUID clientUuid, @NotNull String displayName) {
 		// Log that the client is waiting for the server's public key
-		logger.trace("Waiting for server's public key for handshake...");
+		logger.info("Performing public key handshake with server");
 
 		// Receive the message from the server that contains it's public key
 		PublicKeyMessage serverHello = (PublicKeyMessage) MessageHandler.receiveMessage(clientSocket);
@@ -82,6 +82,9 @@ public class ClientKeyExchange {
 			return null;
 		}
 
+		// Log that the client is responding with its public key
+		logger.trace("Sending client's public key to the server...");
+
 		// Create a new message object for the public key
 		PublicKeyMessage clientHello = new PublicKeyMessage(MessageType.CLIENT_HELLO, clientUuid);
 
@@ -98,11 +101,16 @@ public class ClientKeyExchange {
 			return null;
 		}
 
+		// Log that the client has sent its public key to the server
+		logger.debug("Client's public key has been sent to the server");
+
 		// Get the server's display name and uuid
 		UUID serverUuid = serverHello.getSender();
 		String serverDisplayName = serverHello.getDisplayName();
 
-		logger.info("Connected to server with display name: {} and UUID: {}", serverUuid, serverDisplayName);
+		// Log that the handshake was a success
+		logger.info("Handshake successfully performed");
+		logger.info("Connected to {} ({})", serverDisplayName, serverUuid);
 
 		// Return the connection information for the server
 		assert serverDisplayName != null;

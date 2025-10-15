@@ -20,7 +20,7 @@ public class ClientInitialiser {
 	 */
 	public static boolean init() {
 		// Log that keys are being generated
-		logger.debug("Generating RSA keys...");
+		logger.trace("Generating RSA keys...");
 
 		// Generate RSA keys
 		boolean generated = KeyManager.generateKeys();

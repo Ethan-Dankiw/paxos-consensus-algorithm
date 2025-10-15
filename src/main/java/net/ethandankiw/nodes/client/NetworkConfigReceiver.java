@@ -27,7 +27,7 @@ public class NetworkConfigReceiver {
 	 * @param connection The active socket connection to the server.
 	 * @return The NetworkConfigMessage with a plaintext payload, or null if any step failed.
 	 */
-	public static @Nullable NetworkConfigMessage receiveNetworkConfig(@NotNull ServerConnection connectionInfo, @NotNull Socket connection) {
+	public static @Nullable NetworkConfigMessage expectNetworkConfig(@NotNull ServerConnection connectionInfo, @NotNull Socket connection) {
 		// Receive a decrypted network config
 		NetworkConfigMessage configMessage = (NetworkConfigMessage) MessageHandler.receiveMessage(connection, connectionInfo.publicKey());
 
