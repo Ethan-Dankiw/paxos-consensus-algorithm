@@ -60,17 +60,7 @@ public class NameServer {
 
 		// Accept client connections on the server socket until the expected number of clients have connected
 		// Or, the timeout duration has been reached
-		int clientConnections = acceptClientConnections(server, expectedClients);
-
-		// If not all clients connected within the timeout duration
-		if (clientConnections < expectedClients) {
-			logger.error("Expected {} clients to connect", expectedClients);
-			logger.error("Only {} clients actually connected", clientConnections);
-			return;
-		}
-
-		// Log that all clients have connected
-		logger.info("All expected clients have connected");
+		acceptClientConnections(server, expectedClients);
 
 		// Format a list of ClientNetworkConfig records from the connected clients and network config
 		List<ClientNetworkConfig> clientNetworkConfigs = formatClientNetworkConfig();
@@ -83,6 +73,7 @@ public class NameServer {
 		}
 
 		// Log that the client network configs have been created
+		logger.trace("");
 		logger.trace("Generated network config for {} clients", clientNetworkConfigs.size());
 
 		// Stringify the client network config
@@ -90,6 +81,7 @@ public class NameServer {
 
 		// Get the list of client sockets
 		List<Socket> clientSockets = ServerConnectionHandler.getClientSockets();
+		int clientCount = clientSockets.size();
 
 		// Index into the client network configs
 		int idx = 0;
@@ -100,17 +92,18 @@ public class NameServer {
 			ClientNetworkConfig config = clientNetworkConfigs.get(idx++);
 
 			// Log that a network config message is being sent
-			logger.debug("Generating network config for client: {}", config.uuid());
+			logger.debug("");
+			logger.debug("Generating network config for client {}/{}: {}", idx, clientCount, config.uuid());
 
 			// Get the client's UUID, socket, and public key
-			String uuid = config.uuid();
+			UUID uuid = config.uuid();
 			String publicKey = config.publicKey();
 
 			// Generate a NetworkConfigMessage
 			NetworkConfigMessage message = new NetworkConfigMessage(MessageType.NETWORK_CONFIG, ServerConfigManager.getUuid());
 
 			// Store the uuid and network config in the message payload
-			message.setReceiverUuid(uuid);
+			message.setReceiverUuid(uuid.toString());
 			message.setConfig(configString);
 
 			// Encrypt the message payload using the client's public key
@@ -144,9 +137,6 @@ public class NameServer {
 				logger.error("Unable to close server-side client connection for client: {}", uuid);
 			}
 		}
-
-		// Close all the clients once done
-		closeAllClients();
 	}
 
 
@@ -181,6 +171,7 @@ public class NameServer {
 
 	/**
 	 * Parse a list of ClientNetworkConfig records from the connected clients and network config
+	 *
 	 * @param clients List of connected clients
 	 * @param connectionInfo List of connection info from the network config
 	 * @return List of ClientNetworkConfig records
@@ -196,6 +187,7 @@ public class NameServer {
 		for (ClientConnection client : clients) {
 			// Get the client's UUID, socket, and public key
 			UUID uuid = client.uuid();
+			String name = client.name();
 			String key = client.publicKey();
 
 			// Get the connection info for this client
@@ -205,7 +197,7 @@ public class NameServer {
 			nodeIndex++;
 
 			// Create a ClientNetworkConfig record for this client
-			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid.toString(), host, port, key);
+			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid, name, host, port, key);
 
 			// Add the record to the list
 			clientNetworkConfigs.add(clientNetworkConfig);
@@ -221,9 +213,8 @@ public class NameServer {
 	 *
 	 * @param server the server socket
 	 * @param expectedClients the expected number of clients to connect
-	 * @return the number of connected clients
 	 */
-	private static int acceptClientConnections(@NotNull ServerSocket server, @NotNull Integer expectedClients) {
+	private static void acceptClientConnections(@NotNull ServerSocket server, @NotNull Integer expectedClients) {
 		// Create a thread pool to handle all the clients
 		ServerThreadPool threadPool = new ServerThreadPool(expectedClients);
 
@@ -246,6 +237,7 @@ public class NameServer {
 				connectedClients++;
 
 				// Log the number of connected clients
+				logger.info("");
 				logger.info("Connected clients: {}/{}", connectedClients, expectedClients);
 
 				// Accept a client connection on the server socket
@@ -258,14 +250,28 @@ public class NameServer {
 		// Wait for all clients to register
 		ServerConnectionHandler.awaitClients();
 
+		// If not all clients connected within the timeout duration
+		if (connectedClients < expectedClients) {
+			logger.error("Expected {} clients to connect", expectedClients);
+			logger.error("Only {} clients actually connected", connectedClients);
+
+			// Close the server socket
+			ServerSocketManager.closeServer(server);
+
+			// Shutdown the thread pool
+			threadPool.shutdown();
+			return;
+		}
+
+		// Log that all clients have connected
+		logger.info("");
+		logger.info("All expected clients have connected");
+
 		// Close the server socket
 		ServerSocketManager.closeServer(server);
 
 		// Shutdown the thread pool
 		threadPool.shutdown();
-
-		// Return the number of connected clients
-		return ServerConnectionHandler.getClientCount();
 	}
 
 
