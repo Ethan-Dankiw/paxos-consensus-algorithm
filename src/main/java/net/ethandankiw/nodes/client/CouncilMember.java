@@ -14,6 +14,7 @@ import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.records.ClientNetworkConfig;
 import net.ethandankiw.data.records.ServerConnection;
+import net.ethandankiw.nodes.client.algorithm.PaxosAlgorithm;
 import net.ethandankiw.nodes.key.ClientKeyExchange;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
@@ -89,14 +90,14 @@ public class CouncilMember {
 		final UUID localUuid = ClientConfigManager.getNetworkUuid();
 
 		// Define the configs for this member and the other members
-		ClientNetworkConfig localConfig = null;
+		ClientNetworkConfig localMember = null;
 		List<ClientNetworkConfig> otherMembers = new ArrayList<>();
 
 		// Separate the local config from the other client configs
 		for (ClientNetworkConfig config : configs) {
 			// If the config uuid matches the local uuid
 			if (config.uuid().equals(localUuid)) {
-				localConfig = config;
+				localMember = config;
 				continue;
 			}
 
@@ -109,9 +110,9 @@ public class CouncilMember {
 		logger.trace("This member");
 
 		// Print This member
-		if (localConfig != null) {
-			logger.trace("\t {} ({}) located at {}:{}", localConfig.name(), localConfig.uuid(), localConfig.host(),
-					localConfig.port());
+		if (localMember != null) {
+			logger.trace("\t {} ({}) located at {}:{}", localMember.name(), localMember.uuid(), localMember.host(),
+					localMember.port());
 		} else {
 			logger.warn("Could not find configuration for local member: {}", localUuid);
 		}
@@ -124,6 +125,22 @@ public class CouncilMember {
 
 		// Close the connection to the server
 		closeServerConnection(connection);
+
+		// Create an instance of the PAXOS algorithm
+		PaxosAlgorithm algorithm = new PaxosAlgorithm(configs.size());
+
+		// Initialise the algorithm
+		algorithm.init(localMember, otherMembers);
+
+		try {
+			// Start the algorithm
+			algorithm.start();
+		} catch (Exception e) {
+			logger.error("Error occurred while running the PAXOS algorithm", e);
+		} finally {
+			// Cleanup the algorithm data
+			algorithm.cleanup();
+		}
 	}
 
 
