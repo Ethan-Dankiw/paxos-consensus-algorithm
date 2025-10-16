@@ -11,36 +11,6 @@ import net.ethandankiw.data.enums.JsonTokenType;
  */
 @SuppressWarnings("ClassWithoutLogger")
 public record JsonToken(JsonTokenType type, String value) {
-
-	// Constructor for the JSON Token
-	public JsonToken(@NotNull JsonTokenType type, @Nullable String value) {
-		this.type = type;
-		this.value = value;
-	}
-
-
-	/**
-	 * Return the type of the JSON token
-	 *
-	 * @return {@link JsonTokenType}
-	 */
-	@Override
-	public @NotNull JsonTokenType type() {
-		return type;
-	}
-
-
-	/**
-	 * Return the value of the JSON token
-	 *
-	 * @return {@link String}
-	 */
-	@Override
-	public @Nullable String value() {
-		return value;
-	}
-
-
 	/**
 	 * Stringifies the JSON token
 	 *
