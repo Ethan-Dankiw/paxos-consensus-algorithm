@@ -14,7 +14,7 @@ public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
 	 * Find local network config
 	 */
 	public @Nullable ClientNetworkConfig getLocalConfig(@NotNull UUID uuid) {
-		return configs().stream().filter((config) -> config.uuid().equals(uuid)).findFirst().orElse(null);
+		return configs().stream().filter(config -> config.uuid().equals(uuid)).findFirst().orElse(null);
 	}
 
 
