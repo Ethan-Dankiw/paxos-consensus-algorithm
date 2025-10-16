@@ -2,7 +2,6 @@ package net.ethandankiw.core.utils;
 
 import java.util.UUID;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,9 +20,9 @@ public class UuidUtils {
 	}
 
 
-	public static @Nullable UUID generateFrom(@NotNull String uuid) {
+	public static @Nullable UUID generateFrom(@Nullable String uuid) {
 		// If the string is empty
-		if (uuid.isBlank()) {
+		if (uuid == null || uuid.isBlank()) {
 			logger.debug("Unable to generate UUID from string as no value is present");
 			return null;
 		}
@@ -39,9 +38,9 @@ public class UuidUtils {
 	}
 
 
-	public static boolean verify(@NotNull String uuid) {
+	public static boolean verify(@Nullable String uuid) {
 		// If the string is empty
-		if (uuid.isBlank()) {
+		if (uuid == null || uuid.isBlank()) {
 			logger.debug("Unable to verify UUID string as no value is present");
 			return false;
 		}
