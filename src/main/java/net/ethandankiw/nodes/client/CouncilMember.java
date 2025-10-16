@@ -127,10 +127,7 @@ public class CouncilMember {
 		closeServerConnection(connection);
 
 		// Create an instance of the PAXOS algorithm
-		PaxosAlgorithm algorithm = new PaxosAlgorithm(configs.size());
-
-		// Initialise the algorithm
-		algorithm.init(localMember, otherMembers);
+		PaxosAlgorithm algorithm = new PaxosAlgorithm(ClientConfigManager.getNetworkUuid(), configs);
 
 		try {
 			// Start the algorithm

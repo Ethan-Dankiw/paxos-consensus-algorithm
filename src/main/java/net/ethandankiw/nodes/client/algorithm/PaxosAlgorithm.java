@@ -1,46 +1,55 @@
 package net.ethandankiw.nodes.client.algorithm;
-import java.util.List;
 
+import java.util.List;
+import java.util.UUID;
+
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.records.ClientNetworkConfig;
+import net.ethandankiw.data.records.PaxosNetworkConfig;
 
 public class PaxosAlgorithm {
 
 	public static final Logger logger = LoggerFactory.getLogger(PaxosAlgorithm.class);
 
-	// Store the number of nodes present in the network
-	private final int nodeCount;
+	// UUID of the local client
+	private final @NotNull UUID localUuid;
 
 	// Store the listener
 	private @Nullable PaxosListener listener;
 
-	// Store the network config for other nodes in the network
-	private @Nullable List<ClientNetworkConfig> otherConfigs;
+	// Store the PAXOS config
+	private final @NotNull PaxosNetworkConfig paxosConfig;
+
 
 	/**
 	 * Public constructor that takes in the number of nodes in the PAXOS network
 	 *
-	 * @param nodeCount the number of nodes in the network
+	 * @param uuid uuid of the local client
 	 */
-	public PaxosAlgorithm(int nodeCount) {
-		this.nodeCount = nodeCount;
+	public PaxosAlgorithm(@NotNull UUID uuid, @NotNull List<ClientNetworkConfig> configs) {
+		// Store the local UUID
+		localUuid = uuid;
+
+		// Store the PAXOS config
+		paxosConfig = new PaxosNetworkConfig(configs);
+
+		// Get the network config for the local client
+		ClientNetworkConfig localConfig = paxosConfig.getLocalConfig(uuid);
+
+		// If the local config does not exist
+		if (localConfig == null) {
+			logger.error("Local network config does not exist for the provided UUID");
+			return;
+		}
+
+		// Initialise the listener
+		listener = new PaxosListener(localConfig, configs.size());
 	}
 
-	/**
-	 * Initialise the listener for incoming requests
-	 *
-	 * @param thisConfig client network config for the current client
-	 */
-	public void init(ClientNetworkConfig thisConfig, List<ClientNetworkConfig> otherConfigs) {
-		// Create the listener
-		listener = new PaxosListener(thisConfig);
-
-		// Store the network configs for other nodes in the network
-		this.otherConfigs = otherConfigs;
-	}
 
 	/**
 	 * Start the paxos algorithm
@@ -70,6 +79,7 @@ public class PaxosAlgorithm {
 			logger.error("Cannot start PAXOS algorithm as the listener is not accepting incoming connections");
 		}
 	}
+
 
 	/**
 	 * Cleanup datastructures used in the PAXOS algorithm
