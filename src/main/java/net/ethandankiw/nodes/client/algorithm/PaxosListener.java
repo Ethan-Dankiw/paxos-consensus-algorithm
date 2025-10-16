@@ -20,7 +20,7 @@ public class PaxosListener {
 	private final ClientNetworkConfig networkConfig;
 
 	// The thread pool for PAXOS
-	private @Nullable PaxosThreadPool threadPool;
+	private final @NotNull PaxosThreadPool threadPool;
 
 	// The socket PAXOS is listening for requests on
 	private @Nullable ServerSocket serverSocket;
@@ -32,12 +32,15 @@ public class PaxosListener {
 	/**
 	 * Public Constructor
 	 */
-	public PaxosListener(@NotNull ClientNetworkConfig config) {
+	public PaxosListener(@NotNull ClientNetworkConfig config, int threadCount) {
 		// Load the config
 		networkConfig = config;
 
 		// Initialise the listening variable
 		listening = false;
+
+		// Create the PAXOS thread pool
+		threadPool = new PaxosThreadPool(threadCount);
 	}
 
 	/**
@@ -79,6 +82,17 @@ public class PaxosListener {
 			return false;
 		}
 
+		// Execute the accepting of client connections in the thread pool
+		this.threadPool.execute(() -> acceptConnections(serverSocket));
+
+		// Return that the listener is accepting connections
+		return true;
+	}
+
+	/**
+	 * Helper method for running the listener in the PAXOS thread pool
+	 */
+	private void acceptConnections(@NotNull ServerSocket serverSocket) {
 		// Log that the server is accepting requests
 		logger.trace("PAXOS is accepting client connections on {}:{}", networkConfig.host(), networkConfig.port());
 
@@ -104,9 +118,6 @@ public class PaxosListener {
 				logger.warn("PAXOS listener was not stopped");
 			}
 		}
-
-		// Return that the listener is accepting connections
-		return true;
 	}
 
 
