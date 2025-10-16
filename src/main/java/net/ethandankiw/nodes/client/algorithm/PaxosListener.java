@@ -137,12 +137,6 @@ public class PaxosListener {
 			return false;
 		}
 
-		// If the thread pool does not exist
-		if (this.threadPool == null) {
-			logger.warn("Unable to shutdown PAXOS thread pool as it does not exist");
-			return true;
-		}
-
 		// Close the thread pool
 		boolean closed = this.threadPool.shutdown();
 

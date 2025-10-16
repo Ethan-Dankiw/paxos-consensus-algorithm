@@ -26,9 +26,6 @@ public class CouncilMember {
 	// TODO: Change the name dependent on the argument specified in the Assignment 03 - PAXOS specification
 	private static final String DISPLAY_NAME = "CouncilMember";
 
-	// Connection information for the server
-	private static @Nullable ServerConnection serverConnection;
-
 
 	public static void main(String[] args) {
 		// Initialise the client
@@ -62,9 +59,6 @@ public class CouncilMember {
 			closeServerConnection(connection);
 			return;
 		}
-
-		// Store the connection information
-		serverConnection = connectionInfo;
 
 		// Receive the network config from the server
 		boolean received = ClientConfigManager.receiveNetworkConfig(connectionInfo, connection);

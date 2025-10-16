@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
  * @param host the host address
  * @param port the port number
  */
+@SuppressWarnings("ClassWithoutLogger")
 public record ConnectionInfo(@NotNull String host, @NotNull Integer port) {
 
 }

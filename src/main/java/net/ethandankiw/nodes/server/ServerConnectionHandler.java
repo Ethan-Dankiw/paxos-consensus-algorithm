@@ -90,14 +90,6 @@ public class ServerConnectionHandler {
 
 
 	/**
-	 * Get the number of currently connected clients
-	 */
-	public static int getClientCount() {
-		return clients.size();
-	}
-
-
-	/**
 	 * Get a list of the connected clients
 	 *
 	 * @return list of connected clients

@@ -26,6 +26,7 @@ public class MessageFactory {
 	}
 
 
+	@SuppressWarnings("RedundantLabeledSwitchRuleCodeBlock")
 	public static @Nullable GenericMessage fromJson(@NotNull String jsonString) {
 		// Create a json parser
 		JsonParser parser = new JsonParser();
