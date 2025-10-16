@@ -135,12 +135,13 @@ public class JsonParser {
 				return null;
 			}
 
-			if (after.type() == JsonTokenType.COMMA) {
-				// Continue loop
-			} else if (after.type() == JsonTokenType.RIGHT_BRACKET) {
-				// End of array
+			// If the next token is a right brace ']'
+			if (after.type() == JsonTokenType.RIGHT_BRACKET) {
 				break;
-			} else {
+			}
+
+			// If the after token is not a comma ','
+			if (after.type() != JsonTokenType.COMMA) {
 				logger.error("Expected , or ] after array element but found {}", after);
 				return null;
 			}
@@ -204,17 +205,19 @@ public class JsonParser {
 				return null;
 			}
 
-			// If the token after passing is a comma
-			if (after.type() == JsonTokenType.COMMA) {
-				// Another publicKey-value pair exists
-				current = tokenizer.consumeToken();
-			} else if (after.type() == JsonTokenType.RIGHT_BRACE) {
-				// If at the end of the JSON object
+			// If the next token is a right brace ']'
+			if (after.type() == JsonTokenType.RIGHT_BRACKET) {
 				break;
-			} else {
-				logger.error("Expected , or } for publicKey {} but found {}", key, after);
+			}
+
+			// If the after token is not a comma ','
+			if (after.type() != JsonTokenType.COMMA) {
+				logger.error("Expected , or } after array element but found {}", after);
 				return null;
 			}
+
+			// Another key-value pair exists
+			current = tokenizer.consumeToken();
 		}
 
 		// Return the parsed object
