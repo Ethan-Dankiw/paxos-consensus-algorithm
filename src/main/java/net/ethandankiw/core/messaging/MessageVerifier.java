@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.data.globals.MessageGlobals;
 import net.ethandankiw.data.messages.GenericMessage;
-import net.ethandankiw.data.messages.PublicKeyMessage;
 
 public class MessageVerifier {
 

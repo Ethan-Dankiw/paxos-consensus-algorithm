@@ -326,8 +326,9 @@ public class KeyManager {
 		}
 
 		// Default to no decrypted data
-	 	return null;
+		return null;
 	}
+
 
 	/**
 	 * Verify that some data matches its signature

@@ -63,6 +63,7 @@ public class ClientConfigManager {
 		return true;
 	}
 
+
 	/**
 	 * Receive the client network config from the server
 	 *
@@ -122,6 +123,7 @@ public class ClientConfigManager {
 		// Return the successful receiving of the network config
 		return true;
 	}
+
 
 	/**
 	 * Get the UUID of the client

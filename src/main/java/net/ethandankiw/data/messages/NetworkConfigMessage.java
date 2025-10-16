@@ -1,6 +1,5 @@
 package net.ethandankiw.data.messages;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -10,7 +9,6 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.globals.MessageGlobals;
-import net.ethandankiw.data.records.ClientNetworkConfig;
 
 // Stringified Payload Format
 // {
@@ -47,6 +45,7 @@ public class NetworkConfigMessage extends GenericMessage {
 		super(type, sender);
 	}
 
+
 	/**
 	 * Set the Node UUID for which this network config is intended
 	 * <p></p>
@@ -55,6 +54,7 @@ public class NetworkConfigMessage extends GenericMessage {
 	public void setReceiverUuid(@NotNull String uuid) {
 		this.payload.put(MessageGlobals.MESSAGE_RECEIVER_UUID_KEY, uuid);
 	}
+
 
 	/**
 	 * Get the stringifed Node UUID for which this network config is intended
@@ -65,6 +65,7 @@ public class NetworkConfigMessage extends GenericMessage {
 		return this.payload.get(MessageGlobals.MESSAGE_RECEIVER_UUID_KEY);
 	}
 
+
 	/**
 	 * Set the network config payload using a list of client network configurations.
 	 * <p></p>
@@ -74,6 +75,7 @@ public class NetworkConfigMessage extends GenericMessage {
 		// Store the config string in the payload
 		this.payload.put(MessageGlobals.MESSAGE_CONFIG_KEY, config);
 	}
+
 
 	/**
 	 * Get the network config payload

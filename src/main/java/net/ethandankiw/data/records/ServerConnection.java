@@ -1,6 +1,5 @@
 package net.ethandankiw.data.records;
 
-import java.net.Socket;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;

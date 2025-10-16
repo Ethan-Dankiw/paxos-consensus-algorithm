@@ -141,6 +141,7 @@ public abstract class GenericMessage {
 		return this.payload;
 	}
 
+
 	/**
 	 * Store the entire payload map
 	 *

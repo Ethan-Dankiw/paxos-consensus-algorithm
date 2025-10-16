@@ -91,7 +91,7 @@ public class MessageFactory {
 			}
 			case NETWORK_CONFIG -> {
 				// Create a new NetworkConfigMessage object
-				 message = new NetworkConfigMessage(type, uuid);
+				message = new NetworkConfigMessage(type, uuid);
 			}
 			default -> {
 				logger.error("Unknown message type");

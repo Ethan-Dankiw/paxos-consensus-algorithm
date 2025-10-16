@@ -150,6 +150,7 @@ public class JsonParser {
 		return array;
 	}
 
+
 	private @Nullable Map<String, Object> parseObject() {
 		// Skip over the opening brace '{'
 		tokenizer.consumeToken();

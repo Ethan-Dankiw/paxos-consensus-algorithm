@@ -24,9 +24,9 @@ public class ServerThreadPool {
 		executor = Executors.newFixedThreadPool(threadCount);
 	}
 
+
 	/**
-	 * Submit a task to the thread pool to handle an already connected client socket.
-	 * (Refactored from acceptClient)
+	 * Submit a task to the thread pool to handle an already connected client socket. (Refactored from acceptClient)
 	 *
 	 * @param client The already accepted client socket to handle.
 	 */
@@ -41,6 +41,7 @@ public class ServerThreadPool {
 			}
 		});
 	}
+
 
 	/**
 	 * Shutdown the thread pool gracefully.

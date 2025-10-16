@@ -1,14 +1,9 @@
 package net.ethandankiw.nodes.server;
 
-import java.io.InputStream;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 
 import org.jetbrains.annotations.NotNull;
@@ -16,15 +11,6 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageFactory;
-import net.ethandankiw.core.messaging.MessageHandler;
-import net.ethandankiw.core.messaging.MessageVerifier;
-import net.ethandankiw.core.socket.ClientSocketUtils;
-import net.ethandankiw.core.socket.InputStreamUtils;
-import net.ethandankiw.core.utils.UuidUtils;
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.PublicKeyMessage;
 import net.ethandankiw.data.records.ClientConnection;
 import net.ethandankiw.nodes.key.ServerKeyExchange;
 
@@ -43,9 +29,11 @@ public class ServerConnectionHandler {
 	private ServerConnectionHandler() {
 	}
 
+
 	/**
-	 * Initializes the countdown latch for the expected number of connected clients
-	 * Must be called before accepting clients.
+	 * Initializes the countdown latch for the expected number of connected clients Must be called before accepting
+	 * clients.
+	 *
 	 * @param count The number of events (client registrations) to wait for.
 	 */
 	public static void initClientCount(int count) {
@@ -74,8 +62,7 @@ public class ServerConnectionHandler {
 
 
 	/**
-	 * Wait for all expected clients to connect
-	 * This method blocks until the latch count reaches zero.
+	 * Wait for all expected clients to connect This method blocks until the latch count reaches zero.
 	 */
 	public static void awaitClients() {
 		// If there is no latch
@@ -101,6 +88,7 @@ public class ServerConnectionHandler {
 		clients.clear();
 	}
 
+
 	/**
 	 * Get the number of currently connected clients
 	 */
@@ -117,6 +105,7 @@ public class ServerConnectionHandler {
 	public static @NotNull List<ClientConnection> getClients() {
 		return Collections.unmodifiableList(clients);
 	}
+
 
 	/**
 	 * Get a list of client sockets

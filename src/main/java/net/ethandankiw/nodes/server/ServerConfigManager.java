@@ -191,6 +191,7 @@ public class ServerConfigManager {
 		return networkConfig.size();
 	}
 
+
 	/**
 	 * Get the display name of this server
 	 *

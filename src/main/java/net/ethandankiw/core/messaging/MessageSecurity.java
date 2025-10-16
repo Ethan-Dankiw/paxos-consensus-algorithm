@@ -116,7 +116,6 @@ public class MessageSecurity {
 	}
 
 
-
 	/**
 	 * Decrypt all the values in a message payload
 	 *
@@ -145,6 +144,7 @@ public class MessageSecurity {
 		// Return that the decryption was successful
 		return true;
 	}
+
 
 	/**
 	 * Verify and decrypt a message

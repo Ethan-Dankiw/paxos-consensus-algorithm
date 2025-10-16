@@ -43,6 +43,7 @@ public class PaxosListener {
 		threadPool = new PaxosThreadPool(threadCount);
 	}
 
+
 	/**
 	 * Start listening for requests on the assigned socket
 	 */
@@ -71,6 +72,7 @@ public class PaxosListener {
 		return true;
 	}
 
+
 	/**
 	 * Accept requests from clients while the socket is running
 	 */
@@ -88,6 +90,7 @@ public class PaxosListener {
 		// Return that the listener is accepting connections
 		return true;
 	}
+
 
 	/**
 	 * Helper method for running the listener in the PAXOS thread pool
@@ -121,7 +124,6 @@ public class PaxosListener {
 	}
 
 
-
 	/**
 	 * Shutdown the listener and its thread pools
 	 */
@@ -152,6 +154,7 @@ public class PaxosListener {
 		// Return successful shutdown
 		return true;
 	}
+
 
 	/**
 	 * Stop listening

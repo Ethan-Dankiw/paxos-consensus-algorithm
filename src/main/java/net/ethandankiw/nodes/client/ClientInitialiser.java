@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.parser.config.ConfigParser;
 
 public class ClientInitialiser {
 

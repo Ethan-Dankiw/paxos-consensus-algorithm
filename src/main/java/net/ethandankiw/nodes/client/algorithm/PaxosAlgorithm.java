@@ -17,12 +17,10 @@ public class PaxosAlgorithm {
 
 	// UUID of the local client
 	private final @NotNull UUID localUuid;
-
-	// Store the listener
-	private @Nullable PaxosListener listener;
-
 	// Store the PAXOS config
 	private final @NotNull PaxosNetworkConfig paxosConfig;
+	// Store the listener
+	private @Nullable PaxosListener listener;
 
 
 	/**

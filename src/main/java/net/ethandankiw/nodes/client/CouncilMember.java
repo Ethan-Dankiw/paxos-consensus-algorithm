@@ -111,8 +111,7 @@ public class CouncilMember {
 
 		// Print This member
 		if (localMember != null) {
-			logger.trace("\t {} ({}) located at {}:{}", localMember.name(), localMember.uuid(), localMember.host(),
-					localMember.port());
+			logger.trace("\t {} ({}) located at {}:{}", localMember.name(), localMember.uuid(), localMember.host(), localMember.port());
 		} else {
 			logger.warn("Could not find configuration for local member: {}", localUuid);
 		}

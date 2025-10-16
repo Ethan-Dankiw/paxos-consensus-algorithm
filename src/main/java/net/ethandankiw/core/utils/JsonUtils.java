@@ -24,8 +24,8 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param key the property name to look up (cannot be {@code null})
-	 * @return the value as a {@code String}, or {@code null} if the publicKey is missing or the value is not a string. Logs a
-	 * descriptive error if the type is wrong.
+	 * @return the value as a {@code String}, or {@code null} if the publicKey is missing or the value is not a string.
+	 * Logs a descriptive error if the type is wrong.
 	 */
 	public static @Nullable String getString(@NotNull Map<?, ?> json, @NotNull String key) {
 		// Get the value from the json
@@ -47,8 +47,8 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param key the property name to look up (cannot be {@code null})
-	 * @return the value as a {@code Long}, or {@code null} if the publicKey is missing or cannot be converted to a number.
-	 * Logs a descriptive error if the type is wrong.
+	 * @return the value as a {@code Long}, or {@code null} if the publicKey is missing or cannot be converted to a
+	 * number. Logs a descriptive error if the type is wrong.
 	 */
 	public static @Nullable Long getLong(@NotNull Map<?, ?> json, @NotNull String key) {
 		// Get the value from the json
@@ -75,8 +75,8 @@ public class JsonUtils {
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param jsonKey the property name to look up (cannot be {@code null})
-	 * @return the nested object as a {@code Map<String,Object>}, or {@code null} if the publicKey is missing or not a map.
-	 * Logs a descriptive error if the type is wrong.
+	 * @return the nested object as a {@code Map<String,Object>}, or {@code null} if the publicKey is missing or not a
+	 * map. Logs a descriptive error if the type is wrong.
 	 */
 	public static @Nullable Map<String, String> getMap(@NotNull Map<?, ?> json, @NotNull String jsonKey) {
 		// Get the value from the json
@@ -107,13 +107,14 @@ public class JsonUtils {
 		return result;
 	}
 
+
 	/**
 	 * Retrieve a nested JSON array from a parsed JSON map.
 	 *
 	 * @param json the JSON map to read from (cannot be {@code null})
 	 * @param jsonKey the property name to look up (cannot be {@code null})
-	 * @return the nested array as a {@code List<?>}, or {@code null} if the key is missing or not a List.
-	 * Logs a descriptive error if the type is wrong.
+	 * @return the nested array as a {@code List<?>}, or {@code null} if the key is missing or not a List. Logs a
+	 * descriptive error if the type is wrong.
 	 */
 	public static @Nullable List<Object> getList(@NotNull Map<?, ?> json, @NotNull String jsonKey) {
 		// Get the value from the json

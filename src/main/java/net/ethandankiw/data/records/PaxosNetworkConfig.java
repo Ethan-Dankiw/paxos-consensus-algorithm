@@ -17,6 +17,7 @@ public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
 		return configs().stream().filter((config) -> config.uuid().equals(uuid)).findFirst().orElse(null);
 	}
 
+
 	/**
 	 * Find network config that is not the local client
 	 */

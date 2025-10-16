@@ -1,7 +1,6 @@
 package net.ethandankiw.nodes.server;
 
 import java.net.ServerSocket;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.jetbrains.annotations.NotNull;
