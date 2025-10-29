@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.globals.MessageGlobals;
-import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
 
 @SuppressWarnings("StringBufferReplaceableByString")
 public class MessageSerializer {
@@ -33,23 +33,27 @@ public class MessageSerializer {
 		builder.append("{");
 
 		// Add the type of the message
-		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.MESSAGE_TYPE_KEY, message.getType()));
+		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.TYPE_KEY, message.getType()));
 		builder.append(",");
 
 		// Add the sender UUID
-		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.MESSAGE_SENDER_KEY, message.getSender()));
+		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.SENDER_KEY, message.getSender()));
+		builder.append(",");
+
+		// Add the receiver UUID
+		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.RECEIVER_KEY, message.getReceiver()));
 		builder.append(",");
 
 		// Add the payload
-		builder.append(serializePayload(message.getPayload()));
+		builder.append(String.format("\"%s\":%s", MessageGlobals.PAYLOAD_KEY, serializePayload(message.getPayload())));
 		builder.append(",");
 
 		// Add the payload signature
-		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.MESSAGE_SIGNATURE_KEY, message.getSignature()));
+		builder.append(String.format("\"%s\":\"%s\"", MessageGlobals.SIGNATURE_KEY, message.getSignature()));
 		builder.append(",");
 
 		// Add the payload signature timestamp
-		builder.append(String.format("\"%s\":%d", MessageGlobals.MESSAGE_TIMESTAMP_KEY, message.getTimestamp()));
+		builder.append(String.format("\"%s\":%d", MessageGlobals.TIMESTAMP_KEY, message.getTimestamp()));
 
 		// Add the closing brace
 		builder.append("}");
@@ -66,21 +70,15 @@ public class MessageSerializer {
 	 * @return the serialized payload in JSON format
 	 */
 	public static @NotNull String serializePayload(@NotNull Map<String, String> payload) {
-		// Create a new string builder
-		StringBuilder builder = new StringBuilder();
+		// Serialize all payload key-value pairs into "key":"value" strings
+		String innerContent = payload.entrySet()
+									 .stream()
+									 .sorted(Map.Entry.comparingByKey())
+									 // Note: Removed the space after the comma for strict canonical JSON format.
+									 .map(entry -> String.format("\"%s\":\"%s\"", entry.getKey(), entry.getValue()))
+									 .reduce("", (a, b) -> a + (a.isEmpty() ? "" : ",") + b);
 
-		// Add the payload publicKey
-		builder.append(String.format("\"%s\":", MessageGlobals.MESSAGE_PAYLOAD_KEY));
-
-		// Add the payload value
-		builder.append(payload.entrySet()
-				.stream()
-				.sorted(Map.Entry.comparingByKey())
-				.map((entry) -> String.format("\"%s\":\"%s\"", entry.getKey(), entry.getValue()))
-				.reduce("{", (a, b) -> a + (a.equals("{") ? "" : ", ") + b));
-		builder.append("}");
-
-		// Return the serialized payload
-		return builder.toString();
+		// Wrap the content in braces
+		return "{" + innerContent + "}";
 	}
 }

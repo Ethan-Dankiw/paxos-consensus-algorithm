@@ -13,7 +13,29 @@ public class FileReader {
 
 	private static final Logger logger = LoggerFactory.getLogger(FileReader.class);
 
-	private Path directory;
+	private @NotNull Path directory;
+
+	public FileReader(@NotNull String directory) throws IllegalArgumentException {
+		// Get the current working directory
+		String cwdStr = System.getProperty("user.dir");
+		Path cwd = Path.of(cwdStr);
+
+		// Locate the directory in the file system
+		Path dir = cwd.resolve(directory).normalize();
+
+		// Check if the path exists
+		if (!Files.exists(dir)) {
+			throw new IllegalArgumentException("Directory does not exist");
+		}
+
+		// Check if it is a directory
+		if (!Files.isDirectory(dir)) {
+			throw new IllegalArgumentException("Path is not a directory");
+		}
+
+		// Load the directory
+		this.directory = dir;
+	}
 
 
 	public boolean setDirectory(@NotNull String directory) {
@@ -72,5 +94,14 @@ public class FileReader {
 		}
 
 		return filePath;
+	}
+
+	/**
+	 * Get the directory the file reader is reading from
+	 *
+	 * @return relative directory path from project root
+	 */
+	public @NotNull Path getDirectory() {
+		return directory;
 	}
 }

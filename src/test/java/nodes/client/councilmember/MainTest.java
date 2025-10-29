@@ -28,7 +28,7 @@ import net.ethandankiw.core.messaging.MessageSecurity;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
-import net.ethandankiw.data.records.MessageSignature;
+import net.ethandankiw.data.records.message.MessageSignature;
 import net.ethandankiw.nodes.client.CouncilMember;
 
 class MainTest {

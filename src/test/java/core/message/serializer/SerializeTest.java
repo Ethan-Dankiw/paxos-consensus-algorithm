@@ -2,7 +2,7 @@ package core.message.serializer;
 
 import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;

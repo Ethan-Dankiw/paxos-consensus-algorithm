@@ -3,6 +3,7 @@ package net.ethandankiw.core.messaging;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.security.PublicKey;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.socket.InputStreamUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
-import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
 
 public class MessageHandler {
 
@@ -80,7 +81,7 @@ public class MessageHandler {
 
 		// If the input stream does not exist
 		if (inputStream == null) {
-			logger.error("Unable to get input stream for client");
+			logger.error("Unable to get input stream for receiver");
 			return null;
 		}
 
@@ -89,7 +90,7 @@ public class MessageHandler {
 
 		// If there is no input data from the client
 		if (messageString == null || messageString.isEmpty()) {
-			logger.error("No data was sent from the client");
+			logger.error("No data was sent from the sender");
 			return null;
 		}
 
@@ -98,7 +99,7 @@ public class MessageHandler {
 
 		// If the message does not exist
 		if (message == null) {
-			logger.error("Unable to parse client message");
+			logger.error("Unable to parse message from sender");
 			return null;
 		}
 
@@ -110,9 +111,9 @@ public class MessageHandler {
 	/**
 	 * Receive, verify and decrypt a message from a connected socket
 	 */
-	public static @Nullable GenericMessage receiveMessage(@NotNull Socket sender, @NotNull String publicKey) {
+	public static @Nullable GenericMessage receiveMessage(@NotNull Socket sender, @NotNull PublicKey publicKey) {
 		// Log that the client is waiting for the network config
-		logger.debug("Waiting for message from server...");
+		logger.trace("Waiting for message from a sender...");
 
 		// Receive a message
 		GenericMessage message = MessageHandler.receiveMessage(sender);
@@ -124,8 +125,8 @@ public class MessageHandler {
 		}
 
 		// Log that the client is decrypting the received message
-		logger.debug("Received server message");
-		logger.trace("Decrypting received server message...");
+		logger.trace("Received message from the sender");
+		logger.trace("Decrypting received message from the sender...");
 
 		// Safely decrypt the message, by first verifying the message payload
 		boolean decrypted = MessageSecurity.decryptMessage(message, publicKey);
@@ -137,7 +138,7 @@ public class MessageHandler {
 		}
 
 		// Log that the client is decrypting the received message
-		logger.trace("Successfully decrypted server message");
+		logger.trace("Successfully decrypted message from the sender");
 
 		// Return the decrypted message
 		return message;

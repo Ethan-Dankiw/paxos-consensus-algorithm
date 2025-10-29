@@ -1,7 +1,7 @@
 package data.messages.publickey;
 
 import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

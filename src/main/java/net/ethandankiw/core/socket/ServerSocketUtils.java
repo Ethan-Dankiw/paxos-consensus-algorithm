@@ -129,4 +129,27 @@ public class ServerSocketUtils {
 
 		return false;
 	}
+
+	/**
+	 * Disable a server's socket timeout
+	 *
+	 * @return boolean for if the socket timeout was removed
+	 */
+	public static boolean removeSocketTimeout(@NotNull ServerSocket server) {
+		try {
+			// Set the socket timeout to 0
+			server.setSoTimeout(0);
+
+			// Log that the socket has had its timeout removed
+			logger.trace("Server socket timeout has been removed");
+
+			// Return a successful timeout change
+			return true;
+		} catch (SocketException se) {
+			logger.error("Unable to remove server socket timeout: {}", se.getMessage());
+		}
+
+		// Default to failure
+		return false;
+	}
 }

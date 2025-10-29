@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +23,7 @@ import org.mockito.Mockito;
 
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.utils.MapUtils;
-import net.ethandankiw.nodes.server.ServerConfigManager;
+import net.ethandankiw.nodes.server.ServerConfigManagerOld;
 
 class InitTest {
 
@@ -83,7 +82,7 @@ class InitTest {
 		when(ConfigParser.parseNetworkConfig()).thenReturn(networkConfig);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertTrue(result);
@@ -97,7 +96,7 @@ class InitTest {
 		when(ConfigParser.init()).thenReturn(false);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
@@ -113,7 +112,7 @@ class InitTest {
 		when(ConfigParser.parseServerConfig()).thenReturn(null);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
@@ -128,7 +127,7 @@ class InitTest {
 		when(ConfigParser.parseNetworkConfig()).thenReturn(null);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
@@ -147,7 +146,7 @@ class InitTest {
 		when(ConfigParser.parseNetworkConfig()).thenReturn(networkConfig);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
@@ -166,7 +165,7 @@ class InitTest {
 		when(MapUtils.splitLines(anyList(), anyString())).thenReturn(badConnectionInfo);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
@@ -185,7 +184,7 @@ class InitTest {
 		when(MapUtils.splitLines(anyList(), anyString())).thenReturn(badConnectionInfo);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);

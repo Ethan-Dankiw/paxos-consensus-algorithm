@@ -18,19 +18,19 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import net.ethandankiw.core.socket.ServerSocketUtils;
-import net.ethandankiw.nodes.server.ServerConfigManager;
+import net.ethandankiw.nodes.server.ServerConfigManagerOld;
 import net.ethandankiw.nodes.server.ServerSocketManager;
 
 class StartServerTest {
 
-	private MockedStatic<ServerConfigManager> serverConfigManagerMock;
+	private MockedStatic<ServerConfigManagerOld> serverConfigManagerMock;
 	private MockedStatic<ServerSocketUtils> serverSocketUtilsMock;
 
 
 	@BeforeEach
 	void setUp() {
-		serverConfigManagerMock = mockStatic(ServerConfigManager.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
+		serverConfigManagerMock = mockStatic(ServerConfigManagerOld.class, Mockito.withSettings()
+																				  .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		serverSocketUtilsMock = mockStatic(ServerSocketUtils.class, Mockito.withSettings()
 				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
 	}
@@ -51,7 +51,7 @@ class StartServerTest {
 	void testStartServer_success() {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
-		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
+		serverConfigManagerMock.when(() -> ServerConfigManagerOld.getServerConnectionInfo("connection"))
 				.thenReturn(connectionInfo);
 
 		// Init
@@ -70,7 +70,7 @@ class StartServerTest {
 	void testStartServer_socketCreationFails() {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
-		serverConfigManagerMock.when(() -> ServerConfigManager.getServerConnectionInfo("connection"))
+		serverConfigManagerMock.when(() -> ServerConfigManagerOld.getServerConnectionInfo("connection"))
 				.thenReturn(connectionInfo);
 		serverSocketUtilsMock.when(() -> ServerSocketUtils.createSocket(anyString(), anyInt())).thenReturn(null);
 

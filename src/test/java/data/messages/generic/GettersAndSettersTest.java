@@ -1,7 +1,7 @@
 package data.messages.generic;
 
 import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
 
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Assertions;

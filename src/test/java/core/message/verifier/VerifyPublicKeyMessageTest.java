@@ -3,7 +3,7 @@ package core.message.verifier;
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageVerifier;
 import net.ethandankiw.data.globals.MessageGlobals;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ class VerifyPublicKeyMessageTest {
 	@Test
 	void testVerifyPublicKeyMessage() {
 		PublicKeyMessage message = Mockito.mock(PublicKeyMessage.class);
-		Mockito.when(message.getPayloadValue(MessageGlobals.MESSAGE_PUBLIC_KEY_KEY)).thenReturn(KeyManager.getEncodedPublicKey());
+		Mockito.when(message.getPayloadValue(MessageGlobals.PUBLIC_KEY_KEY)).thenReturn(KeyManager.getEncodedPublicKey());
 		Mockito.when(message.getPayload()).thenReturn(java.util.Map.of("publicKey", "value"));
 		Mockito.when(message.getSignature()).thenReturn(KeyManager.sign(
 				net.ethandankiw.core.messaging.MessageSerializer.serializePayload(java.util.Map.of("publicKey", "value"))));

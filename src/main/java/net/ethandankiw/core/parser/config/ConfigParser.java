@@ -15,7 +15,7 @@ import net.ethandankiw.core.file.FileReader;
 import net.ethandankiw.core.parser.file.FileParser;
 import net.ethandankiw.core.utils.IntegerUtils;
 import net.ethandankiw.core.utils.MapUtils;
-import net.ethandankiw.data.records.ConnectionInfo;
+import net.ethandankiw.data.records.connection.ConnectionInfo;
 
 public class ConfigParser {
 
@@ -59,7 +59,7 @@ public class ConfigParser {
 			return false;
 		}
 
-		FileReader fileReader = new FileReader();
+		FileReader fileReader = new FileReader(directory);
 		boolean initialised = fileReader.setDirectory(directory);
 
 		if (!initialised) {

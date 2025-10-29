@@ -1,296 +1,157 @@
 package net.ethandankiw.nodes.server;
 
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageSecurity;
-import net.ethandankiw.core.socket.ClientSocketUtils;
-import net.ethandankiw.core.socket.ServerSocketUtils;
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.NetworkConfigMessage;
-import net.ethandankiw.data.records.ClientConnection;
-import net.ethandankiw.data.records.ClientNetworkConfig;
-import net.ethandankiw.data.records.ConnectionInfo;
+import net.ethandankiw.data.enums.ExitCodes;
+import net.ethandankiw.data.messages.handshake.NetworkConfigMessage;
+import net.ethandankiw.data.records.client.ClientConnection;
+import net.ethandankiw.data.records.client.ClientNetworkConfig;
+import net.ethandankiw.data.records.connection.ConnectionInfo;
+import net.ethandankiw.nodes.config.ServerConfigParser;
+import net.ethandankiw.nodes.server.manager.ServerConfigManager;
+import net.ethandankiw.nodes.server.store.ServerRegistryStore;
+import net.ethandankiw.nodes.server.threads.ServerHeartbeatThread;
+import net.ethandankiw.nodes.server.threads.ServerRegisterThread;
+import net.ethandankiw.nodes.server.threads.ServerThreadManager;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class NameServer {
 
+	// Store the server config manager
+	public static final @NotNull ServerConfigManager configManager = new ServerConfigManager();
+
+	// Store the server thread manager
+	public static final @NotNull ServerThreadManager threadManager = new ServerThreadManager();
+
+	// Simple SLF4J Logger
 	private static final Logger logger = LoggerFactory.getLogger(NameServer.class);
 
 
 	public static void main(String[] args) {
+		// Log that keys are being generated
+		logger.trace("Generating RSA keys...");
 
-		// Initialise the server
-		boolean initialised = ServerInitialiser.init();
+		// Generate RSA keys
+		boolean generated = KeyManager.generateKeys();
 
-		// If the server was not initialised
-		if (!initialised) {
-			logger.error("NameServer could not be initialised");
-			return;
+		// If the keys could not be generated
+		if (!generated) {
+			logger.error("Unable to generate RSA keys for the NameServer");
+			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
 		}
 
-		// Get the expected number of clients from the server config
-		// Expected clients is guaranteed to be non-null and > 2 after config initialisation
-		//		see initNetworkConfig() in ServerConfigManager for the logic behind this reasoning
-		Integer expectedClients = ServerConfigManager.getExpectedClients();
+		// Log that the heartbeat thread is starting
+		logger.debug("[{}] Starting client heartbeat thread...", configManager.getName());
 
-		// If the expected number of clients is null
-		if (expectedClients == null) {
-			logger.error("Unable to retrieve the expected number of clients from the server config");
-			return;
+		// Start the client heartbeat thread
+		boolean heartbeatThread = ServerHeartbeatThread.start();
+
+		// If the server heartbeat thread has not been started
+		if (!heartbeatThread) {
+			logger.error("Unable to start the client heartbeat thread");
+			System.exit(ExitCodes.FAILED_THREAD_INITIALISATION.ordinal());
 		}
 
-		// Create the server using the host and port
-		ServerSocket server = ServerSocketManager.startServer();
+		// Log that the heartbeat thread has started
+		logger.info("[{}] Client heartbeat thread has started", configManager.getName());
 
-		// If the server socket doesn't exist
-		if (server == null) {
-			logger.error("Unable to start the server");
-			return;
+		// Log that the registration thread is starting
+		logger.debug("[{}] Starting client registration thread...", configManager.getName());
+
+		// Start the client registration thread
+		boolean registrationThread = ServerRegisterThread.start();
+
+		// If the server register thread has not been started
+		if (!registrationThread) {
+			logger.error("Unable to start the client registration thread");
+			System.exit(ExitCodes.FAILED_THREAD_INITIALISATION.ordinal());
 		}
 
-		// Accept client connections on the server socket until the expected number of clients have connected
-		// Or, the timeout duration has been reached
-		acceptClientConnections(server, expectedClients);
+		// Log that the heartbeat thread has started
+		logger.info("[{}] Client registration thread has started", configManager.getName());
 
-		// Format a list of ClientNetworkConfig records from the connected clients and network config
-		List<ClientNetworkConfig> clientNetworkConfigs = formatClientNetworkConfig();
+		// Automatically shutdown the thread manager when it has no active tasks
+		threadManager.autoShutdownOnTaskCompletion();
 
-		// If the client network config does not exist
-		if (clientNetworkConfigs == null) {
-			logger.error("Unable to format the client network configs");
-			closeAllClients();
-			return;
-		}
+		// Wait for all clients to be registered
+		ServerRegisterThread.awaitAllClientRegistrations();
 
-		// Log that the client network configs have been created
-		logger.trace("");
-		logger.trace("Generated network config for {} clients", clientNetworkConfigs.size());
+		distributeNetworkConfig();
+	}
 
-		// Stringify the client network config
-		String configString = ClientNetworkConfig.stringifyList(clientNetworkConfigs);
 
-		// Get the list of client sockets
-		List<Socket> clientSockets = ServerConnectionHandler.getClientSockets();
-		int clientCount = clientSockets.size();
+	public static void distributeNetworkConfig() {
+		// Get the network config
+		List<ConnectionInfo> networkInfo = configManager.getNetworkConnectionInfo();
 
-		// Index into the client network configs
+		// Get the list of clients from the registry
+		List<ClientConnection> clientConnections = ServerRegistryStore.getClients();
+
+		// Create a list of client network configs
+		List<ClientNetworkConfig> networkConfigs = new ArrayList<>();
+
+		// For each of the connected clients
 		int idx = 0;
+		for (ClientConnection client : clientConnections) {
+			// Get the UUID and name of the client
+			UUID uuid = client.uuid();
+			String name = client.name();
+			PublicKey key = client.publicKey();
 
-		// For each of the client sockets
-		for (Socket clientSocket : clientSockets) {
-			// Get a config from the list
-			ClientNetworkConfig config = clientNetworkConfigs.get(idx++);
+			// Get the connection info for this client
+			ConnectionInfo connection = networkInfo.get(idx++);
+			String host = connection.host();
+			Integer port = connection.port();
 
-			// Log that a network config message is being sent
-			logger.debug("");
-			logger.debug("Generating network config for client {}/{}: {}", idx, clientCount, config.uuid());
+			// Add the new client config to the list of network configs
+			networkConfigs.add(new ClientNetworkConfig(uuid, name, host, port, key));
+		}
 
-			// Get the client's UUID, socket, and public key
-			UUID uuid = config.uuid();
-			String publicKey = config.publicKey();
+		// Get the UUID of the server
+		UUID sender = configManager.getServerUuid();
 
-			// Generate a NetworkConfigMessage
-			NetworkConfigMessage message = new NetworkConfigMessage(MessageType.NETWORK_CONFIG, ServerConfigManager.getUuid());
+		// Stringify the list of configs
+		String configString = ClientNetworkConfig.stringifyList(networkConfigs);
 
-			// Store the uuid and network config in the message payload
-			message.setReceiverUuid(uuid.toString());
+		// For each of the connected clients
+		for (ClientConnection client : clientConnections) {
+			// Get the UUID of the receiver
+			UUID receiver = client.uuid();
+
+			// Create a new network config message
+			NetworkConfigMessage message = new NetworkConfigMessage(sender, receiver);
+
+			// Set the config string (full network topology) in the payload
 			message.setConfig(configString);
 
-			// Encrypt the message payload using the client's public key
-			boolean encrypted = MessageSecurity.encryptPayload(message, publicKey);
+			// Encrypt the message payload using the specific client's public key
+			boolean encrypted = MessageSecurity.encryptPayload(message, client.publicKey());
 
 			// If the message could not be encrypted
 			if (!encrypted) {
-				logger.error("Unable to encrypt the network config message for client: {}", uuid);
-				closeAllClients();
-				return;
+				logger.warn("Unable to encrypt payload for network config for client {}", client.uuid());
+				continue;
 			}
 
-			// Sign and send the message
-			boolean messageSent = MessageHandler.sendMessage(message, clientSocket);
+			// Send the message to the client using its specific socket
+			boolean sent = MessageHandler.sendMessage(message, client.socket());
 
 			// If the message was not sent
-			if (!messageSent) {
-				logger.error("Unable to send the network config message to client: {}", uuid);
-				closeAllClients();
-				return;
-			}
-
-			// Log that the message was sent
-			logger.info("Sent network config to client: {}", uuid);
-
-			// Close the client connection
-			boolean closed = ClientSocketUtils.closeConnection(clientSocket);
-
-			// If the close attempt was not successful
-			if (!closed) {
-				logger.error("Unable to close server-side client connection for client: {}", uuid);
+			if (!sent) {
+				logger.error("Unable to send the network config message to client: {} ({})", client.name(), client.uuid());
+			} else {
+				logger.info("Sent network config to client: {} ({})", client.name(), client.uuid());
 			}
 		}
-	}
-
-
-	/**
-	 * Format a list of ClientNetworkConfig records from the connected clients and network config
-	 *
-	 * @return list of ClientNetworkConfig records for each connected client, or null if formatting failed
-	 */
-	private static @Nullable List<ClientNetworkConfig> formatClientNetworkConfig() {
-		// Get all the connected clients
-		List<ClientConnection> clients = ServerConnectionHandler.getClients();
-
-		// If no clients are connected
-		if (clients.isEmpty()) {
-			logger.error("Connected client information does not exist");
-			return null;
-		}
-
-		// Get the entire network config
-		List<ConnectionInfo> connectionInfo = ServerConfigManager.getNetworkConnectionInfo();
-
-		// If the network config does not exist
-		if (connectionInfo == null) {
-			logger.error("Unable to retrieve the network config");
-			return null;
-		}
-
-		// Parse a list of ClientNetworkConfig records from the network connection info
-		return parseClientNetworkInfo(clients, connectionInfo);
-	}
-
-
-	/**
-	 * Parse a list of ClientNetworkConfig records from the connected clients and network config
-	 *
-	 * @param clients List of connected clients
-	 * @param connectionInfo List of connection info from the network config
-	 * @return List of ClientNetworkConfig records
-	 */
-	private static @NotNull List<ClientNetworkConfig> parseClientNetworkInfo(List<ClientConnection> clients, List<ConnectionInfo> connectionInfo) {
-		// Create a list of client network config records
-		List<ClientNetworkConfig> clientNetworkConfigs = new ArrayList<>();
-
-		// Node Index
-		int nodeIndex = 0;
-
-		// For each of the clients
-		for (ClientConnection client : clients) {
-			// Get the client's UUID, socket, and public key
-			UUID uuid = client.uuid();
-			String name = client.name();
-			String key = client.publicKey();
-
-			// Get the connection info for this client
-			ConnectionInfo info = connectionInfo.get(nodeIndex);
-			String host = info.host();
-			Integer port = info.port();
-			nodeIndex++;
-
-			// Create a ClientNetworkConfig record for this client
-			ClientNetworkConfig clientNetworkConfig = new ClientNetworkConfig(uuid, name, host, port, key);
-
-			// Add the record to the list
-			clientNetworkConfigs.add(clientNetworkConfig);
-		}
-
-		// Return the list of ClientNetworkConfig records
-		return clientNetworkConfigs;
-	}
-
-
-	/**
-	 * Accept client connections on the server socket until the expected number of clients have connected
-	 *
-	 * @param server the server socket
-	 * @param expectedClients the expected number of clients to connect
-	 */
-	private static void acceptClientConnections(@NotNull ServerSocket server, @NotNull Integer expectedClients) {
-		// Create a thread pool to handle all the clients
-		ServerThreadPool threadPool = new ServerThreadPool(expectedClients);
-
-		// Keep track of the number of connected clients
-		int connectedClients = 0;
-
-		try {
-			// While the number of connected clients is less than the expected number of clients
-			while (connectedClients < expectedClients) {
-				// Accept a connection from a client
-				Socket client = ServerSocketUtils.acceptConnection(server);
-
-				// If the client connection does not exist
-				if (client == null) {
-					logger.error("Unable to accept client connection");
-					break;
-				}
-
-				// Increment the number of connected clients
-				connectedClients++;
-
-				// Log the number of connected clients
-				logger.info("");
-				logger.info("Connected clients: {}/{}", connectedClients, expectedClients);
-
-				// Accept a client connection on the server socket
-				threadPool.acceptClientConnection(client);
-			}
-		} catch (Exception e) {
-			logger.error("An error occurred while accepting client connections.", e);
-		}
-
-		// Wait for all clients to register
-		ServerConnectionHandler.awaitClients();
-
-		// If not all clients connected within the timeout duration
-		if (connectedClients < expectedClients) {
-			logger.error("Expected {} clients to connect", expectedClients);
-			logger.error("Only {} clients actually connected", connectedClients);
-
-			// Close the server socket
-			ServerSocketManager.closeServer(server);
-
-			// Shutdown the thread pool
-			threadPool.shutdown();
-			return;
-		}
-
-		// Log that all clients have connected
-		logger.info("");
-		logger.info("All expected clients have connected");
-
-		// Close the server socket
-		ServerSocketManager.closeServer(server);
-
-		// Shutdown the thread pool
-		threadPool.shutdown();
-	}
-
-
-	/**
-	 * Helper method to close all client sockets and clear the client map.
-	 */
-	private static void closeAllClients() {
-		// Close all persistent client connections
-		for (Socket client : ServerConnectionHandler.getClientSockets()) {
-			// Attempt to close the server-side client socket
-			boolean closed = ClientSocketUtils.closeConnection(client);
-
-			// If the close attempt was not successful
-			if (!closed) {
-				logger.error("Unable to close server-side client connection");
-			}
-		}
-
-		// Clear the map
-		ServerConnectionHandler.clearClients();
 	}
 }

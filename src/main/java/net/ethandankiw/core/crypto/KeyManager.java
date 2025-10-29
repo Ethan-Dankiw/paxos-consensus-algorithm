@@ -52,7 +52,6 @@ public class KeyManager {
 	private KeyManager() {
 	}
 
-
 	/**
 	 * Retrieve the generated public key that has been base64 encoded
 	 *
@@ -69,6 +68,17 @@ public class KeyManager {
 			return null;
 		}
 
+		// Encode the public key
+		return encodePublicKey(key);
+	}
+
+	/**
+	 * Base64 encode a public key
+	 *
+	 * @param key the public key to encode
+	 * @return encoded public key, or null if it cannot be encoded
+	 */
+	public static @Nullable String encodePublicKey(@NotNull PublicKey key) {
 		// Create a base64 encoder
 		Base64.Encoder encoder = Base64.getEncoder();
 
@@ -116,7 +126,7 @@ public class KeyManager {
 			privateKey = keyPair.getPrivate();
 
 			// Log the success
-			logger.debug("{} keys have been generated successfully", KEY_ALGORITHM);
+			logger.info("{} keys have been generated successfully", KEY_ALGORITHM);
 
 			// Return that the keys were generated successfully
 			return true;
@@ -189,20 +199,11 @@ public class KeyManager {
 	/**
 	 * Encrypt some data using a public key to be sent over the network
 	 *
-	 * @param keyString public key of the sender
+	 * @param key public key of the sender
 	 * @param data data to encrypt
 	 * @return encrypted data
 	 */
-	public static @Nullable String encrypt(@NotNull String keyString, @NotNull String data) {
-		// Convert the base64 publicKey string into a public key
-		PublicKey key = parsePublicKeyString(keyString);
-
-		// If the publicKey does not exist
-		if (key == null) {
-			logger.error("Unable to encrypt data as public key does not exist");
-			return null;
-		}
-
+	public static @Nullable String encrypt(@NotNull PublicKey key, @NotNull String data) {
 		// Convert the data to a byte array
 		byte[] bytes = data.getBytes();
 
@@ -333,22 +334,13 @@ public class KeyManager {
 	/**
 	 * Verify that some data matches its signature
 	 */
-	public static boolean verify(@NotNull String data, @NotNull String encodedSignature, @NotNull String keyString) {
+	public static boolean verify(@NotNull String data, @NotNull String encodedSignature, @NotNull PublicKey key) {
 		// Convert the Base64 signature into a raw string
 		byte[] signature = Base64Utils.decode(encodedSignature);
 
 		// If the base64 encoded signature could not be decoded
 		if (signature == null) {
 			logger.error("Unable to verify data as Base64 signature could not be decoded");
-			return false;
-		}
-
-		// Convert the public key string into a public key object
-		PublicKey key = parsePublicKeyString(keyString);
-
-		// If the public key could not be converted
-		if (key == null) {
-			logger.error("Unable to verify data as public key does not exist");
 			return false;
 		}
 
@@ -386,7 +378,13 @@ public class KeyManager {
 	 * @param keyString Base64 encoded public key
 	 * @return converted public key
 	 */
-	public static @Nullable PublicKey parsePublicKeyString(@NotNull String keyString) {
+	public static @Nullable PublicKey parsePublicKeyString(@Nullable String keyString) {
+		// If the key does not exist
+		if (keyString == null || keyString.isBlank()) {
+			logger.error("Unable to parse public key string as it does not exist");
+			return null;
+		}
+
 		// Decode the base64 string to raw character bytes
 		byte[] bytes = Base64Utils.decode(keyString);
 
@@ -420,7 +418,7 @@ public class KeyManager {
 	 *
 	 * @return public key (null if not generated)
 	 */
-	private static @Nullable PublicKey getPublicKey() {
+	public static @Nullable PublicKey getPublicKey() {
 		return publicKey;
 	}
 

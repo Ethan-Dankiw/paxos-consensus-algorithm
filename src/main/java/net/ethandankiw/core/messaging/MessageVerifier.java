@@ -1,5 +1,6 @@
 package net.ethandankiw.core.messaging;
 
+import java.security.PublicKey;
 import java.time.Instant;
 
 import org.jetbrains.annotations.NotNull;
@@ -8,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.data.globals.MessageGlobals;
-import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
 
 public class MessageVerifier {
 
@@ -26,7 +27,7 @@ public class MessageVerifier {
 	 * @param key the public key of the sender
 	 * @return boolean for if the message has been verified
 	 */
-	public static boolean verify(@NotNull GenericMessage message, @NotNull String key) {
+	public static boolean verify(@NotNull GenericMessage message, @NotNull PublicKey key) {
 		// Serialize the payload
 		String payload = MessageSerializer.serializePayload(message.getPayload());
 
@@ -43,13 +44,13 @@ public class MessageVerifier {
 		}
 
 		// Get the current unix timestamp
-		long now = Instant.now().getEpochSecond();
+		long now = System.currentTimeMillis();
 
 		// Calculate how much time elapsed between payload signing and now
 		long elapsed = Math.abs(now - timestamp);
 
 		// Check if the elapsed time is greater than what is allowed
-		if (elapsed > MessageGlobals.MESSAGE_ALLOWED_CLOCK_SKEW) {
+		if (elapsed > MessageGlobals.ALLOWED_CLOCK_SKEW) {
 			logger.error("Message has a signature timestamp that is too old");
 			return false;
 		}

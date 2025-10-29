@@ -1,7 +1,7 @@
 package nodes.server.serverinitialiser;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.nodes.server.ServerConfigManager;
+import net.ethandankiw.nodes.server.ServerConfigManagerOld;
 import net.ethandankiw.nodes.server.ServerInitialiser;
 import net.ethandankiw.nodes.server.ServerSocketManager;
 import org.junit.jupiter.api.Assertions;
@@ -14,11 +14,11 @@ class InitTest {
 	@Test
 	void testInitSuccess() {
 		try (MockedStatic<KeyManager> keyManager = Mockito.mockStatic(KeyManager.class);
-				MockedStatic<ServerConfigManager> configManager = Mockito.mockStatic(ServerConfigManager.class);
+				MockedStatic<ServerConfigManagerOld> configManager = Mockito.mockStatic(ServerConfigManagerOld.class);
 				MockedStatic<ServerSocketManager> socketManager = Mockito.mockStatic(ServerSocketManager.class)) {
 
 			keyManager.when(KeyManager::generateKeys).thenReturn(true);
-			configManager.when(ServerConfigManager::init).thenReturn(true);
+			configManager.when(ServerConfigManagerOld::init).thenReturn(true);
 			socketManager.when(ServerSocketManager::init).thenReturn(true);
 
 			boolean result = ServerInitialiser.init();

@@ -22,7 +22,7 @@ import org.mockito.Mockito;
 
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.utils.MapUtils;
-import net.ethandankiw.nodes.server.ServerConfigManager;
+import net.ethandankiw.nodes.server.ServerConfigManagerOld;
 
 class GetServerConfigValueTest {
 
@@ -82,13 +82,13 @@ class GetServerConfigValueTest {
 		when(ConfigParser.parseNetworkConfig()).thenReturn(networkConfig);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertTrue(result);
 
 		// Get the connection info for the server connection
-		Map.Entry<String, Integer> serverConnection = ServerConfigManager.getServerConnectionInfo("connection");
+		Map.Entry<String, Integer> serverConnection = ServerConfigManagerOld.getServerConnectionInfo("connection");
 		assertNotNull(serverConnection);
 		assertFalse(errContent.toString()
 				.contains("Unable to get value from the server config, as the config does not exist"));
@@ -105,11 +105,11 @@ class GetServerConfigValueTest {
 		when(ConfigParser.parseNetworkConfig()).thenReturn(networkConfig);
 
 		// Act
-		boolean result = ServerConfigManager.init();
+		boolean result = ServerConfigManagerOld.init();
 
 		// Assert
 		assertFalse(result);
-		assertNull(ServerConfigManager.getServerConnectionInfo("connection"));
+		assertNull(ServerConfigManagerOld.getServerConnectionInfo("connection"));
 		assertTrue(errContent.toString()
 				.contains("Unable to get value from the server config, as the config does not exist"));
 	}

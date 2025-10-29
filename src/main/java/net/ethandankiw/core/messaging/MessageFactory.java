@@ -13,9 +13,18 @@ import net.ethandankiw.core.utils.JsonUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.globals.MessageGlobals;
-import net.ethandankiw.data.messages.GenericMessage;
-import net.ethandankiw.data.messages.NetworkConfigMessage;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
+import net.ethandankiw.data.messages.handshake.NetworkConfigMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
+import net.ethandankiw.data.messages.heartbeat.HeartbeatRequest;
+import net.ethandankiw.data.messages.heartbeat.HeartbeatSuccess;
+import net.ethandankiw.data.messages.paxos.PaxosAcceptMessage;
+import net.ethandankiw.data.messages.paxos.PaxosAcceptedMessage;
+import net.ethandankiw.data.messages.paxos.PaxosAnnounceMessage;
+import net.ethandankiw.data.messages.paxos.PaxosElectMessage;
+import net.ethandankiw.data.messages.paxos.PaxosPrepareMessage;
+import net.ethandankiw.data.messages.paxos.PaxosPromiseMessage;
+import net.ethandankiw.data.messages.paxos.PaxosRejectMessage;
 
 public class MessageFactory {
 
@@ -26,7 +35,6 @@ public class MessageFactory {
 	}
 
 
-	@SuppressWarnings("RedundantLabeledSwitchRuleCodeBlock")
 	public static @Nullable GenericMessage fromJson(@NotNull String jsonString) {
 		// Create a json parser
 		JsonParser parser = new JsonParser();
@@ -41,19 +49,22 @@ public class MessageFactory {
 		}
 
 		// Get the message type from the JSON object
-		String typeString = JsonUtils.getString(json, MessageGlobals.MESSAGE_TYPE_KEY);
+		String typeString = JsonUtils.getString(json, MessageGlobals.TYPE_KEY);
 
 		// Get the sender from the JSON object
-		String sender = JsonUtils.getString(json, MessageGlobals.MESSAGE_SENDER_KEY);
+		String sender = JsonUtils.getString(json, MessageGlobals.SENDER_KEY);
+
+		// Get the receiver from the JSON object
+		String receiver = JsonUtils.getString(json, MessageGlobals.RECEIVER_KEY);
 
 		// Get the timestamp from the JSON object
-		Long timestamp = JsonUtils.getLong(json, MessageGlobals.MESSAGE_TIMESTAMP_KEY);
+		Long timestamp = JsonUtils.getLong(json, MessageGlobals.TIMESTAMP_KEY);
 
 		// Get the signature from the JSON object
-		String signature = JsonUtils.getString(json, MessageGlobals.MESSAGE_SIGNATURE_KEY);
+		String signature = JsonUtils.getString(json, MessageGlobals.SIGNATURE_KEY);
 
 		// Get the payload object from the JSON object
-		Map<String, String> payload = JsonUtils.getMap(json, MessageGlobals.MESSAGE_PAYLOAD_KEY);
+		Map<String, String> payload = JsonUtils.getMap(json, MessageGlobals.PAYLOAD_KEY);
 
 		// If the top-level fields do not exist
 		if (typeString == null || sender == null || timestamp == null || signature == null || payload == null) {
@@ -62,11 +73,20 @@ public class MessageFactory {
 		}
 
 		// Convert the sender UUID to a UUID object
-		UUID uuid = UuidUtils.generateFrom(sender);
+		UUID serverUuid = UuidUtils.generateFrom(sender);
 
 		// If the sender UUID cannot be parsed into a valid UUID object
-		if (uuid == null) {
+		if (serverUuid == null) {
 			logger.error("Sender UUID has an invalid format");
+			return null;
+		}
+
+		// Convert the receiver UUID to a UUID object
+		UUID receiverUuid = UuidUtils.generateFrom(receiver);
+
+		// If the receiver UUID cannot be parsed into a valid UUID object
+		if (receiverUuid == null) {
+			logger.error("Receiver UUID has an invalid format");
 			return null;
 		}
 
@@ -86,14 +106,17 @@ public class MessageFactory {
 
 		// Create the message based on its type
 		switch (type) {
-			case CLIENT_HELLO, SERVER_HELLO -> {
-				// Create a new PublicKeyMessage object
-				message = new PublicKeyMessage(type, uuid);
-			}
-			case NETWORK_CONFIG -> {
-				// Create a new NetworkConfigMessage object
-				message = new NetworkConfigMessage(type, uuid);
-			}
+			case PUBLIC_KEY_HANDSHAKE -> message = new PublicKeyMessage(serverUuid, receiverUuid);
+			case HEARTBEAT_REQUEST -> message = new HeartbeatRequest(serverUuid, receiverUuid);
+			case HEARTBEAT_SUCCESS -> message = new HeartbeatSuccess(serverUuid, receiverUuid);
+			case NETWORK_CONFIG -> message = new NetworkConfigMessage(serverUuid, receiverUuid);
+			case PAXOS_ELECT_CLIENT -> message = new PaxosElectMessage(serverUuid, receiverUuid);
+			case PAXOS_PREPARE -> message = new PaxosPrepareMessage(serverUuid, receiverUuid);
+			case PAXOS_PROMISE -> message = new PaxosPromiseMessage(serverUuid, receiverUuid);
+			case PAXOS_ACCEPT -> message = new PaxosAcceptMessage(serverUuid, receiverUuid);
+			case PAXOS_REJECT -> message = new PaxosRejectMessage(serverUuid, receiverUuid);
+			case PAXOS_ACCEPTED -> message = new PaxosAcceptedMessage(serverUuid, receiverUuid);
+			case PAXOS_ANNOUNCE -> message = new PaxosAnnounceMessage(serverUuid, receiverUuid);
 			default -> {
 				logger.error("Unknown message type");
 				return null;

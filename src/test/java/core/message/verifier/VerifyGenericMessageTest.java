@@ -2,7 +2,7 @@ package core.message.verifier;
 
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageVerifier;
-import net.ethandankiw.data.messages.GenericMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

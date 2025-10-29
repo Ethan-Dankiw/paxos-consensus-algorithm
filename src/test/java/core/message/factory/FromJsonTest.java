@@ -1,8 +1,8 @@
 package core.message.factory;
 
 import net.ethandankiw.core.messaging.MessageFactory;
-import net.ethandankiw.data.messages.GenericMessage;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.generic.GenericMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

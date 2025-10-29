@@ -1,5 +1,6 @@
 package net.ethandankiw.core.messaging;
 
+import java.security.PublicKey;
 import java.time.Instant;
 import java.util.Map;
 
@@ -9,8 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.data.messages.GenericMessage;
-import net.ethandankiw.data.records.MessageSignature;
+import net.ethandankiw.data.messages.generic.GenericMessage;
+import net.ethandankiw.data.records.message.MessageSignature;
 
 public class MessageSecurity {
 
@@ -53,7 +54,7 @@ public class MessageSecurity {
 		}
 
 		// Get the Unix timestamp of the data signing
-		Long timestamp = Instant.now().getEpochSecond();
+		Long timestamp = System.currentTimeMillis();
 
 		// Return a map entry for the signature and timestamp
 		return new MessageSignature(signature, timestamp);
@@ -92,7 +93,7 @@ public class MessageSecurity {
 	 * @param publicKey the Base64-encoded public key to encrypt the payload with
 	 * @return true if the payload was successfully encrypted, false otherwise
 	 */
-	public static boolean encryptPayload(@NotNull GenericMessage message, @NotNull String publicKey) {
+	public static boolean encryptPayload(@NotNull GenericMessage message, @NotNull PublicKey publicKey) {
 		// Get the message payload
 		Map<String, String> payload = message.getPayload();
 
@@ -153,7 +154,7 @@ public class MessageSecurity {
 	 * @param publicKey the key used to verify the payload signature
 	 * @return boolean for if the message could be verified and decrypted
 	 */
-	public static boolean decryptMessage(@NotNull GenericMessage message, @NotNull String publicKey) {
+	public static boolean decryptMessage(@NotNull GenericMessage message, @NotNull PublicKey publicKey) {
 		// Verify the message
 		boolean verified = MessageVerifier.verify(message, publicKey);
 

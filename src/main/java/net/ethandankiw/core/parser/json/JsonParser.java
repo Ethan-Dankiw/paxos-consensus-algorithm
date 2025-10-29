@@ -206,7 +206,7 @@ public class JsonParser {
 			}
 
 			// If the next token is a right brace ']'
-			if (after.type() == JsonTokenType.RIGHT_BRACKET) {
+			if (after.type() == JsonTokenType.RIGHT_BRACE) {
 				break;
 			}
 

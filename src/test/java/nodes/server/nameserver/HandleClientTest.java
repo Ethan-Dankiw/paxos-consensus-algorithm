@@ -3,7 +3,7 @@ package nodes.server.nameserver;
 import net.ethandankiw.core.messaging.MessageFactory;
 import net.ethandankiw.core.messaging.MessageVerifier;
 import net.ethandankiw.core.socket.InputStreamUtils;
-import net.ethandankiw.data.messages.PublicKeyMessage;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
