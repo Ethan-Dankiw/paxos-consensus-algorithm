@@ -85,8 +85,6 @@ public class NameServer {
 
 		// Wait for all clients to be registered
 		ServerRegisterThread.awaitAllClientRegistrations();
-
-		distributeNetworkConfig();
 	}
 
 
