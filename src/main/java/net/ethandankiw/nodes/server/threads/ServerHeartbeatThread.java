@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.server.threads;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jetbrains.annotations.NotNull;
@@ -108,7 +109,7 @@ public class ServerHeartbeatThread {
 				NameServer.distributeNetworkConfig();
 			}
 
-		});
+		}, 1, TimeUnit.SECONDS);
 	}
 
 
