@@ -178,8 +178,8 @@ public class NameServer {
 
 
 	/**
-	 * Finds and assigns a unique, available ConnectionInfo slot to a newly registered client UUID.
-	 * Called by the registration handler.
+	 * Finds and assigns a unique, available ConnectionInfo slot to a newly registered client UUID. Called by the
+	 * registration handler.
 	 *
 	 * @param clientUuid The UUID of the client that just registered.
 	 * @return The assigned ConnectionInfo, or null if all slots are full.
@@ -208,9 +208,8 @@ public class NameServer {
 
 
 	/**
-	 * Deallocates a ConnectionInfo slot when a client disconnects.
-	 * This makes the host/port available for a new connecting client.
-	 * Called by the heartbeat thread.
+	 * Deallocates a ConnectionInfo slot when a client disconnects. This makes the host/port available for a new
+	 * connecting client. Called by the heartbeat thread.
 	 *
 	 * @param clientUuid The UUID of the client that disconnected.
 	 * @return true if deallocation was successful, false otherwise.

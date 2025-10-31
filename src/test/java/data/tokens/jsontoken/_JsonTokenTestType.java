@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages("data.tokens.jsontoken")
 @IncludeClassNamePatterns(".*Test")
 public class _JsonTokenTestType {
+
 }

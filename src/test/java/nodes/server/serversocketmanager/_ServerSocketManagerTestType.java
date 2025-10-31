@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages("nodes.server.serversocketmanager")
 @IncludeClassNamePatterns(".*Test")
 public class _ServerSocketManagerTestType {
+
 }

@@ -231,8 +231,7 @@ class CloseOutputStreamTest {
 		OutputStream mockOut = mock(OutputStream.class);
 
 		// Configure the mock to throw on close()
-		doThrow(new IOException("fail")).when(mockOut)
-										.close();
+		doThrow(new IOException("fail")).when(mockOut).close();
 
 		// Attempt to close the mock via the utility — should return false due to the IOException
 		boolean closed = OutputStreamUtils.closeOutputStream(mockOut);

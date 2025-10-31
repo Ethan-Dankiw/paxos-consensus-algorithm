@@ -109,7 +109,7 @@ class ParseNetworkConfigTest {
 	void testParseNetworkConfigConfigSizeTooSmall() {
 		// Mock FileReader to successfully find the file.
 		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -137,7 +137,8 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigOddNumberOfValues() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -165,7 +166,8 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigMissingHost() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -197,7 +199,8 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigMissingPort() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -225,7 +228,8 @@ class ParseNetworkConfigTest {
 	@Test
 	void testParseNetworkConfigValid() {
 		// Mock FileReader for a successful file read.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});

@@ -48,7 +48,8 @@ public class PaxosMessageHandler {
 	 *
 	 * @param connection The connection details from the Proposer.
 	 * @param message The decrypted Paxos message received.
-	 * @return The appropriate Paxos response message (e.g., Promise, Reject, Accepted), or null if no response is required.
+	 * @return The appropriate Paxos response message (e.g., Promise, Reject, Accepted), or null if no response is
+	 * required.
 	 */
 	public static @Nullable GenericPaxosMessage handleMessage(@NotNull PaxosConnection connection, @NotNull GenericPaxosMessage message) {
 		// Handle the message depending on its type
@@ -62,6 +63,7 @@ public class PaxosMessageHandler {
 			}
 		};
 	}
+
 
 	/**
 	 * Helper function for sending a message to all nodes in the PAXOS network
@@ -130,8 +132,6 @@ public class PaxosMessageHandler {
 			handleSend(host, port, message, publicKey);
 		}
 	}
-
-
 
 
 	/**

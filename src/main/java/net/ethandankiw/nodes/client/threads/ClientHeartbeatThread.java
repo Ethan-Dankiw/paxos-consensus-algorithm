@@ -1,6 +1,5 @@
 package net.ethandankiw.nodes.client.threads;
 
-import java.net.Socket;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
@@ -39,6 +38,7 @@ public class ClientHeartbeatThread {
 	public static @NotNull String getName() {
 		return ClientHeartbeatThread.class.getSimpleName();
 	}
+
 
 	/**
 	 * Handle a heartbeat message in the heartbeat thread pool
@@ -85,6 +85,7 @@ public class ClientHeartbeatThread {
 			logger.warn("[{}] Unable to submit the heartbeat task to the thread pool", getName());
 		}
 	}
+
 
 	/**
 	 * Shutdown the heartbeat thread

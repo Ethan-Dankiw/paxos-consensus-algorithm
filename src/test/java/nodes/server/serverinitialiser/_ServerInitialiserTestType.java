@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages("nodes.server.serverinitialiser")
 @IncludeClassNamePatterns(".*Test")
 public class _ServerInitialiserTestType {
+
 }

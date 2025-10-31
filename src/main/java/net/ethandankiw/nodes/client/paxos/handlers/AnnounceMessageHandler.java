@@ -13,7 +13,6 @@ import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
 import net.ethandankiw.data.messages.paxos.PaxosAnnounceMessage;
 import net.ethandankiw.data.messages.paxos.PaxosNoMessage;
-import net.ethandankiw.data.records.paxos.PaxosConnection;
 import net.ethandankiw.data.records.paxos.PaxosLeader;
 import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.paxos.PaxosLeaderConfig;

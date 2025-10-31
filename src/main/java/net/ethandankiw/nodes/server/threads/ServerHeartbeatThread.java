@@ -17,6 +17,7 @@ import net.ethandankiw.nodes.server.service.ServerHeartbeatHandler;
 import net.ethandankiw.nodes.server.store.ServerRegistryStore;
 
 public class ServerHeartbeatThread {
+
 	// Simple SLF4J Logger
 	public static final Logger logger = LoggerFactory.getLogger(ServerHeartbeatThread.class);
 
@@ -29,11 +30,13 @@ public class ServerHeartbeatThread {
 	// Thread pool for handling individual client registration connections
 	private static @Nullable SchedulerPool heartbeatScheduler;
 
+
 	/**
 	 * Private Constructor
 	 */
 	private ServerHeartbeatThread() {
 	}
+
 
 	/**
 	 * Helper method for getting the simple name of the thread
@@ -41,6 +44,7 @@ public class ServerHeartbeatThread {
 	public static @NotNull String getName() {
 		return ServerRegisterThread.class.getSimpleName();
 	}
+
 
 	/**
 	 * Start the heartbeat thread to check the health of connected clients
@@ -58,6 +62,7 @@ public class ServerHeartbeatThread {
 		// Start the scheduled heartbeat that will periodically check the health of connected clients
 		return NameServer.threadManager.executeTask(ServerHeartbeatThread::startHeartbeatScheduler);
 	}
+
 
 	private static void startHeartbeatScheduler() {
 		assert heartbeatScheduler != null;
@@ -100,10 +105,10 @@ public class ServerHeartbeatThread {
 				logger.info("Removed {} dead clients from the registry.", deadClients.size());
 			}
 
-//			// If required number of clients have not registered
-//			if (!ServerRegisterThread.allClientsRegistered()) {
-//				return;
-//			}
+			//			// If required number of clients have not registered
+			//			if (!ServerRegisterThread.allClientsRegistered()) {
+			//				return;
+			//			}
 
 			// --- Configuration Update Check ---
 			// Check if the registry has been modified (a client was removed or added).

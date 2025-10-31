@@ -1,15 +1,17 @@
 package nodes.server.serverinitialiser;
 
-import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.nodes.server.ServerConfigManagerOld;
-import net.ethandankiw.nodes.server.ServerInitialiser;
-import net.ethandankiw.nodes.server.ServerSocketManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import net.ethandankiw.core.crypto.KeyManager;
+import net.ethandankiw.nodes.server.ServerConfigManagerOld;
+import net.ethandankiw.nodes.server.ServerInitialiser;
+import net.ethandankiw.nodes.server.ServerSocketManager;
+
 class InitTest {
+
 	// Tests successful initialization.
 	@Test
 	void testInitSuccess() {
@@ -25,6 +27,7 @@ class InitTest {
 			Assertions.assertTrue(result);
 		}
 	}
+
 
 	// Tests initialization failure due to publicKey generation failure.
 	@Test

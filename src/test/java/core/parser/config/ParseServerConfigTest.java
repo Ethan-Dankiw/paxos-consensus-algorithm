@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -64,7 +64,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigLinesIsNull() {
 		// Mock the FileReader to simulate failure in finding the config file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			// Simulate file not found by returning null.
 			when(mock.getFile(anyString())).thenReturn(null);
@@ -100,7 +101,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigLinesWrongSize() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});
@@ -121,7 +123,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMapSizeInvalid() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});
@@ -146,7 +149,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMissingHost() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -176,7 +180,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigMissingPort() {
 		// Mock FileReader to successfully find the file.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/network.config"));
 		});
@@ -206,7 +211,8 @@ class ParseServerConfigTest {
 	@Test
 	void testParseServerConfigValid() {
 		// Mock FileReader for a successful file read.
-		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
+		mockedReader = mockConstruction(FileReader.class, Mockito.withSettings()
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS), (mock, ctx) -> {
 			when(mock.setDirectory(anyString())).thenReturn(true);
 			when(mock.getFile(anyString())).thenReturn(Path.of("src/test/resources/server.config"));
 		});

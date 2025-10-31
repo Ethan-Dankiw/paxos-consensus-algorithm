@@ -70,7 +70,7 @@ class EncryptTest {
 
 		// We mock the Base64Utils to simulate an encoding failure.
 		try (MockedStatic<Base64Utils> mocked = Mockito.mockStatic(Base64Utils.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
+																							 .defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
 			// Any attempt to encode will return null.
 			mocked.when(() -> Base64Utils.encodeToString(any())).thenReturn(null);
 
@@ -87,7 +87,7 @@ class EncryptTest {
 		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		// Mock the Cipher class to throw BadPaddingException
 		try (MockedStatic<Cipher> mocked = Mockito.mockStatic(Cipher.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
+																				   .defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
 			Cipher mockCipher = mock(Cipher.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 			Mockito.doThrow(new BadPaddingException()).when(mockCipher).doFinal(any());
 			mocked.when(() -> Cipher.getInstance(anyString())).thenReturn(mockCipher);
@@ -107,9 +107,7 @@ class EncryptTest {
 		Cipher mockCipher = mock(Cipher.class);
 
 		// FIX: Replaced the raw value Cipher.ENCRYPT_MODE with the eq() matcher.
-		Mockito.doThrow(new InvalidKeyException())
-				.when(mockCipher)
-				.init(eq(Cipher.ENCRYPT_MODE), any(PublicKey.class));
+		Mockito.doThrow(new InvalidKeyException()).when(mockCipher).init(eq(Cipher.ENCRYPT_MODE), any(PublicKey.class));
 
 		try (var mockedCipher = Mockito.mockStatic(Cipher.class)) {
 			mockedCipher.when(() -> Cipher.getInstance(anyString())).thenReturn(mockCipher);
@@ -155,7 +153,7 @@ class EncryptTest {
 		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		try (var mockedCipher = Mockito.mockStatic(Cipher.class)) {
 			mockedCipher.when(() -> Cipher.getInstance(anyString()))
-					.thenThrow(new NoSuchPaddingException("No such padding"));
+						.thenThrow(new NoSuchPaddingException("No such padding"));
 			String encrypted = KeyManager.encrypt(publicKey, "test data");
 			Assertions.assertNull(encrypted);
 		}
@@ -168,7 +166,7 @@ class EncryptTest {
 		Assertions.assertNotNull(publicKey, "Public publicKey should exist");
 		try (var mockedCipher = Mockito.mockStatic(Cipher.class)) {
 			mockedCipher.when(() -> Cipher.getInstance(anyString()))
-					.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
+						.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
 			String encrypted = KeyManager.encrypt(publicKey, "test data");
 			Assertions.assertNull(encrypted);
 		}

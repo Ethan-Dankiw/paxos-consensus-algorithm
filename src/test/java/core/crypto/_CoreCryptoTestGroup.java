@@ -7,9 +7,9 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
 @SuiteDisplayName("Crypto Unit Tests")
-@SelectPackages({
-		"core.crypto.keymanager"
-})
+@SelectPackages(
+		{ "core.crypto.keymanager" }
+)
 @IncludeClassNamePatterns(".*TestType")
 public class _CoreCryptoTestGroup {
 

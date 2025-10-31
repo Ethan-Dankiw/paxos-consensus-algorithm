@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageSecurity;
-import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.ServerSocketUtils;
 import net.ethandankiw.data.enums.MessageType;
@@ -22,13 +21,12 @@ import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
 import net.ethandankiw.data.records.paxos.PaxosConnection;
 import net.ethandankiw.data.records.paxos.PaxosNetworkConfig;
-import net.ethandankiw.data.records.server.ServerConnection;
 import net.ethandankiw.data.threads.ThreadPool;
-import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.paxos.PaxosAlgorithm;
 import net.ethandankiw.nodes.client.paxos.PaxosMessageHandler;
 
 public class PaxosListenerThread {
+
 	// Simple SLF4J Logger
 	public static final Logger logger = LoggerFactory.getLogger(PaxosListenerThread.class);
 
@@ -44,6 +42,7 @@ public class PaxosListenerThread {
 	 */
 	private PaxosListenerThread() {
 	}
+
 
 	/**
 	 * Start listening for incoming PAXOS messages
@@ -81,7 +80,6 @@ public class PaxosListenerThread {
 			return;
 		}
 
-
 		// Forever accept connections from clients
 		while (isRunning.get()) {
 			// Accept a connection from the server
@@ -107,6 +105,7 @@ public class PaxosListenerThread {
 			});
 		}
 	}
+
 
 	/**
 	 * Handle an incoming connection from a client

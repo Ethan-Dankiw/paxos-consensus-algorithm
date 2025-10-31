@@ -61,7 +61,7 @@ class SignTest {
 	void testSignWithEncodingFailure() {
 		// We use Mockito to mock the Base64Utils class.
 		try (MockedStatic<Base64Utils> mocked = Mockito.mockStatic(Base64Utils.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
+																							 .defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
 			// We tell the mock to return null for any encoding attempt.
 			mocked.when(() -> Base64Utils.encodeToString(Mockito.any())).thenReturn(null);
 			KeyManager.generateKeys();
@@ -80,13 +80,14 @@ class SignTest {
 		try (var mockedSignature = Mockito.mockStatic(Signature.class)) {
 			// When getInstance is called, we force it to throw the exception.
 			mockedSignature.when(() -> Signature.getInstance(Mockito.anyString()))
-					.thenThrow(new NoSuchAlgorithmException("Algorithm not available"));
+						   .thenThrow(new NoSuchAlgorithmException("Algorithm not available"));
 
 			// Call the sign method and assert it returns null as per the catch block.
 			String signature = KeyManager.sign("test data");
 			Assertions.assertNull(signature, "Signature should be null when the algorithm doesn't exist.");
 		}
 	}
+
 
 	// NEW: Tests the catch block for InvalidKeyException.
 	@Test
@@ -106,6 +107,7 @@ class SignTest {
 			Assertions.assertNull(signature, "Signature should be null for an invalid publicKey.");
 		}
 	}
+
 
 	// NEW: Tests the catch block for SignatureException.
 	@Test

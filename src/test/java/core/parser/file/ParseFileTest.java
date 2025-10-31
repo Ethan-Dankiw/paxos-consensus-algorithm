@@ -95,17 +95,14 @@ class ParseFileTest {
 		Assertions.assertNotNull(readableFile, "Readable file should not be null");
 
 		// Mock the Files class to throw an IOException.
-		try(MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+		try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
 			// Stub the isReadable method to return true to bypass initial checks.
-			mockedFiles.when(() -> Files.isReadable(readableFile))
-					.thenReturn(true);
+			mockedFiles.when(() -> Files.isReadable(readableFile)).thenReturn(true);
 			// Stub the isDirectory method to return false.
-			mockedFiles.when(() -> Files.isDirectory(readableFile))
-					.thenReturn(false);
+			mockedFiles.when(() -> Files.isDirectory(readableFile)).thenReturn(false);
 
 			// Stub the readString method to throw an IOException.
-			mockedFiles.when(() -> Files.readString(readableFile))
-					.thenThrow(new IOException("Simulated IO Exception"));
+			mockedFiles.when(() -> Files.readString(readableFile)).thenThrow(new IOException("Simulated IO Exception"));
 
 			// Parse the file.
 			String result = FileParser.parseFile(readableFile);

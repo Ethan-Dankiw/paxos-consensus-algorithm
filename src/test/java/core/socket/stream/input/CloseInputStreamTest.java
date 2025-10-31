@@ -225,10 +225,7 @@ class CloseInputStreamTest {
 		InputStream mockStream = Mockito.mock(InputStream.class);
 
 		// Mock the close() method to throw an IOException on a duplicate call
-		Mockito.doNothing()
-			   .doThrow(new IOException("Simulated duplicate close error"))
-			   .when(mockStream)
-			   .close();
+		Mockito.doNothing().doThrow(new IOException("Simulated duplicate close error")).when(mockStream).close();
 
 		// Attempt to close the stream for the first time
 		boolean firstCloseSuccess = InputStreamUtils.closeInputStream(mockStream);

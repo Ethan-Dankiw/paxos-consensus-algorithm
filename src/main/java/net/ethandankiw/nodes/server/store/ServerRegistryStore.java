@@ -73,6 +73,7 @@ public class ServerRegistryStore {
 		return false;
 	}
 
+
 	/**
 	 * Remove a client from the registry
 	 *

@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.data.messages.generic.GenericMessage;
-import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
 import net.ethandankiw.data.messages.handshake.NetworkConfigMessage;
 import net.ethandankiw.data.messages.heartbeat.HeartbeatRequest;
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
@@ -20,7 +19,6 @@ import net.ethandankiw.data.threads.ThreadPool;
 import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.config.NetworkConfigParser;
 import net.ethandankiw.nodes.client.paxos.PaxosAlgorithm;
-import net.ethandankiw.nodes.client.paxos.PaxosMessageHandler;
 import net.ethandankiw.nodes.client.threads.ClientHeartbeatThread;
 
 public class ClientMessageManager {
@@ -72,6 +70,15 @@ public class ClientMessageManager {
 		});
 	}
 
+
+	/**
+	 * Helper method for getting the name of the class
+	 */
+	public static @NotNull String getName() {
+		return ClientMessageManager.class.getSimpleName();
+	}
+
+
 	/**
 	 * Helper method to handle incoming message
 	 */
@@ -100,7 +107,8 @@ public class ClientMessageManager {
 				assert uuid != null;
 
 				// Filter the config based on the user's uuid
-				ClientNetworkConfig localConfig = configs.stream().filter(config -> config.uuid().equals(uuid)).findFirst().orElse(null);
+				ClientNetworkConfig localConfig = configs.stream().filter(config -> config.uuid().equals(uuid))
+														 .findFirst().orElse(null);
 
 				// If the config does not exist
 				if (localConfig == null) {
@@ -135,6 +143,7 @@ public class ClientMessageManager {
 		}
 	}
 
+
 	/**
 	 * Shutdown the message receiver thread gracefully. (NEW METHOD)
 	 */
@@ -144,13 +153,5 @@ public class ClientMessageManager {
 
 		// Shutdown the pool
 		pool.shutdown();
-	}
-
-
-	/**
-	 * Helper method for getting the name of the class
-	 */
-	public static @NotNull String getName() {
-		return ClientMessageManager.class.getSimpleName();
 	}
 }

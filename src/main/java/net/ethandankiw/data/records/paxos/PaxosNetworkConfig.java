@@ -10,13 +10,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
-import net.ethandankiw.nodes.client.manager.ClientMessageManager;
 
 @SuppressWarnings("ClassWithoutLogger")
 public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
 
 	// Simple SLF4J Logger
 	public static final Logger logger = LoggerFactory.getLogger(PaxosNetworkConfig.class);
+
 
 	/**
 	 * Find the network config for any client by UUID.

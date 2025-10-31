@@ -40,6 +40,7 @@ public class PaxosAlgorithm {
 	private PaxosAlgorithm() {
 	}
 
+
 	/**
 	 * Helper method for getting the simple name of the thread
 	 */
@@ -85,6 +86,7 @@ public class PaxosAlgorithm {
 		return true;
 	}
 
+
 	/**
 	 * Start the election process for a user by its UUID
 	 */
@@ -114,7 +116,8 @@ public class PaxosAlgorithm {
 	public static void handleReject(@NotNull PaxosRejectMessage reject) {
 		// Get the rejected proposal number
 		String rawNumber = reject.getRawProposalNumber();
-		if (rawNumber == null) return;
+		if (rawNumber == null)
+			return;
 		long rejectedNumber = Long.parseLong(rawNumber);
 
 		// Get the highest proposal received
@@ -188,6 +191,7 @@ public class PaxosAlgorithm {
 		return localConfig;
 	}
 
+
 	/**
 	 * Helper to access the Paxos network config.
 	 */
@@ -203,12 +207,14 @@ public class PaxosAlgorithm {
 		return quorumSize;
 	}
 
+
 	/**
 	 * Helper to access the Paxos thread pool.
 	 */
 	public static @Nullable ThreadPool getThreadPool() {
 		return pool;
 	}
+
 
 	/**
 	 * Shutdown the heartbeat thread

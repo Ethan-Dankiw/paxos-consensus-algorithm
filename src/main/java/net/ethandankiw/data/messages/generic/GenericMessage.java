@@ -101,6 +101,7 @@ public abstract class GenericMessage {
 		return this.sender;
 	}
 
+
 	/**
 	 * @return the UUID of the receiver
 	 */

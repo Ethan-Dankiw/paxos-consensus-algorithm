@@ -32,7 +32,7 @@ class StartServerTest {
 		serverConfigManagerMock = mockStatic(ServerConfigManagerOld.class, Mockito.withSettings()
 																				  .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		serverSocketUtilsMock = mockStatic(ServerSocketUtils.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
+																		   .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 	}
 
 
@@ -52,7 +52,7 @@ class StartServerTest {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
 		serverConfigManagerMock.when(() -> ServerConfigManagerOld.getServerConnectionInfo("connection"))
-				.thenReturn(connectionInfo);
+							   .thenReturn(connectionInfo);
 
 		// Init
 		boolean initialised = ServerSocketManager.init();
@@ -71,7 +71,7 @@ class StartServerTest {
 		// Arrange
 		Map.Entry<String, Integer> connectionInfo = new AbstractMap.SimpleEntry<>("localhost", 8080);
 		serverConfigManagerMock.when(() -> ServerConfigManagerOld.getServerConnectionInfo("connection"))
-				.thenReturn(connectionInfo);
+							   .thenReturn(connectionInfo);
 		serverSocketUtilsMock.when(() -> ServerSocketUtils.createSocket(anyString(), anyInt())).thenReturn(null);
 
 		// Act

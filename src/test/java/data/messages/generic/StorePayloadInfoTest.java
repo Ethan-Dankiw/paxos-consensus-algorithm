@@ -1,21 +1,15 @@
 package data.messages.generic;
 
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.generic.GenericMessage;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import java.util.Map;
 import java.util.UUID;
 
-class StorePayloadInfoTest {
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-	// An abstract class to test GenericMessage's functionality.
-	private static class TestMessage extends GenericMessage {
-		protected TestMessage(MessageType type, UUID sender) {
-			super(type, sender);
-		}
-	}
+import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.messages.generic.GenericMessage;
+
+class StorePayloadInfoTest {
 
 	// Tests that payload information is stored correctly.
 	@Test
@@ -30,5 +24,13 @@ class StorePayloadInfoTest {
 		Assertions.assertEquals(payload, message.getPayload());
 		Assertions.assertEquals(signature, message.getSignature());
 		Assertions.assertEquals(timestamp, message.getTimestamp());
+	}
+
+	// An abstract class to test GenericMessage's functionality.
+	private static class TestMessage extends GenericMessage {
+
+		protected TestMessage(MessageType type, UUID sender) {
+			super(type, sender);
+		}
 	}
 }

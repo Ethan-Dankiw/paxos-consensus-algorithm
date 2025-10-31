@@ -1,14 +1,15 @@
 package core.file.reader;
 
-import net.ethandankiw.core.file.FileReader;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
+import net.ethandankiw.core.file.FileReader;
 
 class SetDirectoryTest {
 
@@ -25,6 +26,7 @@ class SetDirectoryTest {
 		}
 	}
 
+
 	// Tests that attempting to set a directory that does not exist fails.
 	@Test
 	void testSetDirectoryNonExistent() {
@@ -36,6 +38,7 @@ class SetDirectoryTest {
 			Assertions.assertFalse(result);
 		}
 	}
+
 
 	// Tests that attempting to set a path that is not a directory fails.
 	@Test
@@ -49,6 +52,7 @@ class SetDirectoryTest {
 			Assertions.assertFalse(result);
 		}
 	}
+
 
 	// Tests that an InvalidPathException is caught and handled correctly.
 	@Test

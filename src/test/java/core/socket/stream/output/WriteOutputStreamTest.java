@@ -296,7 +296,7 @@ class WriteOutputStreamTest {
 
 		// Simulate a timeout being thrown by the stream on write
 		doThrow(new SocketTimeoutException("Simulated Socket Timeout Exception")).when(mockOut)
-													  .write(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
+																				 .write(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
 
 		// Perform the client write using the utility under test
 		int written = OutputStreamUtils.writeOutputStream(mockOut, TEST_STRING);

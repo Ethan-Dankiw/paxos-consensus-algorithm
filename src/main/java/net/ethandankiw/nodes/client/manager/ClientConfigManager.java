@@ -21,21 +21,16 @@ public class ClientConfigManager {
 
 	// Store the server config
 	private final @NotNull ConnectionInfo serverConnectionInfo;
-
-	// Store the Display Name of this client
-	private @NotNull String name = "CouncilMember";
-
-	// Store the Network Profile of this client
-	private @NotNull NetworkProfile profile = NetworkProfile.RELIABLE;
-
-	// Store the UUID of this client
-	private @Nullable UUID networkUuid;
-
-	// Store the network config
-	private @Nullable List<ClientNetworkConfig> networkConnectionInfo;
-
 	// Latch to wait for network config to be received
 	private final @NotNull CountDownLatch configLatch = new CountDownLatch(1);
+	// Store the Display Name of this client
+	private @NotNull String name = "CouncilMember";
+	// Store the Network Profile of this client
+	private @NotNull NetworkProfile profile = NetworkProfile.RELIABLE;
+	// Store the UUID of this client
+	private @Nullable UUID networkUuid;
+	// Store the network config
+	private @Nullable List<ClientNetworkConfig> networkConnectionInfo;
 
 
 	/**
@@ -61,6 +56,7 @@ public class ClientConfigManager {
 		this.serverConnectionInfo = serverInfo;
 	}
 
+
 	/**
 	 * Set the network config for the client
 	 */
@@ -72,6 +68,7 @@ public class ClientConfigManager {
 			configLatch.countDown();
 		}
 	}
+
 
 	/**
 	 * Wait for the network config to be received
@@ -95,14 +92,6 @@ public class ClientConfigManager {
 
 
 	/**
-	 * Set the network UUID of the client
-	 */
-	public void setNetworkUuid(@NotNull UUID uuid) {
-		this.networkUuid = uuid;
-	}
-
-
-	/**
 	 * Get the UUID of the client
 	 */
 	public @Nullable UUID getNetworkUuid() {
@@ -111,10 +100,10 @@ public class ClientConfigManager {
 
 
 	/**
-	 * Set the network profile of the client
+	 * Set the network UUID of the client
 	 */
-	public void setNetworkProfile(@NotNull NetworkProfile profile) {
-		this.profile = profile;
+	public void setNetworkUuid(@NotNull UUID uuid) {
+		this.networkUuid = uuid;
 	}
 
 
@@ -127,11 +116,20 @@ public class ClientConfigManager {
 
 
 	/**
+	 * Set the network profile of the client
+	 */
+	public void setNetworkProfile(@NotNull NetworkProfile profile) {
+		this.profile = profile;
+	}
+
+
+	/**
 	 * Get the connection info for the server
 	 */
 	public @NotNull ConnectionInfo getServerConnectionInfo() {
 		return serverConnectionInfo;
 	}
+
 
 	/**
 	 * Get the network config

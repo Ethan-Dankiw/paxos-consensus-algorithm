@@ -1,9 +1,10 @@
 package data.tokens.jsontoken;
 
-import net.ethandankiw.data.enums.JsonTokenType;
-import net.ethandankiw.data.tokens.JsonToken;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import net.ethandankiw.data.enums.JsonTokenType;
+import net.ethandankiw.data.tokens.JsonToken;
 
 class ToStringTest {
 
@@ -14,6 +15,7 @@ class ToStringTest {
 		String expected = "STRING: hello";
 		Assertions.assertEquals(expected, token.toString());
 	}
+
 
 	// Tests the custom toString method for a token with a null value.
 	@Test

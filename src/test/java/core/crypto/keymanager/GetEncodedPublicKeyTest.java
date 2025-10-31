@@ -2,15 +2,15 @@ package core.crypto.keymanager;
 
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Field;
+import java.security.PublicKey;
+import java.util.Base64;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-
-import java.lang.reflect.Field;
-import java.security.PublicKey;
-import java.util.Base64;
 
 import net.ethandankiw.core.crypto.KeyManager;
 
@@ -30,6 +30,7 @@ class GetEncodedPublicKeyTest {
 		privateKeyField.set(null, null);
 	}
 
+
 	// Tests that a null is returned when public key has not been generated.
 	@Test
 	void testGetEncodedPublicKeyWhenNotGenerated() {
@@ -38,6 +39,7 @@ class GetEncodedPublicKeyTest {
 		// Asserts that the result is null.
 		Assertions.assertNull(encodedKey, "Should return null when keys have not been generated.");
 	}
+
 
 	// Tests that a valid Base64 encoded public key is returned.
 	@Test
@@ -52,12 +54,13 @@ class GetEncodedPublicKeyTest {
 		Assertions.assertFalse(encodedKey.isEmpty(), "Encoded public key should not be empty.");
 	}
 
+
 	// This test covers the missed branch where publicKey encoding returns null.
 	@Test
 	void testGetEncodedPublicKeyWithEncodingFailure() {
 		// We use Mockito to create a mock PublicKey object.
 		PublicKey mockPublicKey = Mockito.mock(PublicKey.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
+																	   .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 
 		// We tell the mock object to return null when getEncoded() is called.
 		when(mockPublicKey.getEncoded()).thenReturn(null);
@@ -75,6 +78,7 @@ class GetEncodedPublicKeyTest {
 		String encodedKey = KeyManager.getEncodedPublicKey();
 		Assertions.assertNull(encodedKey, "Should be null when encoding fails");
 	}
+
 
 	@Test
 	void testGetEncodedPublicKeyWithBase64EncodingFailure() {

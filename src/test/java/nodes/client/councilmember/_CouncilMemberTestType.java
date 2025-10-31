@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages("nodes.client.councilmember")
 @IncludeClassNamePatterns(".*Test")
 public class _CouncilMemberTestType {
+
 }

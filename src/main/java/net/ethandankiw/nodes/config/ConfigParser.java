@@ -23,6 +23,7 @@ public class ConfigParser {
 	// Active config directory and reader
 	private final @NotNull FileReader reader;
 
+
 	/**
 	 * Initialises the config parser by creating a file reader
 	 */
@@ -30,6 +31,7 @@ public class ConfigParser {
 		// Create an instance of a file reader
 		reader = new FileReader(DEFAULT_CONFIG_DIRECTORY);
 	}
+
 
 	/**
 	 * Helper method that reads lines from a configuration file

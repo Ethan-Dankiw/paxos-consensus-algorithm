@@ -52,6 +52,7 @@ public class KeyManager {
 	private KeyManager() {
 	}
 
+
 	/**
 	 * Retrieve the generated public key that has been base64 encoded
 	 *
@@ -71,6 +72,7 @@ public class KeyManager {
 		// Encode the public key
 		return encodePublicKey(key);
 	}
+
 
 	/**
 	 * Base64 encode a public key

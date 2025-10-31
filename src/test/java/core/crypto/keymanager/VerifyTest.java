@@ -1,23 +1,24 @@
 package core.crypto.keymanager;
 
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.Signature;
+import java.security.SignatureException;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.security.Signature;
-import java.security.SignatureException;
-
 import net.ethandankiw.core.crypto.KeyManager;
 
 class VerifyTest {
 
+	private final String data = "some data to verify";
 	private String publicKey;
 	private String signature;
-	private final String data = "some data to verify";
+
 
 	// Sets up the public key and a valid signature.
 	@BeforeEach
@@ -26,6 +27,7 @@ class VerifyTest {
 		publicKey = KeyManager.getEncodedPublicKey();
 		signature = KeyManager.sign(data);
 	}
+
 
 	// Tests verification with an invalid signature.
 	@Test
@@ -38,6 +40,7 @@ class VerifyTest {
 		Assertions.assertFalse(result, "Verification should fail with an invalid signature.");
 	}
 
+
 	// Tests verification with an invalid public key.
 	@Test
 	void testVerifyWithInvalidPublicKey() {
@@ -49,6 +52,7 @@ class VerifyTest {
 		Assertions.assertFalse(result, "Verification should fail with an invalid public key.");
 	}
 
+
 	// Tests successful verification.
 	@Test
 	void testVerifySuccessfully() {
@@ -58,32 +62,37 @@ class VerifyTest {
 		Assertions.assertTrue(result, "Verification should be successful with valid data, signature, and publicKey.");
 	}
 
+
 	@Test
 	void testVerifyWithNoSuchAlgorithmException() {
 		try (MockedStatic<Signature> mockedSignature = Mockito.mockStatic(Signature.class)) {
 			mockedSignature.when(() -> Signature.getInstance(Mockito.anyString()))
-					.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
+						   .thenThrow(new NoSuchAlgorithmException("No such algorithm"));
 			boolean result = KeyManager.verify(data, signature, publicKey);
 			Assertions.assertFalse(result);
 		}
 	}
 
+
 	@Test
 	void testVerifyWithInvalidKeyException() throws InvalidKeyException {
 		try (MockedStatic<Signature> mockedSignature = Mockito.mockStatic(Signature.class)) {
 			Signature mockSigner = Mockito.mock(Signature.class);
-			Mockito.doThrow(new InvalidKeyException()).when(mockSigner).initVerify(Mockito.any(java.security.PublicKey.class));
+			Mockito.doThrow(new InvalidKeyException()).when(mockSigner)
+				   .initVerify(Mockito.any(java.security.PublicKey.class));
 			mockedSignature.when(() -> Signature.getInstance(Mockito.anyString())).thenReturn(mockSigner);
 			boolean result = KeyManager.verify(data, signature, publicKey);
 			Assertions.assertFalse(result);
 		}
 	}
 
+
 	@Test
 	void testVerifyWithSignatureException() throws SignatureException {
 		try (MockedStatic<Signature> mockedSignature = Mockito.mockStatic(Signature.class)) {
 			Signature mockSigner = Mockito.mock(Signature.class);
-			Mockito.when(mockSigner.verify(Mockito.any(byte[].class))).thenThrow(new SignatureException("Signature exception"));
+			Mockito.when(mockSigner.verify(Mockito.any(byte[].class)))
+				   .thenThrow(new SignatureException("Signature exception"));
 			mockedSignature.when(() -> Signature.getInstance(Mockito.anyString())).thenReturn(mockSigner);
 			boolean result = KeyManager.verify(data, signature, publicKey);
 			Assertions.assertFalse(result);

@@ -18,7 +18,6 @@ import net.ethandankiw.data.threads.BidirectionalLatch;
 import net.ethandankiw.data.threads.ThreadPool;
 import net.ethandankiw.nodes.server.NameServer;
 import net.ethandankiw.nodes.server.manager.ServerSocketManager;
-import net.ethandankiw.nodes.server.service.ServerHeartbeatHandler;
 import net.ethandankiw.nodes.server.service.ServerRegistrationHandler;
 
 public class ServerRegisterThread {
@@ -31,13 +30,10 @@ public class ServerRegisterThread {
 
 	// Store the state of the registration thread
 	private static final @NotNull AtomicBoolean acceptingConnections = new AtomicBoolean(false);
-
-	// Semaphore to limit simultaneous registration attempts to the expected client count
-	private static @NotNull Semaphore attemptedRegistrations = new Semaphore(EXPECTED_REGISTRATIONS);
-
 	// Latch to wait for registration completion
 	private static final @NotNull CountDownLatch completionLatch = new CountDownLatch(1);
-
+	// Semaphore to limit simultaneous registration attempts to the expected client count
+	private static @NotNull Semaphore attemptedRegistrations = new Semaphore(EXPECTED_REGISTRATIONS);
 	// Latch to wait until all clients have registered
 	private static @NotNull BidirectionalLatch requiredRegistrations = new BidirectionalLatch(EXPECTED_REGISTRATIONS);
 
@@ -61,6 +57,7 @@ public class ServerRegisterThread {
 	public static @NotNull String getName() {
 		return ServerRegisterThread.class.getSimpleName();
 	}
+
 
 	/**
 	 * Start the CouncilMember registration thread
@@ -392,6 +389,7 @@ public class ServerRegisterThread {
 		logger.info("Mid-algorithm client registrations is allowed in-case of client crash");
 	}
 
+
 	/**
 	 * Check if all clients have been registered
 	 *
@@ -404,7 +402,6 @@ public class ServerRegisterThread {
 		// Return if all clients have registered
 		return registered.equals(EXPECTED_REGISTRATIONS);
 	}
-
 
 
 	/**

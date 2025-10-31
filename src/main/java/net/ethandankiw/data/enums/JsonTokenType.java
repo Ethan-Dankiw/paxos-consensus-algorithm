@@ -15,16 +15,5 @@ package net.ethandankiw.data.enums;
  * <p>n or N for NULL</p>
  */
 public enum JsonTokenType {
-	LEFT_BRACE,
-	RIGHT_BRACE,
-	LEFT_BRACKET,
-	RIGHT_BRACKET,
-	COLON,
-	COMMA,
-	STRING,
-	NUMBER,
-	TRUTHY,
-	FALSY,
-	NULL,
-	EOF
+	LEFT_BRACE, RIGHT_BRACE, LEFT_BRACKET, RIGHT_BRACKET, COLON, COMMA, STRING, NUMBER, TRUTHY, FALSY, NULL, EOF
 }

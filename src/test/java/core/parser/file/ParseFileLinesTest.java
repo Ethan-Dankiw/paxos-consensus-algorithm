@@ -112,7 +112,7 @@ class ParseFileLinesTest {
 
 			// Throw IOException when attempting to read all lines
 			mockedFiles.when(() -> Files.readAllLines(any(Path.class)))
-					.thenThrow(new IOException("Simulated IO Exception"));
+					   .thenThrow(new IOException("Simulated IO Exception"));
 
 			// Parsing should return an empty list on exception
 			List<String> result = FileParser.parseFileLines(exceptionFile);

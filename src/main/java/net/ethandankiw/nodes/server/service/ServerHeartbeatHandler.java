@@ -15,6 +15,7 @@ import net.ethandankiw.data.records.client.ClientConnection;
 import net.ethandankiw.nodes.server.NameServer;
 
 public class ServerHeartbeatHandler {
+
 	// Simple SLF4J Logger
 	public static final Logger logger = LoggerFactory.getLogger(ServerHeartbeatHandler.class);
 
@@ -25,12 +26,14 @@ public class ServerHeartbeatHandler {
 	private ServerHeartbeatHandler() {
 	}
 
+
 	/**
 	 * Helper method for getting the name of the class
 	 */
 	public static @NotNull String getName() {
 		return ServerHeartbeatHandler.class.getSimpleName();
 	}
+
 
 	/**
 	 * Perform a heartbeat health check of a connected client

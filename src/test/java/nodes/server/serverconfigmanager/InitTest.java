@@ -1,8 +1,6 @@
 package nodes.server.serverconfigmanager;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -62,7 +60,7 @@ class InitTest {
 
 		System.setErr(new PrintStream(errContent));
 		configParserMock = mockStatic(ConfigParser.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		mapUtilsMock = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 	}
 
@@ -86,7 +84,8 @@ class InitTest {
 
 		// Assert
 		assertTrue(result);
-		assertTrue(errContent.toString().contains(String.format("Expecting %d nodes to connect", networkConfig.size())));
+		assertTrue(errContent.toString()
+							 .contains(String.format("Expecting %d nodes to connect", networkConfig.size())));
 	}
 
 
@@ -101,7 +100,7 @@ class InitTest {
 		// Assert
 		assertFalse(result);
 		assertTrue(errContent.toString()
-				.contains("Unable to initialise the file reader for parsing configuration files"));
+							 .contains("Unable to initialise the file reader for parsing configuration files"));
 	}
 
 
@@ -150,7 +149,8 @@ class InitTest {
 
 		// Assert
 		assertFalse(result);
-		assertTrue(errContent.toString().contains("Not enough nodes present in the network to form a communication channel"));
+		assertTrue(errContent.toString()
+							 .contains("Not enough nodes present in the network to form a communication channel"));
 	}
 
 

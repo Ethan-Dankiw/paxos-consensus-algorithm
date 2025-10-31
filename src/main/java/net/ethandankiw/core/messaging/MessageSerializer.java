@@ -71,9 +71,7 @@ public class MessageSerializer {
 	 */
 	public static @NotNull String serializePayload(@NotNull Map<String, String> payload) {
 		// Serialize all payload key-value pairs into "key":"value" strings
-		String innerContent = payload.entrySet()
-									 .stream()
-									 .sorted(Map.Entry.comparingByKey())
+		String innerContent = payload.entrySet().stream().sorted(Map.Entry.comparingByKey())
 									 // Note: Removed the space after the comma for strict canonical JSON format.
 									 .map(entry -> String.format("\"%s\":\"%s\"", entry.getKey(), entry.getValue()))
 									 .reduce("", (a, b) -> a + (a.isEmpty() ? "" : ",") + b);

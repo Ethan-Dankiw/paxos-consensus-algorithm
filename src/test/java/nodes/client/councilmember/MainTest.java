@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.messaging.MessageSecurity;
+import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.parser.config.ConfigParser;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.OutputStreamUtils;
@@ -116,28 +116,29 @@ class MainTest {
 		if (clientSocketUtilsMock != null && !clientSocketUtilsMock.isClosed()) {
 			Socket mockSocket = mock(Socket.class);
 			clientSocketUtilsMock.when(() -> ClientSocketUtils.createSocket(anyString(), anyInt()))
-					.thenReturn(mockSocket);
+								 .thenReturn(mockSocket);
 			clientSocketUtilsMock.when(() -> ClientSocketUtils.closeConnection(any(Socket.class))).thenReturn(true);
 		}
 
 		// Enable the output stream mock if it exists and isn't closed
 		if (outputStreamUtilsMock != null && !outputStreamUtilsMock.isClosed()) {
 			outputStreamUtilsMock.when(() -> OutputStreamUtils.getOutputStream(any(Socket.class)))
-					.thenReturn(mock(OutputStream.class));
+								 .thenReturn(mock(OutputStream.class));
 			outputStreamUtilsMock.when(() -> OutputStreamUtils.writeOutputStream(any(OutputStream.class), anyString()))
-					.thenReturn("serialized-message".getBytes().length);
+								 .thenReturn("serialized-message".getBytes().length);
 		}
 
 		// Enable the message serializer mock if it exists and isn't closed
 		if (messageSerializerMock != null && !messageSerializerMock.isClosed()) {
 			messageSerializerMock.when(() -> MessageSerializer.serialize(any())).thenReturn("serialized-message");
 			messageSerializerMock.when(() -> MessageSerializer.serializePayload(any()))
-					.thenReturn("serialized-payload");
+								 .thenReturn("serialized-payload");
 		}
 
 		// Enable the message signer mock if it exists and isn't closed
 		if (messageSignerMock != null && !messageSignerMock.isClosed()) {
-			messageSignerMock.when(() -> MessageSecurity.signData(anyString())).thenReturn(mock(MessageSignature.class));
+			messageSignerMock.when(() -> MessageSecurity.signData(anyString()))
+							 .thenReturn(mock(MessageSignature.class));
 		}
 	}
 
@@ -188,7 +189,7 @@ class MainTest {
 		configParserMock.when(ConfigParser::init).thenReturn(false);
 		CouncilMember.main(new String[] {});
 		assertTrue(errContent.toString()
-				.contains("Unable to initialise the file reader for parsing configuration files"));
+							 .contains("Unable to initialise the file reader for parsing configuration files"));
 	}
 
 
@@ -243,7 +244,7 @@ class MainTest {
 		outputStreamUtilsMock.when(() -> OutputStreamUtils.getOutputStream(any(Socket.class))).thenReturn(null);
 		CouncilMember.main(new String[] {});
 		assertTrue(errContent.toString()
-				.contains("Unable to send public key to server as client output stream does not exist"));
+							 .contains("Unable to send public key to server as client output stream does not exist"));
 	}
 
 
@@ -251,7 +252,7 @@ class MainTest {
 	void testMain_writeOutputStreamFails() {
 		setupDefaultSuccessMocks();
 		outputStreamUtilsMock.when(() -> OutputStreamUtils.writeOutputStream(any(OutputStream.class), anyString()))
-				.thenReturn(0);
+							 .thenReturn(0);
 		CouncilMember.main(new String[] {});
 		assertTrue(errContent.toString().contains("does not match the message length"));
 	}

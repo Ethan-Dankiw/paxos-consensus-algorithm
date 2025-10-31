@@ -1,7 +1,6 @@
 package net.ethandankiw.data.tokens;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import net.ethandankiw.data.enums.JsonTokenType;
 
@@ -11,6 +10,7 @@ import net.ethandankiw.data.enums.JsonTokenType;
  */
 @SuppressWarnings("ClassWithoutLogger")
 public record JsonToken(JsonTokenType type, String value) {
+
 	/**
 	 * Stringifies the JSON token
 	 *

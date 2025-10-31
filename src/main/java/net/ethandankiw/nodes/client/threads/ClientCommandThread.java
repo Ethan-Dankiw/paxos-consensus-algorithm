@@ -22,6 +22,7 @@ public class ClientCommandThread {
 	// Flag to control the reading from the terminal
 	private static final @NotNull AtomicBoolean isRunning = new AtomicBoolean(true);
 
+
 	/**
 	 * Private Constructor
 	 */

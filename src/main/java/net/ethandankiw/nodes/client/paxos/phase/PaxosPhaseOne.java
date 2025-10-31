@@ -37,6 +37,7 @@ public class PaxosPhaseOne {
 	private PaxosPhaseOne() {
 	}
 
+
 	/**
 	 * Resets state for a new election round. Must be called by PaxosAlgorithm.startElection().
 	 */
@@ -97,6 +98,7 @@ public class PaxosPhaseOne {
 			}
 		}
 	}
+
 
 	/**
 	 * Get the highest proposal number

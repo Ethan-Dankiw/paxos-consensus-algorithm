@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages("data.messages.generic")
 @IncludeClassNamePatterns(".*Test")
 public class _GenericMessageTestType {
+
 }

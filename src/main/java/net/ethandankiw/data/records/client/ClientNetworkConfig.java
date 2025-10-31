@@ -29,10 +29,8 @@ public record ClientNetworkConfig(@NotNull UUID uuid, @NotNull String name, @Not
 	 */
 	public static @NotNull String stringifyList(@NotNull List<ClientNetworkConfig> configs) {
 		// Convert each config to its stringified form and join them with commas, wrapped in array brackets.
-		return configs.stream()
-					  .map(ClientNetworkConfig::stringify)
-					  .reduce("[", (a, b) -> a.equals("[") ? a + b : a + ", " + b)
-					  .concat("]");
+		return configs.stream().map(ClientNetworkConfig::stringify)
+					  .reduce("[", (a, b) -> a.equals("[") ? a + b : a + ", " + b).concat("]");
 	}
 
 

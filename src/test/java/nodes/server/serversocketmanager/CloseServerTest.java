@@ -1,19 +1,22 @@
 package nodes.server.serversocketmanager;
 
-import net.ethandankiw.core.socket.ServerSocketUtils;
-import net.ethandankiw.nodes.server.ServerSocketManager;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.net.ServerSocket;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import net.ethandankiw.core.socket.ServerSocketUtils;
+import net.ethandankiw.nodes.server.ServerSocketManager;
 
 class CloseServerTest {
 
@@ -22,17 +25,20 @@ class CloseServerTest {
 
 	private MockedStatic<ServerSocketUtils> serverSocketUtilsMock;
 
+
 	@BeforeEach
 	void setUp() {
 		System.setErr(new PrintStream(errContent));
 		serverSocketUtilsMock = mockStatic(ServerSocketUtils.class);
 	}
 
+
 	@AfterEach
 	void tearDown() {
 		System.setErr(originalErr);
 		serverSocketUtilsMock.close();
 	}
+
 
 	@Test
 	void testCloseServer_success() {
@@ -47,6 +53,7 @@ class CloseServerTest {
 		serverSocketUtilsMock.verify(() -> ServerSocketUtils.closeConnection(mockSocket), times(1));
 		assertTrue(errContent.toString().isEmpty());
 	}
+
 
 	@Test
 	void testCloseServer_failure() {

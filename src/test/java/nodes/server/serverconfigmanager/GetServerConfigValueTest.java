@@ -26,7 +26,6 @@ import net.ethandankiw.nodes.server.ServerConfigManagerOld;
 
 class GetServerConfigValueTest {
 
-
 	private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
 	private final PrintStream originalErr = System.err;
 
@@ -62,7 +61,7 @@ class GetServerConfigValueTest {
 
 		System.setErr(new PrintStream(errContent));
 		configParserMock = mockStatic(ConfigParser.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS));
+																 .defaultAnswer(Mockito.CALLS_REAL_METHODS));
 		mapUtilsMock = mockStatic(MapUtils.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 	}
 
@@ -73,6 +72,7 @@ class GetServerConfigValueTest {
 		configParserMock.close();
 		mapUtilsMock.close();
 	}
+
 
 	@Test
 	void testGetServerConfigValue_ValidConfig() {
@@ -91,7 +91,7 @@ class GetServerConfigValueTest {
 		Map.Entry<String, Integer> serverConnection = ServerConfigManagerOld.getServerConnectionInfo("connection");
 		assertNotNull(serverConnection);
 		assertFalse(errContent.toString()
-				.contains("Unable to get value from the server config, as the config does not exist"));
+							  .contains("Unable to get value from the server config, as the config does not exist"));
 		assertEquals("localhost", serverConnection.getKey());
 		assertEquals(8080, serverConnection.getValue());
 	}
@@ -111,6 +111,6 @@ class GetServerConfigValueTest {
 		assertFalse(result);
 		assertNull(ServerConfigManagerOld.getServerConnectionInfo("connection"));
 		assertTrue(errContent.toString()
-				.contains("Unable to get value from the server config, as the config does not exist"));
+							 .contains("Unable to get value from the server config, as the config does not exist"));
 	}
 }

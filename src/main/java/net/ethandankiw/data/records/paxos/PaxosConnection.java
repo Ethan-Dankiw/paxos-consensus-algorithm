@@ -11,4 +11,5 @@ import org.jetbrains.annotations.NotNull;
  */
 @SuppressWarnings("ClassWithoutLogger")
 public record PaxosConnection(@NotNull UUID uuid, @NotNull Socket socket, @NotNull PublicKey publicKey) {
+
 }

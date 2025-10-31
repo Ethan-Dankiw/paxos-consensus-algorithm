@@ -3,7 +3,6 @@ package net.ethandankiw.nodes.client;
 import java.net.Socket;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -283,6 +282,7 @@ public class CouncilMember {
 		}));
 	}
 
+
 	/**
 	 * Close the thread pool on shutdown
 	 */
@@ -313,6 +313,7 @@ public class CouncilMember {
 			logger.info("Thread Manager shut down");
 		}));
 	}
+
 
 	/**
 	 * Helper function for getting the name of the class

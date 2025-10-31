@@ -1,23 +1,26 @@
 package core.message.signer;
 
-import net.ethandankiw.core.crypto.KeyManager;
-import net.ethandankiw.core.messaging.MessageSecurity;
-import net.ethandankiw.data.messages.generic.GenericMessage;
-import net.ethandankiw.data.records.message.MessageSignature;
+import static org.mockito.ArgumentMatchers.any;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import static org.mockito.ArgumentMatchers.any;
+import net.ethandankiw.core.crypto.KeyManager;
+import net.ethandankiw.core.messaging.MessageSecurity;
+import net.ethandankiw.data.messages.generic.GenericMessage;
+import net.ethandankiw.data.records.message.MessageSignature;
 
 class SignPayloadTest {
+
 	// Generate cryptographic keys once for all tests in this class.
 	@BeforeAll
 	static void setup() {
 		KeyManager.generateKeys();
 	}
+
 
 	// Tests that a message payload can be successfully signed.
 	@Test
@@ -28,6 +31,7 @@ class SignPayloadTest {
 		MessageSignature signature = MessageSecurity.signPayload(message);
 		Assertions.assertNotNull(signature);
 	}
+
 
 	// Tests that signing fails when the KeyManager fails to sign the data.
 	@Test

@@ -33,9 +33,8 @@ public class PaxosLeaderConfig {
 
 
 	/**
-	 * Synchronously validates a proposed leader (N', V').
-	 * For both Phase 1 (Prepare) and Phase 2 (Accept): Checks if N' >= N.
-	 * If true, updates N and returns true (Promise/Accept).
+	 * Synchronously validates a proposed leader (N', V'). For both Phase 1 (Prepare) and Phase 2 (Accept): Checks if N'
+	 * >= N. If true, updates N and returns true (Promise/Accept).
 	 */
 	public static boolean validateProposedLeader(@Nullable UUID leader, @NotNull Long proposalNumber) {
 		// If the proposed leader does not exist
@@ -59,14 +58,16 @@ public class PaxosLeaderConfig {
 		return true;
 	}
 
+
 	/**
-	 * Records a successful acceptance of a proposal by the Acceptor.
-	 * This is called by the Acceptor when processing an ACCEPT message that passes validation.
+	 * Records a successful acceptance of a proposal by the Acceptor. This is called by the Acceptor when processing an
+	 * ACCEPT message that passes validation.
 	 */
 	public static void acceptProposal(@NotNull UUID leader, @NotNull Long proposalNumber) {
 		// Accept the proposal
 		acceptedProposal = new PaxosLeader(leader, new AtomicLong(proposalNumber));
 	}
+
 
 	/**
 	 * Get the highest accepted proposal (N_a, V_a) seen by the Acceptor.

@@ -3,7 +3,6 @@ package net.ethandankiw.core.network;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
-import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,8 +25,8 @@ public class NetworkSimulator {
 
 
 	/**
-	 * Apply network simulation logic (latency or failure) based on the client's profile.
-	 * This method should be called before processing or sending a message.
+	 * Apply network simulation logic (latency or failure) based on the client's profile. This method should be called
+	 * before processing or sending a message.
 	 *
 	 * @return true if the operation should proceed, false if a failure (crash) is simulated.
 	 */
@@ -74,6 +73,7 @@ public class NetworkSimulator {
 			}
 		};
 	}
+
 
 	/**
 	 * Helper method to wrap Thread.sleep in a try-catch block.

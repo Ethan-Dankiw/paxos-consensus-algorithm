@@ -121,6 +121,7 @@ class ParseStringTest {
 		Assertions.assertNull(result, "Parsing should fail when a colon and value are missing after a publicKey.");
 	}
 
+
 	@Test
 	void testParseWithInvalidAfterObjectKey() {
 		// Defines a JSON string that is missing a colon and value after the publicKey.

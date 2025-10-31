@@ -20,13 +20,14 @@ class GenerateKeysTest {
 		Assertions.assertTrue(result, "Key generation should return true.");
 	}
 
+
 	@Test
 	void testGenerateKeysWithInvalidAlgorithm() {
 		// Mock KeyPairGenerator to throw an exception
 		try (MockedStatic<KeyPairGenerator> mocked = Mockito.mockStatic(KeyPairGenerator.class, Mockito.withSettings()
-				.defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
+																									   .defaultAnswer(Mockito.CALLS_REAL_METHODS))) {
 			mocked.when(() -> KeyPairGenerator.getInstance("RSA"))
-					.thenThrow(new NoSuchAlgorithmException("Algorithm not found"));
+				  .thenThrow(new NoSuchAlgorithmException("Algorithm not found"));
 
 			// Call the method and assert that it returns false
 			boolean result = KeyManager.generateKeys();

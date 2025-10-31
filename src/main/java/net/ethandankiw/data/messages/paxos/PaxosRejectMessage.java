@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.globals.MessageGlobals;
 import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
 
 /**

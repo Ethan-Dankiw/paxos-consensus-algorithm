@@ -186,9 +186,7 @@ class GetInputStreamTest {
 		Socket socket = Mockito.mock(Socket.class);
 
 		// When the input stream is fetched from the socket, throw a simulated IO exception
-		Mockito.doThrow(new IOException("Simulated I/O error"))
-			   .when(socket)
-			   .getInputStream();
+		Mockito.doThrow(new IOException("Simulated I/O error")).when(socket).getInputStream();
 
 		// Get the input stream and attempt to read
 		InputStream closedStream = InputStreamUtils.getInputStream(socket);

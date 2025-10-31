@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageVerifier;
-import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import net.ethandankiw.data.records.server.ServerConnection;
 import net.ethandankiw.nodes.client.CouncilMember;

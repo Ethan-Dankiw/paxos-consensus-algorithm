@@ -42,12 +42,14 @@ public class ServerThreadManager {
 		activeTasks = new BidirectionalLatch(0);
 	}
 
+
 	/**
 	 * Helper method that gets the name of this class
 	 */
 	public @NotNull String getName() {
 		return ServerThreadManager.class.getSimpleName();
 	}
+
 
 	/**
 	 * Helper method for executing a runnable task on the thread pool
@@ -72,8 +74,10 @@ public class ServerThreadManager {
 		});
 	}
 
+
 	/**
 	 * Shutdown the thread manager's thread pool gracefully.
+	 *
 	 * @return boolean for if the thread pool has been shut down
 	 */
 	public boolean shutdown() {
@@ -86,6 +90,7 @@ public class ServerThreadManager {
 		// Shutdown the pool
 		return pool.shutdown();
 	}
+
 
 	/**
 	 * Wait for all tasks to be completed

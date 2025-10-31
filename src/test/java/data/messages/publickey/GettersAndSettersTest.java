@@ -1,22 +1,25 @@
 package data.messages.publickey;
 
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
+import net.ethandankiw.data.enums.MessageType;
+import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 
 class GettersAndSettersTest {
 
 	private PublicKeyMessage message;
+
 
 	// Initialize a new PublicKeyMessage before each test.
 	@BeforeEach
 	void setup() {
 		message = new PublicKeyMessage(MessageType.SERVER_HELLO, UUID.randomUUID());
 	}
+
 
 	// Tests the setDisplayName and getDisplayName methods.
 	@Test
@@ -25,6 +28,7 @@ class GettersAndSettersTest {
 		message.setDisplayName(name);
 		Assertions.assertEquals(name, message.getDisplayName());
 	}
+
 
 	// Tests the setPublicKey and getPublicKey methods.
 	@Test

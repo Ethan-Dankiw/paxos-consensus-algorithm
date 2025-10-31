@@ -1,7 +1,6 @@
 package net.ethandankiw.nodes.client.threads;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,6 +43,7 @@ public class ClientThreadManager {
 		// Execute the task on the thread pool
 		return pool.execute(task);
 	}
+
 
 	/**
 	 * Helper method for shutting down the thread pool

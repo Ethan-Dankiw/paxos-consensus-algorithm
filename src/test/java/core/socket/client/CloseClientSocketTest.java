@@ -106,9 +106,7 @@ class CloseClientSocketTest {
 		Socket mockSocket = Mockito.mock(Socket.class);
 
 		// When the server socket is closed, throw a simulated IO exception
-		Mockito.doThrow(new IOException("Simulated I/O error"))
-			   .when(mockSocket)
-			   .close();
+		Mockito.doThrow(new IOException("Simulated I/O error")).when(mockSocket).close();
 
 		// Attempt to close the mocked server socket
 		boolean success = ClientSocketUtils.closeConnection(mockSocket);

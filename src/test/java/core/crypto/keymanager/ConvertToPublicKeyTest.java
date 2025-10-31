@@ -1,14 +1,14 @@
 package core.crypto.keymanager;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
 import java.security.PublicKey;
 import java.util.Base64;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import net.ethandankiw.core.crypto.KeyManager;
 
@@ -25,6 +25,7 @@ class ConvertToPublicKeyTest {
 		Assertions.assertNull(key, "Conversion should fail for an invalid publicKey string.");
 	}
 
+
 	// Tests a successful conversion from a string to a public key.
 	@Test
 	void testConvertToPublicKeySuccessfully() {
@@ -38,6 +39,7 @@ class ConvertToPublicKeyTest {
 		Assertions.assertNotNull(key, "The converted public key should not be null.");
 	}
 
+
 	@Test
 	void testConvertToPublicKeyWithInvalidSpec() {
 		// A valid Base64 string, but not a valid publicKey
@@ -46,13 +48,14 @@ class ConvertToPublicKeyTest {
 		Assertions.assertNull(key, "Should be null for an invalid publicKey specification.");
 	}
 
+
 	@Test
 	void testConvertToPublicKeyWithNoSuchAlgorithmException() {
 		KeyManager.generateKeys();
 		String keyString = KeyManager.getEncodedPublicKey();
 		try (MockedStatic<KeyFactory> mockedKeyFactory = Mockito.mockStatic(KeyFactory.class)) {
 			mockedKeyFactory.when(() -> KeyFactory.getInstance(Mockito.anyString()))
-					.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
+							.thenThrow(new NoSuchAlgorithmException("No such algorithm"));
 			PublicKey key = KeyManager.parsePublicKeyString(keyString);
 			Assertions.assertNull(key);
 		}

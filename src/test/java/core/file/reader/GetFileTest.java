@@ -1,18 +1,20 @@
 package core.file.reader;
 
-import net.ethandankiw.core.file.FileReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import net.ethandankiw.core.file.FileReader;
 
 class GetFileTest {
 
 	private FileReader reader;
+
 
 	// Set up a FileReader instance with a mocked directory before each test.
 	@BeforeEach
@@ -26,6 +28,7 @@ class GetFileTest {
 		}
 	}
 
+
 	// Tests that a valid file can be retrieved successfully.
 	@Test
 	void testGetFileValid() {
@@ -38,6 +41,7 @@ class GetFileTest {
 		}
 	}
 
+
 	// Tests that attempting to get a file before setting the directory fails.
 	@Test
 	void testGetFileDirectoryNotSet() {
@@ -45,6 +49,7 @@ class GetFileTest {
 		Path result = newReader.getFile("server.config");
 		Assertions.assertNull(result);
 	}
+
 
 	// Tests that attempting to get a non-existent file fails.
 	@Test
@@ -56,6 +61,7 @@ class GetFileTest {
 			Assertions.assertNull(result);
 		}
 	}
+
 
 	// Tests that attempting to get a path that is not a regular file fails.
 	@Test

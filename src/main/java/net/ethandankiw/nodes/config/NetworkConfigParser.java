@@ -86,5 +86,4 @@ public class NetworkConfigParser extends ConfigParser {
 		return connectionInfo;
 	}
 
-
 }

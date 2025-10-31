@@ -15,6 +15,7 @@ public class FileReader {
 
 	private @NotNull Path directory;
 
+
 	public FileReader(@NotNull String directory) throws IllegalArgumentException {
 		// Get the current working directory
 		String cwdStr = System.getProperty("user.dir");
@@ -95,6 +96,7 @@ public class FileReader {
 
 		return filePath;
 	}
+
 
 	/**
 	 * Get the directory the file reader is reading from

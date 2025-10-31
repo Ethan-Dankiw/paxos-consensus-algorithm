@@ -8,4 +8,5 @@ import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("ClassWithoutLogger")
 public record PaxosLeader(@Nullable UUID leaderUuid, @NotNull AtomicLong proposalNumber) {
+
 }

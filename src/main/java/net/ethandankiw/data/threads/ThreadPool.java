@@ -38,13 +38,15 @@ public class ThreadPool {
 	public ThreadPool(@NotNull String name, int threadCount) {
 		// Create a thread pool factory
 		ThreadFactory namedThreadFactory = new ThreadFactory() {
+
 			private final AtomicInteger threadCount = new AtomicInteger(0);
 			private final String poolName = name;
+
 
 			@Override
 			public Thread newThread(@NotNull Runnable task) {
 				Thread thread = new Thread(task, poolName + "-" + threadCount.getAndIncrement());
-//				thread.setDaemon(true);
+				//				thread.setDaemon(true);
 				return thread;
 			}
 		};
