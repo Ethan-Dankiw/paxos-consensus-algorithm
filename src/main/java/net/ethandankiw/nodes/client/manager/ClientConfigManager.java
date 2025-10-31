@@ -119,6 +119,14 @@ public class ClientConfigManager {
 
 
 	/**
+	 * Get the network profile for the client
+	 */
+	public @NotNull NetworkProfile getNetworkProfile() {
+		return profile;
+	}
+
+
+	/**
 	 * Get the connection info for the server
 	 */
 	public @NotNull ConnectionInfo getServerConnectionInfo() {

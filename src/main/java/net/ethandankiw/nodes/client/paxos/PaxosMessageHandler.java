@@ -27,6 +27,8 @@ import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.paxos.handlers.AcceptMessageHandler;
 import net.ethandankiw.nodes.client.paxos.handlers.AnnounceMessageHandler;
 import net.ethandankiw.nodes.client.paxos.handlers.PrepareMessageHandler;
+import net.ethandankiw.nodes.client.paxos.phase.PaxosPhaseOne;
+import net.ethandankiw.nodes.client.paxos.phase.PaxosPhaseTwo;
 
 public class PaxosMessageHandler {
 
@@ -55,7 +57,7 @@ public class PaxosMessageHandler {
 			case PAXOS_ACCEPT -> AcceptMessageHandler.handleAcceptMessage(connection, (PaxosAcceptMessage) message);
 			case PAXOS_ANNOUNCE -> AnnounceMessageHandler.handleAnnounceMessage((PaxosAnnounceMessage) message);
 			default -> {
-				logger.error("Unknown message type: {}", message.getType());
+				logger.error("Cannot handle unknown message type: {}", message.getType());
 				yield null;
 			}
 		};
@@ -67,7 +69,7 @@ public class PaxosMessageHandler {
 	 * @param proposedClient the UUID of the proposed client
 	 * @param proposedNumber the number that is being proposed
 	 */
-	public static void sendMessage(@NotNull UUID proposedClient, @NotNull Long proposedNumber) {
+	public static void sendMessage(@NotNull UUID proposedClient, @NotNull Long proposedNumber, @NotNull MessageType messageType) {
 		// Get all the other nodes in the network
 		PaxosNetworkConfig paxosConfig = PaxosAlgorithm.getConfig();
 
@@ -97,8 +99,16 @@ public class PaxosMessageHandler {
 			PublicKey publicKey = config.publicKey();
 			UUID receiver = config.uuid();
 
-			// Create the PAXOS prepare message
-			PaxosPrepareMessage message = new PaxosPrepareMessage(localUuid, receiver);
+			// Create the PAXOS message
+			GenericPaxosMessage message;
+			switch (messageType) {
+				case PAXOS_PREPARE -> message = new PaxosPrepareMessage(localUuid, receiver);
+				case PAXOS_ACCEPT -> message = new PaxosAcceptMessage(localUuid, receiver);
+				default -> {
+					logger.error("Cannot send unknown message type: {}", messageType);
+					return;
+				}
+			}
 
 			// Set the proposed leader and the proposal number to the current UNIX timestamp
 			message.setProposedLeader(proposedClient);
@@ -201,14 +211,14 @@ public class PaxosMessageHandler {
 				logger.debug("Received Phase 1 {} response from {}:{}", MessageType.PAXOS_PROMISE, host, port);
 
 				// Process the promise response
-				PaxosAlgorithm.processPhase1Response(paxosResponse);
+				PaxosPhaseOne.processPhase1Response(paxosResponse);
 			} else if (paxosResponse.getType() == MessageType.PAXOS_ACCEPTED) {
 				// If the proposed number is accepted from a proposer
 				// Log that an accept message was received
 				logger.debug("Received Phase 2 {} response from {}:{}", MessageType.PAXOS_ACCEPTED, host, port);
 
 				// Process the accept message
-				PaxosAlgorithm.processPhase2Response(paxosResponse);
+				PaxosPhaseTwo.processPhase2Response(paxosResponse);
 			}
 
 			// Close the connection
@@ -219,10 +229,5 @@ public class PaxosMessageHandler {
 				logger.warn("Client was not closed");
 			}
 		});
-	};
-
-
-
-
-
+	}
 }

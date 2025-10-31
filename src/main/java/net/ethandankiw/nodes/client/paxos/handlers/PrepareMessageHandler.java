@@ -89,8 +89,6 @@ public class PrepareMessageHandler {
 			// Include the highest previously accepted proposal (N_a, V_a) in the promise if N_a is > -1
 			if (acceptedNumber > -1 && acceptedLeader != null) {
 				response.setProposedLeader(acceptedLeader);
-				response.setProposalNumber(acceptedNumber);
-				logger.info("Including previously accepted proposal V={} (N={}) in PROMISE", acceptedLeader, acceptedNumber);
 			}
 		} else {
 			// REJECT: Incoming N' is less than or equal to the highest promised N

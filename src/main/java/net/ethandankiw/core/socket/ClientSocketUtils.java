@@ -38,7 +38,7 @@ public class ClientSocketUtils {
 		try {
 			// Attempt to create a connection to the server socket
 			Socket client = new Socket(host, port);
-			logger.info("Successfully connected to {}:{}", host, port);
+			logger.debug("Successfully connected to {}:{}", host, port);
 
 			// Return the socket
 			return client;
