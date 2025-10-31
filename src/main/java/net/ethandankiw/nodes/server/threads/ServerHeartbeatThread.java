@@ -35,12 +35,11 @@ public class ServerHeartbeatThread {
 	private ServerHeartbeatThread() {
 	}
 
-
 	/**
 	 * Helper method for getting the simple name of the thread
 	 */
 	public static @NotNull String getName() {
-		return ServerHeartbeatThread.class.getSimpleName();
+		return ServerRegisterThread.class.getSimpleName();
 	}
 
 	/**
@@ -49,12 +48,12 @@ public class ServerHeartbeatThread {
 	public static boolean start() {
 		// If the registration thread is already running
 		if (heartbeatScheduler != null) {
-			logger.warn("[{}] Heartbeat thread is already running", getName());
+			logger.warn("Heartbeat thread is already running");
 			return false;
 		}
 
 		// Create the required thread pool
-		heartbeatScheduler = new SchedulerPool("HeartbeatScheduler", EXPECTED_REGISTRATIONS);
+		heartbeatScheduler = new SchedulerPool(getName(), EXPECTED_REGISTRATIONS);
 
 		// Start the scheduled heartbeat that will periodically check the health of connected clients
 		return NameServer.threadManager.executeTask(ServerHeartbeatThread::startHeartbeatScheduler);
@@ -80,31 +79,36 @@ public class ServerHeartbeatThread {
 				// If the client is dead
 				if (!alive) {
 					// Log that the client is dead
-					logger.error("[{}] Client {} ({}) is dead", getName(), client.name(), client.uuid());
+					logger.error("Client {} ({}) is dead", client.name(), client.uuid());
 					deadClients.add(client);
 					continue;
 				}
 
-				logger.trace("[{}] Client {} ({}) is alive", getName(), client.name(), client.uuid());
+				logger.trace("Client {} ({}) is alive", client.name(), client.uuid());
 			}
 
 			// --- Handle Dropped Clients ---
 			if (!deadClients.isEmpty()) {
 				// Indicate that a client slot should be re-registered for each dropped client
-				for (ClientConnection deadClient : deadClients) {
-					ServerRegisterThread.unregisterClient();
+				for (ClientConnection client : deadClients) {
+					ServerRegisterThread.unregisterClient(client);
 				}
 
 				// Remove all dead clients from the registry. This also sets the 'isDirty' flag.
 				ServerRegistryStore.removeClients(deadClients);
 
-				logger.info("[{}] Removed {} dead clients from the registry.", getName(), deadClients.size());
+				logger.info("Removed {} dead clients from the registry.", deadClients.size());
+			}
+
+			// If required number of clients have not registered
+			if (!ServerRegisterThread.allClientsRegistered()) {
+				return;
 			}
 
 			// --- Configuration Update Check ---
 			// Check if the registry has been modified (a client was removed or added).
 			if (ServerRegistryStore.isDirty()) {
-				logger.info("[{}] Registry change detected. Distributing updated network config.", getName());
+				logger.info("Registry change detected. Distributing updated network config.");
 				// Call the NameServer helper to distribute the new configuration
 				NameServer.distributeNetworkConfig();
 			}
@@ -121,7 +125,7 @@ public class ServerHeartbeatThread {
 	public static boolean stop() {
 		// If the heartbeat thread is not running
 		if (heartbeatScheduler == null) {
-			logger.warn("[{}] Heartbeat thread is not running", getName());
+			logger.warn("Heartbeat thread is not running");
 			return false;
 		}
 

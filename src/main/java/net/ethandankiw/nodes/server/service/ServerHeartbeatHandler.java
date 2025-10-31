@@ -46,7 +46,6 @@ public class ServerHeartbeatHandler {
 			return false;
 		}
 
-
 		// Get the UUID of the sender and receiver
 		UUID sender = NameServer.configManager.getServerUuid();
 		UUID receiver = client.uuid();

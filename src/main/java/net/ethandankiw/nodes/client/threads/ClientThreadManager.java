@@ -15,7 +15,8 @@ public class ClientThreadManager {
 	// Define the thread count for the server
 	// 	1x - Handle heartbeat messages from the server
 	// 	1x - Handle PAXOS algorithm
-	private static final int SERVER_THREAD_COUNT = 2;
+	// 	1x - Handle command listener
+	private static final int SERVER_THREAD_COUNT = 3;
 
 	// Create a thread pool to handle the server related actions
 	private final @NotNull ThreadPool pool;

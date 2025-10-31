@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageSecurity;
-import net.ethandankiw.core.messaging.MessageSerializer;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.utils.LongUtils;
 import net.ethandankiw.core.utils.UuidUtils;
@@ -24,18 +23,15 @@ import net.ethandankiw.data.messages.paxos.PaxosRejectMessage;
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
 import net.ethandankiw.data.records.paxos.PaxosLeader;
 import net.ethandankiw.data.records.paxos.PaxosNetworkConfig;
+import net.ethandankiw.data.threads.ThreadPool;
 import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.paxos.PaxosAlgorithm;
 import net.ethandankiw.nodes.client.paxos.PaxosLeaderConfig;
-import net.ethandankiw.nodes.client.paxos.PaxosThreadPool;
 
 public class PrepareMessageHandler {
 
 	// Simple SLF4J Logger
 	public static final Logger logger = LoggerFactory.getLogger(PrepareMessageHandler.class);
-
-	// TODO: Countdown latch to ensure that PAXOS only initiates the quorum if (N / 2) + 1 nodes can be reached
-	// private static @Nullable CountDownLatch latch;
 
 
 	/**
@@ -48,7 +44,7 @@ public class PrepareMessageHandler {
 	/**
 	 * Sent a prepare message to all the other nodes in the network
 	 */
-	public static void send(@NotNull UUID proposedClient) {
+	public static void send(@NotNull UUID proposedClient, long proposalNumber) {
 		// Get all the other nodes in the network
 		PaxosNetworkConfig paxosConfig = PaxosAlgorithm.getConfig();
 
@@ -83,7 +79,7 @@ public class PrepareMessageHandler {
 
 			// Set the proposed leader and the proposal number to the current UNIX timestamp
 			message.setProposedLeader(proposedClient);
-			message.setProposalNumber();
+			message.setProposalNumber(proposalNumber);
 
 			// Encrypt the message
 			boolean encrypted = MessageSecurity.encryptPayload(message, publicKey);
@@ -93,6 +89,9 @@ public class PrepareMessageHandler {
 				logger.error("Unable to encrypt the PAXOS prepare message");
 				continue;
 			}
+
+			// Log the sending of the prepare message
+			logger.info("Sending message to {} at {}:{}", proposedClient, host, port);
 
 			// Handle the send for the client in the thread pool
 			handleSend(host, port, message, publicKey);
@@ -106,16 +105,16 @@ public class PrepareMessageHandler {
 	@SuppressWarnings("java:S2583")
 	public static void handleSend(@NotNull String host, int port, @NotNull PaxosPrepareMessage message, @NotNull PublicKey publicKey) {
 		// Get the PAXOS thread pool
-		PaxosThreadPool threadPool = PaxosAlgorithm.getThreadPool();
+		ThreadPool pool = PaxosAlgorithm.getThreadPool();
 
 		// If the thread pool does not exist
-		if (threadPool == null) {
+		if (pool == null) {
 			logger.error("Paxos thread pool does not exist");
 			return;
 		}
 
 		// Submit a task to the thread pool to handle the sending of the prepare message
-		threadPool.execute(() -> {
+		pool.execute(() -> {
 			// Make a connection to the client node
 			@Nullable Socket client = ClientSocketUtils.createSocket(host, port);
 
@@ -131,11 +130,12 @@ public class PrepareMessageHandler {
 			// If the message could not be sent
 			if (!sent) {
 				logger.error("PAXOS prepare message could not be sent to the client node");
+				ClientSocketUtils.closeConnection(client);
 				return;
 			}
 
 			// Log the message send
-			logger.trace("PAXOS prepare message was sent to {}:{}", host, port);
+			logger.debug("PAXOS prepare message was sent to {}:{}", host, port);
 
 			// Receive a response message from the client
 			GenericMessage response = MessageHandler.receiveMessage(client);
@@ -143,6 +143,7 @@ public class PrepareMessageHandler {
 			// If no message was received
 			if (response == null) {
 				logger.error("No message was received from the client node");
+				ClientSocketUtils.closeConnection(client);
 				return;
 			}
 
@@ -152,12 +153,20 @@ public class PrepareMessageHandler {
 			// If the message could not be decrypted
 			if (!decrypted) {
 				logger.error("PAXOS prepare message could not be decrypted");
+				ClientSocketUtils.closeConnection(client);
 				return;
 			}
 
-			// Serialise the message
-			String serialized = MessageSerializer.serialize(response);
-			logger.trace(serialized);
+			// Send the response to the central Paxos algorithm processor
+			if (response instanceof GenericPaxosMessage paxosResponse) {
+				logger.debug("Received Paxos response from {}:{}", host, port);
+				PaxosAlgorithm.processPhase1Response(paxosResponse);
+			} else {
+				logger.error("Received unexpected message type {} as response to Prepare from {}:{}", response.getType(), host, port);
+			}
+
+			// Close the connection
+			ClientSocketUtils.closeConnection(client);
 		});
 	}
 

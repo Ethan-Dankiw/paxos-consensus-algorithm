@@ -3,7 +3,9 @@ package net.ethandankiw.data.threads;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -15,13 +17,13 @@ public class ThreadPool {
 	public static final Logger logger = LoggerFactory.getLogger(ThreadPool.class);
 
 	// Define the duration of the timeout used for graceful shutdown
-	private static final long TIMEOUT_DURATION = 10;
+	// 1 second is used since messages are quick on a local machine
+	// The primary motivation for the short duration is because reading from a socket is a blocking operation
+	// 	that will almost always prevent a graceful shutdown since the socket is active
+	private static final long TIMEOUT_DURATION = 1;
 
 	// Define the timeunit of the duration
 	private static final @NotNull TimeUnit TIMEOUT_DURATION_UNIT = TimeUnit.SECONDS;
-
-	// Display name of the thread pool
-	private final @NotNull String displayName;
 
 	// Define the executor server for a thread pool
 	private final @NotNull ExecutorService pool;
@@ -34,11 +36,21 @@ public class ThreadPool {
 	 * @param threadCount the number of threads in the thread pool
 	 */
 	public ThreadPool(@NotNull String name, int threadCount) {
-		// Set the display name of the thread pool
-		displayName = name;
+		// Create a thread pool factory
+		ThreadFactory namedThreadFactory = new ThreadFactory() {
+			private final AtomicInteger threadCount = new AtomicInteger(0);
+			private final String poolName = name;
+
+			@Override
+			public Thread newThread(@NotNull Runnable task) {
+				Thread thread = new Thread(task, poolName + "-" + threadCount.getAndIncrement());
+//				thread.setDaemon(true);
+				return thread;
+			}
+		};
 
 		// Create a thread pool for the defined number of threads
-		pool = Executors.newFixedThreadPool(threadCount);
+		pool = Executors.newFixedThreadPool(threadCount, namedThreadFactory);
 	}
 
 
@@ -57,9 +69,9 @@ public class ThreadPool {
 			// NOTE: Returning `true` does not mean that the task has finished execution
 			return true;
 		} catch (RejectedExecutionException ree) {
-			logger.error("[{}] Unable to execute the task as it was rejected", displayName);
+			logger.error("Unable to execute the task as it was rejected");
 		} catch (NullPointerException npe) {
-			logger.error("[{}] Unable to execute the task as the task is null", displayName);
+			logger.error("Unable to execute the task as the task is null");
 		}
 
 		// Default to task execution failure
@@ -75,7 +87,7 @@ public class ThreadPool {
 	public boolean shutdown() {
 		try {
 			// Log that the thread pool is being shutdown
-			logger.trace("[{}] Shutting down the thread pool", displayName);
+			logger.trace("Shutting down the thread pool");
 
 			// Shutdown the thread pool
 			pool.shutdown();
@@ -86,18 +98,18 @@ public class ThreadPool {
 			// If all tasks finished execution before the timeout duration elapsed
 			if (finished) {
 				// Return that the thread pool has been shut down
-				logger.trace("[{}] The thread pool has been gracefully shut down", displayName);
+				logger.trace("The thread pool has been gracefully shut down");
 				return true;
 			}
 
 			// If the timeout duration elapsed before tasks could finish execution
-			logger.error("[{}] Submitted tasks did not finish before timeout elapsed, forcing close", displayName);
+			logger.error("Submitted tasks did not finish before timeout elapsed, forcing close");
 
 			// Forcefully shutdown the thread pool
 			pool.shutdownNow();
 
 			// Return that the thread pool has been shut down
-			logger.error("[{}] The thread pool has been forcefully shut down", displayName);
+			logger.error("The thread pool has been forcefully shut down");
 			return true;
 		} catch (InterruptedException ie) {
 			logger.error("Waiting for submitted tasks to finish executing was interrupted");

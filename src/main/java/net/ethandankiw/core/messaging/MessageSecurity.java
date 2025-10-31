@@ -134,7 +134,7 @@ public class MessageSecurity {
 
 			// If the value could not be decrypted
 			if (decryptedValue == null) {
-				logger.error("Unable to decrypt payload value for publicKey: {}", entry.getKey());
+				logger.error("Unable to decrypt payload value for key: {}", entry.getKey());
 				return false;
 			}
 

@@ -16,6 +16,11 @@ public class TimeUtils {
 	}
 
 
+	public static @NotNull Long now() {
+		return System.currentTimeMillis();
+	}
+
+
 	public static @Nullable Integer convertToMilliseconds(int value, @NotNull TimeUnit unit) {
 		// If the value to convert is 0
 		if (value <= 0) {

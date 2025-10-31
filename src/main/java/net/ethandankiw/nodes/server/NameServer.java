@@ -2,10 +2,13 @@ package net.ethandankiw.nodes.server;
 
 import java.security.PublicKey;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +20,6 @@ import net.ethandankiw.data.messages.handshake.NetworkConfigMessage;
 import net.ethandankiw.data.records.client.ClientConnection;
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
 import net.ethandankiw.data.records.connection.ConnectionInfo;
-import net.ethandankiw.nodes.config.ServerConfigParser;
 import net.ethandankiw.nodes.server.manager.ServerConfigManager;
 import net.ethandankiw.nodes.server.store.ServerRegistryStore;
 import net.ethandankiw.nodes.server.threads.ServerHeartbeatThread;
@@ -36,6 +38,13 @@ public class NameServer {
 	// Simple SLF4J Logger
 	private static final Logger logger = LoggerFactory.getLogger(NameServer.class);
 
+	// Maps a connected client's UUID to the static ConnectionInfo (host/port) allocated to it.
+	private static final @NotNull Map<UUID, ConnectionInfo> assignmentConnection = new HashMap<>();
+
+	// Tracks the pool of static ConnectionInfo objects that are currently free and assigned.
+	private static final @NotNull List<ConnectionInfo> availableSlots = new ArrayList<>();
+	private static final @NotNull List<ConnectionInfo> assignedSlots = new ArrayList<>();
+
 
 	public static void main(String[] args) {
 		// Log that keys are being generated
@@ -49,6 +58,13 @@ public class NameServer {
 			logger.error("Unable to generate RSA keys for the NameServer");
 			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
 		}
+
+		// Get the network config
+		List<ConnectionInfo> networkInfo = configManager.getNetworkConnectionInfo();
+
+		// Store the network config info
+		availableSlots.addAll(networkInfo);
+		logger.debug("Initialised {} network slots", networkInfo.size());
 
 		// Log that the heartbeat thread is starting
 		logger.debug("[{}] Starting client heartbeat thread...", configManager.getName());
@@ -89,25 +105,32 @@ public class NameServer {
 
 
 	public static void distributeNetworkConfig() {
-		// Get the network config
-		List<ConnectionInfo> networkInfo = configManager.getNetworkConnectionInfo();
-
 		// Get the list of clients from the registry
 		List<ClientConnection> clientConnections = ServerRegistryStore.getClients();
 
 		// Create a list of client network configs
 		List<ClientNetworkConfig> networkConfigs = new ArrayList<>();
 
-		// For each of the connected clients
-		int idx = 0;
+		// Rebuild the network configuration list by iterating over the connected clients
+		// and looking up their assigned host/port from the assignmentConnections map
 		for (ClientConnection client : clientConnections) {
-			// Get the UUID and name of the client
+			// Get the UUID of the client
 			UUID uuid = client.uuid();
+
+			// Get the connection info for the UUID
+			ConnectionInfo connection = assignmentConnection.get(uuid);
+
+			// If the connection info does not exist
+			if (connection == null) {
+				logger.error("Unable to find connection info for {}", uuid);
+				continue;
+			}
+
+			// Get the name and public key for the client
 			String name = client.name();
 			PublicKey key = client.publicKey();
 
 			// Get the connection info for this client
-			ConnectionInfo connection = networkInfo.get(idx++);
 			String host = connection.host();
 			Integer port = connection.port();
 
@@ -150,6 +173,64 @@ public class NameServer {
 			} else {
 				logger.info("Sent network config to client: {} ({})", client.name(), client.uuid());
 			}
+		}
+	}
+
+
+	/**
+	 * Finds and assigns a unique, available ConnectionInfo slot to a newly registered client UUID.
+	 * Called by the registration handler.
+	 *
+	 * @param clientUuid The UUID of the client that just registered.
+	 * @return The assigned ConnectionInfo, or null if all slots are full.
+	 */
+	public static @Nullable ConnectionInfo allocateConnectionInfo(@NotNull UUID clientUuid) {
+		// Lock to ensure thread safety during slot allocation (since ServerRegisterThread uses a ThreadPool)
+		synchronized (assignmentConnection) {
+			if (availableSlots.isEmpty()) {
+				logger.error("Cannot allocate ConnectionInfo: All static network slots are currently assigned.");
+				return null;
+			}
+
+			// Get the first available slot and remove it from the available list
+			ConnectionInfo assignedInfo = availableSlots.removeFirst();
+
+			// Move the slot to the assigned list
+			assignedSlots.add(assignedInfo);
+
+			// Map the client's dynamic UUID to the static ConnectionInfo
+			assignmentConnection.put(clientUuid, assignedInfo);
+
+			logger.info("Allocated unique network slot {}:{} to client {}", assignedInfo.host(), assignedInfo.port(), clientUuid);
+			return assignedInfo;
+		}
+	}
+
+
+	/**
+	 * Deallocates a ConnectionInfo slot when a client disconnects.
+	 * This makes the host/port available for a new connecting client.
+	 * Called by the heartbeat thread.
+	 *
+	 * @param clientUuid The UUID of the client that disconnected.
+	 * @return true if deallocation was successful, false otherwise.
+	 */
+	public static boolean deallocateConnectionInfo(@NotNull UUID clientUuid) {
+		// Lock to ensure thread safety during slot deallocation
+		synchronized (assignmentConnection) {
+			ConnectionInfo deallocatedInfo = assignmentConnection.remove(clientUuid);
+
+			if (deallocatedInfo == null) {
+				logger.warn("Attempted to deallocate slot for unknown client UUID: {}", clientUuid);
+				return false;
+			}
+
+			// Move the slot from the assigned list back to the available list
+			assignedSlots.remove(deallocatedInfo);
+			availableSlots.add(deallocatedInfo);
+
+			logger.warn("Deallocated network slot {}:{} for client {}", deallocatedInfo.host(), deallocatedInfo.port(), clientUuid);
+			return true;
 		}
 	}
 }

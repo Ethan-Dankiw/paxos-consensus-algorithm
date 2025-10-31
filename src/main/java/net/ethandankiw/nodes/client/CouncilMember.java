@@ -2,6 +2,8 @@ package net.ethandankiw.nodes.client;
 
 import java.net.Socket;
 import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,12 +14,16 @@ import net.ethandankiw.core.crypto.KeyManager;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.data.enums.ExitCodes;
 import net.ethandankiw.data.enums.NetworkProfile;
+import net.ethandankiw.data.records.client.ClientNetworkConfig;
 import net.ethandankiw.data.records.server.ServerConnection;
 import net.ethandankiw.nodes.client.manager.ClientConfigManager;
 import net.ethandankiw.nodes.client.manager.ClientMessageManager;
 import net.ethandankiw.nodes.client.manager.ClientSocketManager;
+import net.ethandankiw.nodes.client.paxos.PaxosAlgorithm;
+import net.ethandankiw.nodes.client.threads.ClientCommandThread;
 import net.ethandankiw.nodes.client.threads.ClientHeartbeatThread;
 import net.ethandankiw.nodes.client.threads.ClientThreadManager;
+import net.ethandankiw.nodes.client.threads.PaxosListenerThread;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class CouncilMember {
@@ -41,11 +47,13 @@ public class CouncilMember {
 		// Register a shutdown hook that terminates all threads on CouncilMember exit
 		registerThreadShutdownHook();
 
+		String argString = Arrays.stream(args).reduce("", (a, b) -> a + b);
+
 		// If not all arguments are provided
 		if (args.length != 3) {
 			logger.error("Incorrect number of arguments.");
 			logger.error("[CLIENT NAME] --profile [NETWORK PROFILE]");
-			logger.error("But was provided, {}", Arrays.stream(args).reduce("", (a, b) -> a + b));
+			logger.error("But was provided, {}", argString);
 			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
 		}
 
@@ -81,6 +89,34 @@ public class CouncilMember {
 		// Register a hook into the JVM that closes connection to the server if the process exists
 		registerConnectionShutdownHook(connection.serverConnection());
 
+		// Wait for the network config to be received
+		configManager.awaitNetworkConfig();
+
+		// Get the network config from the config manager
+		List<ClientNetworkConfig> clientConfigs = configManager.getNetworkConfigs();
+
+		// If the list of configs does not exist
+		if (clientConfigs == null || clientConfigs.isEmpty()) {
+			logger.error("Received network config, but does not exist in the config manager");
+			closeServerConnection(connection.serverConnection());
+			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
+		}
+
+		// Initialise the PAXOS algorithm
+		boolean paxosInitialised = PaxosAlgorithm.init(clientConfigs);
+
+		// If paxos could not be initialised
+		if (!paxosInitialised) {
+			logger.error("PAXOS algorithm could not be initialised");
+			closeServerConnection(connection.serverConnection());
+			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
+		}
+
+		// Start the command listener thread
+		threadManager.executeTask(ClientCommandThread::startListening);
+
+		// Start the PAXOS listener thread
+		threadManager.executeTask(PaxosListenerThread::startListening);
 
 		//		// Receive network config from the server
 		//		boolean received = configManager.receiveNetworkConfig(connectionInfo);
@@ -254,10 +290,27 @@ public class CouncilMember {
 		// Install a shutdown hook that terminates the thread managers thread pool
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 			// Log that the thread manager is being shutdown
-			logger.info("CouncilMember exiting, shutting down thread manager");
+			logger.info("CouncilMember exiting, shutting down threads");
+
+			// Shutdown the command thread
+			ClientCommandThread.shutdown();
+			logger.info("Command thread shut down");
+
+			// Shutdown the message manager
+			messageManager.shutdown();
+			logger.info("Message Manager shut down");
+
+			// Shutdown the heartbeat thread
+			ClientHeartbeatThread.shutdown();
+			logger.info("Client heartbeat thread shut down");
+
+			// Shutdown the paxos thread
+			PaxosAlgorithm.shutdown();
+			logger.info("PAXOS algorithm shut down");
 
 			// Close the thread manager's pool
 			threadManager.shutdown();
+			logger.info("Thread Manager shut down");
 		}));
 	}
 

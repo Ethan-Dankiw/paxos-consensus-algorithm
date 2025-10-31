@@ -15,6 +15,7 @@ import net.ethandankiw.core.messaging.MessageVerifier;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.handshake.PublicKeyMessage;
 import net.ethandankiw.data.records.server.ServerConnection;
+import net.ethandankiw.nodes.client.CouncilMember;
 
 public class ClientKeyHandshake {
 
@@ -127,7 +128,8 @@ public class ClientKeyHandshake {
 		logger.info("Connected to {} ({})", serverDisplayName, serverUuid);
 
 		// Log the UUID the client has been assigned
-		logger.info("Client has been assigned the UUID {}", clientUuid);
+		logger.info("Client has been assigned the UUID: {}", clientUuid);
+		CouncilMember.configManager.setNetworkUuid(clientUuid);
 
 		// Return the connection information for the server
 		assert serverDisplayName != null;

@@ -21,7 +21,6 @@ import net.ethandankiw.data.messages.heartbeat.HeartbeatSuccess;
 import net.ethandankiw.data.messages.paxos.PaxosAcceptMessage;
 import net.ethandankiw.data.messages.paxos.PaxosAcceptedMessage;
 import net.ethandankiw.data.messages.paxos.PaxosAnnounceMessage;
-import net.ethandankiw.data.messages.paxos.PaxosElectMessage;
 import net.ethandankiw.data.messages.paxos.PaxosPrepareMessage;
 import net.ethandankiw.data.messages.paxos.PaxosPromiseMessage;
 import net.ethandankiw.data.messages.paxos.PaxosRejectMessage;
@@ -110,7 +109,6 @@ public class MessageFactory {
 			case HEARTBEAT_REQUEST -> message = new HeartbeatRequest(serverUuid, receiverUuid);
 			case HEARTBEAT_SUCCESS -> message = new HeartbeatSuccess(serverUuid, receiverUuid);
 			case NETWORK_CONFIG -> message = new NetworkConfigMessage(serverUuid, receiverUuid);
-			case PAXOS_ELECT_CLIENT -> message = new PaxosElectMessage(serverUuid, receiverUuid);
 			case PAXOS_PREPARE -> message = new PaxosPrepareMessage(serverUuid, receiverUuid);
 			case PAXOS_PROMISE -> message = new PaxosPromiseMessage(serverUuid, receiverUuid);
 			case PAXOS_ACCEPT -> message = new PaxosAcceptMessage(serverUuid, receiverUuid);

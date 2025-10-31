@@ -7,7 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.records.client.ClientConnection;
+import net.ethandankiw.data.records.connection.ConnectionInfo;
 import net.ethandankiw.nodes.handshake.ServerKeyHandshake;
+import net.ethandankiw.nodes.server.NameServer;
 import net.ethandankiw.nodes.server.store.ServerRegistryStore;
 
 public class ServerRegistrationHandler {
@@ -36,6 +38,15 @@ public class ServerRegistrationHandler {
 		// If the handshake could not be established
 		if (connection == null) {
 			logger.error("Unable to perform public key handshake with client");
+			return false;
+		}
+
+		// Allocate a unique unused host and port for the client
+		ConnectionInfo allocatedConnection = NameServer.allocateConnectionInfo(connection.uuid());
+
+		// If a connection could not be allocated
+		if (allocatedConnection == null) {
+			logger.error("Unable to allocate connection for client");
 			return false;
 		}
 

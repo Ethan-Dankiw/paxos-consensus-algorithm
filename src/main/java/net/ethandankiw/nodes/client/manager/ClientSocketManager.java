@@ -74,9 +74,6 @@ public class ClientSocketManager {
 			return null;
 		}
 
-		// Store the UUID assigned by the server
-		CouncilMember.configManager.setNetworkUuid(connection.uuid());
-
 		// Indicate a connection has been made
 		latch.countDown();
 

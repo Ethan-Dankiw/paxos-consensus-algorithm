@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.core.socket.ServerSocketUtils;
+import net.ethandankiw.data.records.client.ClientConnection;
 import net.ethandankiw.data.threads.BidirectionalLatch;
 import net.ethandankiw.data.threads.ThreadPool;
 import net.ethandankiw.nodes.server.NameServer;
@@ -61,14 +62,13 @@ public class ServerRegisterThread {
 		return ServerRegisterThread.class.getSimpleName();
 	}
 
-
 	/**
 	 * Start the CouncilMember registration thread
 	 */
 	public static boolean start() {
 		// If the registration thread is already running
 		if (registrationServer != null) {
-			logger.warn("[{}] Registration thread is already running", getName());
+			logger.warn("Registration thread is already running");
 			return false;
 		}
 
@@ -96,7 +96,7 @@ public class ServerRegisterThread {
 
 		// If the server socket doesn't exist
 		if (registrationServer == null) {
-			logger.error("[{}] Unable to start the server used for accepting client registration connections", getName());
+			logger.error("Unable to start the server used for accepting client registration connections");
 			return;
 		}
 
@@ -110,7 +110,7 @@ public class ServerRegisterThread {
 
 			// If the permit could not be acquired
 			if (!acquired) {
-				logger.error("[{}] Unable to acquire registration permit", getName());
+				logger.error("Unable to acquire registration permit");
 				continue;
 			}
 
@@ -124,7 +124,7 @@ public class ServerRegisterThread {
 
 				// If the initial registration phase has completed, continue listening indefinitely for re-registrations.
 				if (completionLatch.getCount() == 0) {
-					logger.trace("[{}] Server socket timed out, but initial registration complete. Continuing listen for re-registrations.", getName());
+					logger.trace("Server socket timed out, but initial registration complete. Continuing listen for re-registrations.");
 					continue;
 				}
 
@@ -133,7 +133,7 @@ public class ServerRegisterThread {
 			}
 
 			// Log that a registration attempt has been made
-			logger.info("[{}] Received client connection, attempting to register client...", getName());
+			logger.info("Received client connection, attempting to register client...");
 
 			// If the maximum allows number of clients have been registered
 			if (registrationCount() >= EXPECTED_REGISTRATIONS) {
@@ -167,11 +167,11 @@ public class ServerRegisterThread {
 				Integer registrationCount = registrationCount();
 
 				// Log the number of registered clients
-				logger.info("[{}] {}/{} clients have been registered", getName(), registrationCount, EXPECTED_REGISTRATIONS);
+				logger.info("{}/{} clients have been registered", registrationCount, EXPECTED_REGISTRATIONS);
 
 				// If all clients have been registered
 				if (registrationCount.equals(EXPECTED_REGISTRATIONS)) {
-					logger.info("[{}] All clients have been registered", getName());
+					logger.info("All clients have been registered");
 					completionLatch.countDown();
 				}
 			});
@@ -183,7 +183,7 @@ public class ServerRegisterThread {
 		// Only proceed to shutdown the server if registration is incomplete.
 		if (registrationCount < EXPECTED_REGISTRATIONS) {
 			// Log that required number of client registrations was not met
-			logger.error("[{}] Only {}/{} clients have been registered, closing server", getName(), registrationCount, EXPECTED_REGISTRATIONS);
+			logger.error("Only {}/{} clients have been registered, closing server", registrationCount, EXPECTED_REGISTRATIONS);
 			completionLatch.countDown();
 
 			// Stop threads
@@ -191,7 +191,7 @@ public class ServerRegisterThread {
 
 			// If the threads were not stopped
 			if (!stopped) {
-				logger.warn("[{}] Unable to stop the threads for registrations", getName());
+				logger.warn("Unable to stop the threads for registrations");
 			}
 		}
 	}
@@ -203,14 +203,14 @@ public class ServerRegisterThread {
 	 * @param client the client socket to close since registration cannot be processed
 	 */
 	private static void handleMaxRegisterClients(Socket client) {
-		logger.warn("[{}] Rejecting client register as maximum allowed registrations reached", getName());
+		logger.warn("Rejecting client register as maximum allowed registrations reached");
 
 		// Close the client socket
 		boolean closed = ClientSocketUtils.closeConnection(client);
 
 		// If the client socket could not be closed
 		if (!closed) {
-			logger.warn("[{}] Unable to close the client socket", getName());
+			logger.warn("Unable to close the client socket");
 		}
 	}
 
@@ -218,14 +218,18 @@ public class ServerRegisterThread {
 	/**
 	 * Remove a client if disconnected
 	 */
-	public static void unregisterClient() {
+	public static void unregisterClient(@NotNull ClientConnection client) {
+		// Deallocate the network slot
+		NameServer.deallocateConnectionInfo(client.uuid());
+
+		// Increment the number of required registration as one disconnected
 		requiredRegistrations.countUp();
 
 		// Get the number of registered clients
 		Integer registrationCount = registrationCount();
 
 		// Log the number of registered clients
-		logger.info("[{}] {}/{} clients have been registered after disconnect", getName(), registrationCount, EXPECTED_REGISTRATIONS);
+		logger.info("{}/{} clients have been registered after disconnect", registrationCount, EXPECTED_REGISTRATIONS);
 	}
 
 
@@ -235,7 +239,7 @@ public class ServerRegisterThread {
 
 		// If the server could not be stopped
 		if (!registerStopped) {
-			logger.error("[{}] Failed to stop the register thread", getName());
+			logger.error("Failed to stop the register thread");
 			return false;
 		}
 
@@ -244,12 +248,12 @@ public class ServerRegisterThread {
 
 		// If the heartbeat thread could not be stopped
 		if (!heartbeatStopped) {
-			logger.error("[{}] Failed to stop the heartbeat thread", getName());
+			logger.error("Failed to stop the heartbeat thread");
 			return false;
 		}
 
 		// Log the successful stop
-		logger.info("[{}] Register thread has been stopped", getName());
+		logger.info("Register thread has been stopped");
 		return true;
 	}
 
@@ -365,15 +369,12 @@ public class ServerRegisterThread {
 		try {
 			completionLatch.await();
 		} catch (InterruptedException e) {
-			logger.error("[{}] Interrupted while waiting for client registrations", getName());
+			logger.error("Interrupted while waiting for client registrations");
 			return;
 		}
 
-		// Get the number of registered clients
-		Integer registered = registrationCount();
-
-		// If not all clients have registered
-		if (!registered.equals(EXPECTED_REGISTRATIONS)) {
+		// If not all clients have been registered
+		if (!allClientsRegistered()) {
 			return;
 		}
 
@@ -383,13 +384,27 @@ public class ServerRegisterThread {
 
 		// If the server socket timeout was not removed
 		if (!removed) {
-			logger.warn("[{}] Register thread will soon not be able to handle mid-algorithm registrations", getName());
+			logger.warn("Register thread will soon not be able to handle mid-algorithm registrations");
 			return;
 		}
 
 		// Log that the server socket timeout has been removed
-		logger.info("[{}] Mid-algorithm client registrations is allowed in-case of client crash", getName());
+		logger.info("Mid-algorithm client registrations is allowed in-case of client crash");
 	}
+
+	/**
+	 * Check if all clients have been registered
+	 *
+	 * @return true if required clients have been registered, false otherwise
+	 */
+	public static boolean allClientsRegistered() {
+		// Get the number of registered clients
+		Integer registered = registrationCount();
+
+		// Return if all clients have registered
+		return registered.equals(EXPECTED_REGISTRATIONS);
+	}
+
 
 
 	/**

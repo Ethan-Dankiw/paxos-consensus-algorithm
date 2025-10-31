@@ -50,7 +50,7 @@ public class InputStreamUtils {
 			}
 
 			// Convert the byte array to a string using UTF-8 encoding
-			return new String(buffer, StandardCharsets.UTF_8).trim();
+			return new String(buffer, 0, bytesRead, StandardCharsets.UTF_8).trim();
 		} catch (SocketTimeoutException ste) {
 			logger.error("Unable to reader from sender socket as the socket has timed out");
 		} catch (IOException ioe) {

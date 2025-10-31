@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.utils.TimeUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.globals.MessageGlobals;
 
@@ -35,7 +36,7 @@ public abstract class GenericPaxosMessage extends GenericMessage {
 	 * Set the proposal number to be the current UNIX timestamp in millis
 	 */
 	public void setProposalNumber() {
-		long proposalNumber = System.currentTimeMillis();
+		long proposalNumber = TimeUtils.now();
 		setProposalNumber(proposalNumber);
 	}
 

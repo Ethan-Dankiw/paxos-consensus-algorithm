@@ -8,8 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.messaging.MessageHandler;
-import net.ethandankiw.data.enums.MessageType;
-import net.ethandankiw.data.messages.generic.GenericMessage;
 import net.ethandankiw.data.messages.heartbeat.HeartbeatRequest;
 import net.ethandankiw.data.messages.heartbeat.HeartbeatSuccess;
 import net.ethandankiw.data.records.server.ServerConnection;
@@ -86,5 +84,24 @@ public class ClientHeartbeatThread {
 		if (!submitted) {
 			logger.warn("[{}] Unable to submit the heartbeat task to the thread pool", getName());
 		}
+	}
+
+	/**
+	 * Shutdown the heartbeat thread
+	 *
+	 * @return true if shutdown successfully, false otherwise
+	 */
+	public static boolean shutdown() {
+		// Attempt to shut down the heartbeat thread pool
+		boolean shutdown = pool.shutdown();
+
+		// If the thread pool could not be shutdown
+		if (!shutdown) {
+			logger.warn("Unable to shutdown the heartbeat thread pool");
+			return false;
+		}
+
+		// Return shutdown success
+		return true;
 	}
 }
