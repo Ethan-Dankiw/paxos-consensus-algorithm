@@ -38,11 +38,11 @@ public class ClientSocketUtils {
 		try {
 			// Attempt to create a connection to the server socket
 			Socket client = new Socket(host, port);
-			logger.info("Successfully connected to server at {}:{}", host, port);
+			logger.info("Successfully connected to {}:{}", host, port);
 
 			// Return the socket
 			return client;
-		} catch (IOException ignored) {
+		} catch (IOException _) {
 			logger.error("Failed to connect to server at {}:{}", host, port);
 
 			// Default to no client socket

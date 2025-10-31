@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.client.manager;
 
 import java.security.PublicKey;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +19,7 @@ import net.ethandankiw.data.records.server.ServerConnection;
 import net.ethandankiw.data.threads.ThreadPool;
 import net.ethandankiw.nodes.client.CouncilMember;
 import net.ethandankiw.nodes.client.config.NetworkConfigParser;
+import net.ethandankiw.nodes.client.paxos.PaxosAlgorithm;
 import net.ethandankiw.nodes.client.paxos.PaxosMessageHandler;
 import net.ethandankiw.nodes.client.threads.ClientHeartbeatThread;
 
@@ -91,17 +93,39 @@ public class ClientMessageManager {
 				}
 
 				// Parse the network config string into a list
-				List<ClientNetworkConfig> config = NetworkConfigParser.parseNetworkConfig(rawConfig);
+				List<ClientNetworkConfig> configs = NetworkConfigParser.parseNetworkConfig(rawConfig);
 
-				// Store the network config in the config manager
-				CouncilMember.configManager.setNetworkConfig(config);
+				// Get the UUID of the client
+				UUID uuid = CouncilMember.configManager.getNetworkUuid();
+				assert uuid != null;
+
+				// Filter the config based on the user's uuid
+				ClientNetworkConfig localConfig = configs.stream().filter(config -> config.uuid().equals(uuid)).findFirst().orElse(null);
+
+				// If the config does not exist
+				if (localConfig == null) {
+					logger.error("Unable to find local network config from the server");
+					return;
+				}
+
+				// Get the host and port from the local config
+				String host = localConfig.host();
+				Integer port = localConfig.port();
 
 				// Log that the network config has been processed
-				logger.info("Received network config from the server");
-				break;
-			}
-			case PAXOS_PREPARE, PAXOS_PROMISE, PAXOS_REJECT, PAXOS_ACCEPT, PAXOS_ACCEPTED, PAXOS_ANNOUNCE: {
-				PaxosMessageHandler.handleMessage(connection, (GenericPaxosMessage) message);
+				logger.debug("Received network config from the server");
+
+				// Log the connection info the client has been assigned
+				logger.info("Client has been assigned the connection {}:{}", host, port);
+
+				// Store the network config in the config manager
+				CouncilMember.configManager.setNetworkConfig(configs);
+
+				// Update Paxos Algorithm with the new config
+				if (!PaxosAlgorithm.updateConfig(configs)) {
+					logger.error("Failed to update Paxos configuration with new network topology.");
+				}
+
 				break;
 			}
 			default: {

@@ -6,11 +6,17 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
+import net.ethandankiw.nodes.client.manager.ClientMessageManager;
 
 @SuppressWarnings("ClassWithoutLogger")
 public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
+
+	// Simple SLF4J Logger
+	public static final Logger logger = LoggerFactory.getLogger(PaxosNetworkConfig.class);
 
 	/**
 	 * Find the network config for any client by UUID.
@@ -22,7 +28,7 @@ public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
 		}
 
 		// Attempt to find the config
-		return configs().stream().filter(config -> config.uuid().equals(uuid)).findFirst().orElse(null);
+		return configs.stream().filter(config -> config.uuid().equals(uuid)).findFirst().orElse(null);
 	}
 
 
@@ -34,7 +40,7 @@ public record PaxosNetworkConfig(@NotNull List<ClientNetworkConfig> configs) {
 		List<ClientNetworkConfig> list = new ArrayList<>();
 
 		// For each of the config values
-		configs().forEach(config -> {
+		configs.forEach(config -> {
 			// If the config uuid does not match the local uui
 			if (!config.uuid().equals(uuid)) {
 				list.add(config);

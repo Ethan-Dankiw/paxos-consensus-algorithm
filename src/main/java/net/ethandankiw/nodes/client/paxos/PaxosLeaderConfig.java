@@ -21,6 +21,9 @@ public class PaxosLeaderConfig {
 	// Store the proposed leader information (proposal number + leader uuid)
 	private static @NotNull PaxosLeader proposedLeader = new PaxosLeader(null, new AtomicLong(-1));
 
+	// Store the highest accepted proposal for the Acceptor
+	private static @NotNull PaxosLeader acceptedProposal = new PaxosLeader(null, new AtomicLong(-1)); // Highest N_a, V_a
+
 
 	/**
 	 * Private Constructor
@@ -30,7 +33,9 @@ public class PaxosLeaderConfig {
 
 
 	/**
-	 * Synchronously valid proposed leader
+	 * Synchronously validates a proposed leader (N', V').
+	 * For both Phase 1 (Prepare) and Phase 2 (Accept): Checks if N' >= N.
+	 * If true, updates N and returns true (Promise/Accept).
 	 */
 	public static boolean validateProposedLeader(@Nullable UUID leader, @NotNull Long proposalNumber) {
 		// If the proposed leader does not exist
@@ -39,11 +44,11 @@ public class PaxosLeaderConfig {
 			return false;
 		}
 
-		// Get the current proposal number
-		long currentProposalNum = proposedLeader.proposalNumber().get();
+		// Get the highest proposal number seen/promised (N)
+		long highestPromisedNum = proposedLeader.proposalNumber().get();
 
-		// If the proposed number is greater than or equal to the current number
-		if (proposalNumber > currentProposalNum) {
+		// If the proposed number is less than the current number
+		if (proposalNumber < highestPromisedNum) {
 			return false;
 		}
 
@@ -52,6 +57,22 @@ public class PaxosLeaderConfig {
 
 		// Return success
 		return true;
+	}
+
+	/**
+	 * Records a successful acceptance of a proposal by the Acceptor.
+	 * This is called by the Acceptor when processing an ACCEPT message that passes validation.
+	 */
+	public static void acceptProposal(@NotNull UUID leader, @NotNull Long proposalNumber) {
+		// Accept the proposal
+		acceptedProposal = new PaxosLeader(leader, new AtomicLong(proposalNumber));
+	}
+
+	/**
+	 * Get the highest accepted proposal (N_a, V_a) seen by the Acceptor.
+	 */
+	public static @NotNull PaxosLeader getAcceptedProposal() {
+		return acceptedProposal;
 	}
 
 

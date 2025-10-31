@@ -100,10 +100,10 @@ public class ServerHeartbeatThread {
 				logger.info("Removed {} dead clients from the registry.", deadClients.size());
 			}
 
-			// If required number of clients have not registered
-			if (!ServerRegisterThread.allClientsRegistered()) {
-				return;
-			}
+//			// If required number of clients have not registered
+//			if (!ServerRegisterThread.allClientsRegistered()) {
+//				return;
+//			}
 
 			// --- Configuration Update Check ---
 			// Check if the registry has been modified (a client was removed or added).
