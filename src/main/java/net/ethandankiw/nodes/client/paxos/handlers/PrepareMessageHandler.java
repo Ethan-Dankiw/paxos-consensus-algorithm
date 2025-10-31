@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.network.NetworkSimulator;
 import net.ethandankiw.core.utils.LongUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
@@ -39,6 +40,12 @@ public class PrepareMessageHandler {
 	 * @return A PaxosPromiseMessage or PaxosRejectMessage.
 	 */
 	public static @Nullable GenericPaxosMessage handlePrepareMessage(@NotNull PaxosConnection connection, @NotNull PaxosPrepareMessage message) {
+		// Incoming message processing delay/failure
+		if (!NetworkSimulator.applySimulationDelay()) {
+			logger.warn("Simulated failure during Prepare processing. Sending no response back to Proposer.");
+			return null;
+		}
+
 		// Define the PAXOS message response
 		GenericPaxosMessage response;
 

@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.network.NetworkSimulator;
 import net.ethandankiw.core.utils.LongUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
@@ -37,6 +38,12 @@ public class AnnounceMessageHandler {
 	 * @return no response message
 	 */
 	public static @Nullable GenericPaxosMessage handleAnnounceMessage(@NotNull PaxosAnnounceMessage message) {
+		// Incoming message processing delay/failure
+		if (!NetworkSimulator.applySimulationDelay()) {
+			logger.warn("Simulated failure during Announce processing. Ignoring message.");
+			return null;
+		}
+
 		// Get the proposed number and elected leader from the message
 		Long proposedNumber = LongUtils.fromString(message.getRawProposalNumber());
 		UUID electedLeader = UuidUtils.generateFrom(message.getRawProposedLeader());

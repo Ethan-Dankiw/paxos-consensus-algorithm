@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.ethandankiw.core.network.NetworkSimulator;
 import net.ethandankiw.core.utils.LongUtils;
 import net.ethandankiw.core.utils.UuidUtils;
 import net.ethandankiw.data.messages.generic.GenericPaxosMessage;
@@ -39,6 +40,12 @@ public class AcceptMessageHandler {
 	 * @return A PaxosAcceptedMessage or PaxosRejectMessage, or null.
 	 */
 	public static @Nullable GenericPaxosMessage handleAcceptMessage(@NotNull PaxosConnection connection, @NotNull PaxosAcceptMessage message) {
+		// Incoming message processing delay/failure
+		if (!NetworkSimulator.applySimulationDelay()) {
+			logger.warn("Simulated failure during Accept processing. Sending no response back to Proposer.");
+			return null;
+		}
+
 		// Define the PAXOS message response
 		GenericPaxosMessage response;
 

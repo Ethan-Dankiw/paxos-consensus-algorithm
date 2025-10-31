@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import net.ethandankiw.core.messaging.MessageHandler;
 import net.ethandankiw.core.messaging.MessageSecurity;
+import net.ethandankiw.core.network.NetworkSimulator;
 import net.ethandankiw.core.socket.ClientSocketUtils;
 import net.ethandankiw.data.enums.MessageType;
 import net.ethandankiw.data.messages.generic.GenericMessage;
@@ -155,6 +156,12 @@ public class PaxosMessageHandler {
 
 		// Submit a task to the thread pool to handle the sending of the prepare message
 		pool.execute(() -> {
+			// Outgoing message preparation delay/failure
+			if (!NetworkSimulator.applySimulationDelay()) {
+				logger.warn("Simulated failure during outgoing message preparation. Aborting send to {}:{}", host, port);
+				return;
+			}
+
 			// Make a connection to the client node
 			@Nullable Socket client = ClientSocketUtils.createSocket(host, port);
 
@@ -177,6 +184,12 @@ public class PaxosMessageHandler {
 			// Log the message send
 			logger.debug("{} message was sent to {}:{}", message.getType(), host, port);
 			logger.debug("Waiting for response...");
+
+			// Incoming response processing delay/failure
+			if (!NetworkSimulator.applySimulationDelay()) {
+				logger.warn("Simulated failure during incoming response processing. Aborting response read from {}:{}", host, port);
+				return;
+			}
 
 			// Receive a response message from the client
 			GenericMessage response = MessageHandler.receiveMessage(client);
