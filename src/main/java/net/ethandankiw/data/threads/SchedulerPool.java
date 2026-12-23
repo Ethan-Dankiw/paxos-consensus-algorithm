@@ -72,10 +72,12 @@ public class SchedulerPool {
 			// Return that the task was submitted to the scheduler pool
 			// NOTE: Returning `true` does not mean that the task has finished execution
 			return true;
-		} catch (RejectedExecutionException ree) {
+		} catch (RejectedExecutionException _) {
 			logger.error("[{}] Unable to execute the task as it was rejected", displayName);
-		} catch (NullPointerException npe) {
+		} catch (NullPointerException _) {
 			logger.error("[{}] Unable to execute the task as the task is null", displayName);
+		} catch (Exception e) {
+			logger.error("[{}] Unable to execute the task", displayName, e);
 		}
 
 		// Default to task execution failure

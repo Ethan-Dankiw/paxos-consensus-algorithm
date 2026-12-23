@@ -55,17 +55,21 @@ public class ClientMessageManager {
 			PublicKey key = connection.publicKey();
 
 			while (isRunning.get()) {
-				// Receive a message from the server
-				GenericMessage message = MessageHandler.receiveMessage(connection.serverConnection(), key);
+				try {
+					// Receive a message from the server
+					GenericMessage message = MessageHandler.receiveMessage(connection.serverConnection(), key);
 
-				// If the message does not exist
-				if (message == null) {
-					logger.error("Unable to receive message from the server");
-					return;
+					// If the message does not exist
+					if (message == null) {
+						logger.error("Unable to receive message from the server");
+						return;
+					}
+
+					// Handle the message
+					handleMessage(connection, message);
+				} catch (Exception e) {
+					logger.error("Unable to receive message from the server", e);
 				}
-
-				// Handle the message
-				handleMessage(connection, message);
 			}
 		});
 	}
