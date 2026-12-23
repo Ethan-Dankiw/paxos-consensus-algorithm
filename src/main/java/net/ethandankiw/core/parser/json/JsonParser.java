@@ -1,5 +1,6 @@
 package net.ethandankiw.core.parser.json;
 
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,17 +74,44 @@ public class JsonParser {
 			case STRING -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				yield Objects.requireNonNull(Objects.requireNonNull(token).value());
+
+				// If there is no token
+				if (token == null) {
+					yield null;
+				}
+
+				// Get the value of the token
+				yield token.value();
 			}
 			case NUMBER -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				yield Long.parseLong(Objects.requireNonNull(Objects.requireNonNull(token).value()));
+
+				// If there is no token
+				if (token == null) {
+					yield null;
+				}
+
+				// Get the value of the token
+				String value = token.value();
+
+				// Parse the value into a long
+				yield Long.parseLong(value);
 			}
 			case TRUTHY, FALSY -> {
 				// Consume the token
 				JsonToken token = tokenizer.consumeToken();
-				yield Boolean.valueOf(Objects.requireNonNull(token).value());
+
+				// If there is no token
+				if (token == null) {
+					yield null;
+				}
+
+				// Get the value of the token
+				String value = token.value();
+
+				// Value the boolean value of the token
+				yield Boolean.valueOf(value);
 			}
 			case RIGHT_BRACE, RIGHT_BRACKET, COLON, COMMA, NULL, EOF -> {
 				logger.error("Cannot parse JSON string as the input starts with invalid characters");
