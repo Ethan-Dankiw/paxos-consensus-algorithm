@@ -127,7 +127,7 @@ public class ClientKeyHandshake {
 		logger.info("Connected to {} ({})", serverDisplayName, serverUuid);
 
 		// Log the UUID the client has been assigned
-		logger.info("Client has been assigned the UUID: {}", clientUuid);
+		logger.info("Client ({}) has been assigned the UUID: {}", displayName, clientUuid);
 		CouncilMember.configManager.setNetworkUuid(clientUuid);
 
 		// Return the connection information for the server
