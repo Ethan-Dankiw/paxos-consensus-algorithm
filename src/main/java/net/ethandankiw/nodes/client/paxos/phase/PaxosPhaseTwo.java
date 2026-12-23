@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.client.paxos.phase;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,6 +26,8 @@ public class PaxosPhaseTwo {
 	// State for Phase 2: stores all accepted responses for the current proposal.
 	private static final @NotNull ConcurrentHashMap<UUID, PaxosAcceptedMessage> acceptedResponses = new ConcurrentHashMap<>();
 
+	// Flag to ensure the consensus leader is announced only once per round
+	private static final @NotNull AtomicBoolean consensusReached = new AtomicBoolean(false);
 
 	/**
 	 * Private constructor
@@ -50,6 +53,7 @@ public class PaxosPhaseTwo {
 
 		// Clear previous accepted responses
 		acceptedResponses.clear();
+		consensusReached.set(false);
 
 		logger.info("Starting Paxos Phase 2: Sending Accept N={} for leader {}", proposalNumber, proposedLeaderUuid);
 
@@ -99,8 +103,10 @@ public class PaxosPhaseTwo {
 
 		// Check for consensus (quorum for accepted messages)
 		if (acceptedResponses.size() >= quorumSize) {
-			logger.info("Consensus reached for Proposal N={}", acceptedNumber);
-			completeConsensus(currentProposal);
+			if (consensusReached.compareAndSet(false, true)) {
+				logger.info("Consensus reached for Proposal N={}", acceptedNumber);
+				completeConsensus(currentProposal);
+			}
 		}
 	}
 
