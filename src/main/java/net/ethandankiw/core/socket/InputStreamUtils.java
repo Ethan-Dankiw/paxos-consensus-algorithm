@@ -16,7 +16,7 @@ public class InputStreamUtils {
 	private static final Logger logger = LoggerFactory.getLogger(InputStreamUtils.class);
 
 	// Define a reasonable buffer size for a single JSON message
-	private static final int BUFFER_SIZE = 8192; // 8 KB
+	private static final int BUFFER_SIZE = 131072; // 8 KB
 
 
 	private InputStreamUtils() {
