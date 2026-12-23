@@ -2,6 +2,7 @@ package net.ethandankiw.nodes.client.threads;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -33,7 +34,7 @@ public class ClientCommandThread {
 	/**
 	 * Start listening for a command from the terminal
 	 */
-	public static void startListening() {
+	public static void startListening(@NotNull BufferedReader in) {
 		// Get the current UUID of the client
 		UUID clientUUID = CouncilMember.configManager.getNetworkUuid();
 
@@ -42,12 +43,6 @@ public class ClientCommandThread {
 			logger.error("Client does not have a UUID");
 			return;
 		}
-
-		// Create an input stream reader for the terminal stdin
-		InputStreamReader reader = new InputStreamReader(System.in);
-
-		// Get a buffered reader
-		BufferedReader in = new BufferedReader(reader);
 
 		// Forever, read lines from the terminal
 		while (isRunning.get()) {
@@ -112,13 +107,7 @@ public class ClientCommandThread {
 			}
 		}
 
-		try {
-			// Close the input stream and buffered reader
-			reader.close();
-			in.close();
-		} catch (IOException _) {
-			logger.error("Unable to close the input stream and buffered reader");
-		}
+
 	}
 
 

@@ -1,5 +1,8 @@
 package net.ethandankiw.nodes.client;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.Socket;
 import java.util.Arrays;
 import java.util.List;
@@ -111,8 +114,24 @@ public class CouncilMember {
 			System.exit(ExitCodes.FAILED_INITIALISATION.ordinal());
 		}
 
+		// Create an input stream reader for the terminal stdin
+		InputStreamReader reader = new InputStreamReader(System.in);
+
+		// Get a buffered reader
+		BufferedReader in = new BufferedReader(reader);
+
 		// Start the command listener thread
-		threadManager.executeTask(ClientCommandThread::startListening);
+		threadManager.executeTask(() -> {
+			ClientCommandThread.startListening(in);
+
+			try {
+				// Close the input stream and buffered reader
+				reader.close();
+				in.close();
+			} catch (IOException _) {
+				logger.error("Unable to close the input stream and buffered reader");
+			}
+		});
 
 		// Start the PAXOS listener thread
 		threadManager.executeTask(PaxosListenerThread::startListening);
