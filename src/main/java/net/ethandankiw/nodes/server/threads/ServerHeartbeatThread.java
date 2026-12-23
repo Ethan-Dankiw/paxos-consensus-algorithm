@@ -57,7 +57,7 @@ public class ServerHeartbeatThread {
 		}
 
 		// Create the required thread pool
-		heartbeatScheduler = new SchedulerPool(getName(), EXPECTED_REGISTRATIONS);
+		heartbeatScheduler = new SchedulerPool(getName(), EXPECTED_REGISTRATIONS * 2);
 
 		// Start the scheduled heartbeat that will periodically check the health of connected clients
 		return NameServer.threadManager.executeTask(ServerHeartbeatThread::startHeartbeatScheduler);
@@ -69,7 +69,6 @@ public class ServerHeartbeatThread {
 
 		// Submit a scheduled event that polls for client health and checks registry status
 		heartbeatScheduler.schedule(() -> {
-
 			// List to temporarily hold clients that are found to be dead
 			ArrayList<ClientConnection> deadClients = new ArrayList<>();
 
@@ -118,7 +117,7 @@ public class ServerHeartbeatThread {
 				NameServer.distributeNetworkConfig();
 			}
 
-		}, 1, TimeUnit.SECONDS);
+		}, 5, TimeUnit.SECONDS);
 	}
 
 

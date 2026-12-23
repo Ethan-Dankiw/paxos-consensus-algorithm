@@ -17,7 +17,7 @@ public class ServerSocketManager {
 	public static final Logger logger = LoggerFactory.getLogger(ServerSocketManager.class);
 
 	// Define the duration the server socket will listen for connections
-	private static final @NotNull Integer DURATION = 10;
+	private static final @NotNull Integer DURATION = 30;
 
 	// Define the duration time unit for the server socket
 	private static final @NotNull TimeUnit DURATION_UNIT = TimeUnit.SECONDS;
