@@ -30,14 +30,10 @@ public class NetworkSimulator {
 	 *
 	 * @return true if the operation should proceed, false if a failure (crash) is simulated.
 	 */
+	@SuppressWarnings("BooleanMethodIsAlwaysInverted")
 	public static boolean applySimulationDelay() {
 		// Get the current runtime profile of this council member
 		NetworkProfile profile = CouncilMember.configManager.getNetworkProfile();
-
-		// Always proceed if the profile is null (shouldn't happen in configured systems)
-		if (profile == null) {
-			return true;
-		}
 
 		return switch (profile) {
 			case RELIABLE -> {
