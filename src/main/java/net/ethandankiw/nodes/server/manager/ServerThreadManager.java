@@ -1,4 +1,4 @@
-package net.ethandankiw.nodes.server.threads;
+package net.ethandankiw.nodes.server.manager;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

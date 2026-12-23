@@ -21,10 +21,10 @@ import net.ethandankiw.data.records.client.ClientConnection;
 import net.ethandankiw.data.records.client.ClientNetworkConfig;
 import net.ethandankiw.data.records.connection.ConnectionInfo;
 import net.ethandankiw.nodes.server.manager.ServerConfigManager;
+import net.ethandankiw.nodes.server.manager.ServerThreadManager;
 import net.ethandankiw.nodes.server.store.ServerRegistryStore;
 import net.ethandankiw.nodes.server.threads.ServerHeartbeatThread;
 import net.ethandankiw.nodes.server.threads.ServerRegisterThread;
-import net.ethandankiw.nodes.server.threads.ServerThreadManager;
 
 @SuppressWarnings({ "java:S2095", "java:S2583" })
 public class NameServer {
